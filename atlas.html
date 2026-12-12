@@ -309,7 +309,7 @@ body.chap #stats{display:none}
     <button data-view="compare" title="Compare"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></button>
   </div>
   <div class="section" id="sectionLabel">MAP</div>
-  <a href="index.html" class="demo-link dash-link" id="dashLink" title="Dashboard">← اللوحة</a>
+  <a href="index.html" class="demo-link dash-link" id="dashLink" title="Home">← الرئيسية</a>
   <a href="story.html" class="demo-link tour-link" id="tourLink" title="Tour">▶ الجولة</a>
   <button class="demo-link cmp-link" id="cmpBtn" title="Compare villages / towns"></button>
   <a href="demolition.html" class="demo-link" title="Demolition monitor">◆ رصد الهدم</a>
@@ -1579,7 +1579,7 @@ function setLang(l){
   document.documentElement.lang=l; document.documentElement.dir=T[l].dir;
   langBtn.textContent={ar:'ع',he:'ע',en:'E'}[l];
   tourLink.textContent={ar:'▶ الجولة',he:'▶ סיור',en:'▶ Tour'}[l]; tourLink.href='story.html?lang='+l;
-  dashLink.textContent={ar:'← اللوحة',he:'← הדשבורד',en:'← Dashboard'}[l]; cmpBtnText();
+  dashLink.textContent={ar:'← الرئيسية',he:'← ראשי',en:'← Home'}[l]; cmpBtnText();
   document.querySelectorAll('#lang .menu button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
   drawBtn.textContent=t('draw'); undoBtn.textContent=t('undo'); exportBtn.textContent=t('export');
   const cur=document.querySelector('.nav button.on'); document.getElementById('sectionLabel').textContent=t(cur?cur.dataset.view:'map');

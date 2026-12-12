@@ -1,0 +1,328 @@
+{
+ "buildings": {
+  "i": {
+   "n": 1354,
+   "wadi_lt150": 40.6,
+   "wadi_median": 213,
+   "bus_median": 568,
+   "school_median": 734,
+   "park_median": 5935,
+   "police_median": 8916,
+   "clinic_median": 6653
+  },
+  "c": {
+   "n": 282,
+   "wadi_lt150": 45.4,
+   "wadi_median": 183,
+   "bus_median": 731,
+   "school_median": 1472,
+   "park_median": 6392,
+   "police_median": 9675,
+   "clinic_median": 7370
+  },
+  "a": {
+   "n": 127,
+   "wadi_lt150": 33.1,
+   "wadi_median": 278,
+   "bus_median": 859,
+   "school_median": 927,
+   "park_median": 6086,
+   "police_median": 9387,
+   "clinic_median": 7127
+  },
+  "o": {
+   "n": 1479,
+   "wadi_lt150": 19.5,
+   "wadi_median": 317,
+   "bus_median": 776,
+   "school_median": 842,
+   "park_median": 6021,
+   "police_median": 8307,
+   "clinic_median": 5877
+  }
+ },
+ "total": {
+  "n": 3242,
+  "wadi_lt150": 31.1,
+  "bus_median": 678,
+  "bus_at": 24.6,
+  "school_median": 837,
+  "school_at": 57.0,
+  "park_median": 6005,
+  "park_at": 0.0,
+  "police_median": 8652,
+  "police_at": 0.0,
+  "clinic_median": 6329,
+  "clinic_at": 0.0
+ },
+ "near": {
+  "schools": [
+   {
+    "nm": "נווה דקלים",
+    "c": [
+     34.95781,
+     31.25633
+    ]
+   },
+   {
+    "nm": "אלסלאם",
+    "c": [
+     34.9605,
+     31.25371
+    ]
+   },
+   {
+    "nm": "אלטורשאן",
+    "c": [
+     34.96162,
+     31.25291
+    ]
+   },
+   {
+    "nm": "אל נאורס חנוך מיוחד",
+    "c": [
+     34.97196,
+     31.26095
+    ]
+   }
+  ],
+  "stops": [
+   {
+    "nm": "נחל ענים",
+    "t": 73,
+    "c": [
+     34.99386,
+     31.26252
+    ]
+   },
+   {
+    "nm": "נחל ענים",
+    "t": 71,
+    "c": [
+     34.99181,
+     31.26343
+    ]
+   },
+   {
+    "nm": "מחלף מולדה",
+    "t": 117,
+    "c": [
+     34.97092,
+     31.2676
+    ]
+   },
+   {
+    "nm": "נחל סועה",
+    "t": 80,
+    "c": [
+     34.95399,
+     31.26793
+    ]
+   },
+   {
+    "nm": "נחל סועה",
+    "t": 82,
+    "c": [
+     34.95488,
+     31.26733
+    ]
+   },
+   {
+    "nm": "מחלף מולדה",
+    "t": 105,
+    "c": [
+     34.97292,
+     31.26733
+    ]
+   },
+   {
+    "nm": "בית ספר מולדה",
+    "t": 9,
+    "c": [
+     34.97214,
+     31.26168
+    ]
+   },
+   {
+    "nm": "סעווה/כניסה",
+    "t": 9,
+    "c": [
+     34.97207,
+     31.26547
+    ]
+   },
+   {
+    "nm": "סעווה/מרכז",
+    "t": 18,
+    "c": [
+     34.96322,
+     31.25496
+    ]
+   },
+   {
+    "nm": "סעווה ב",
+    "t": 9,
+    "c": [
+     34.9677,
+     31.25768
+    ]
+   },
+   {
+    "nm": "סעווה ג",
+    "t": 9,
+    "c": [
+     34.96833,
+     31.25789
+    ]
+   },
+   {
+    "nm": "בית ספר מולדה",
+    "t": 9,
+    "c": [
+     34.97234,
+     31.26195
+    ]
+   },
+   {
+    "nm": "סעווה/יציאה",
+    "t": 9,
+    "c": [
+     34.97255,
+     31.26475
+    ]
+   }
+  ],
+  "clinics": []
+ },
+ "plan": {
+  "buildings": 3242,
+  "in_neigh_plan": 1763,
+  "outside_neigh_plan": 1479,
+  "conflict": 282,
+  "conflict_by": {
+   "road": 175,
+   "open": 54,
+   "stream": 13,
+   "public": 40,
+   "agri": 127,
+   "res": 1338,
+   "other": 16
+  },
+  "conflict_pct": 16.0,
+  "res_plots": 1553,
+  "res_plots_empty": 663,
+  "res_empty_pct_count": 42.7,
+  "res_empty_pct_area": 39.1,
+  "res_dunam": 1222.5,
+  "per_plan": [
+   {
+    "plan": "624-0531657",
+    "name": "שכונה א' - סעווה",
+    "approved": "2017-11",
+    "plots": 352,
+    "empty_pct": 42.9,
+    "buildings": 413,
+    "conflict": 45
+   },
+   {
+    "plan": "624-0531699",
+    "name": "שכונה ב'- סעווה",
+    "approved": "2017-11",
+    "plots": 113,
+    "empty_pct": 38.9,
+    "buildings": 110,
+    "conflict": 19
+   },
+   {
+    "plan": "624-0531707",
+    "name": "שכונה ג' - סעווה",
+    "approved": "2017-11",
+    "plots": 231,
+    "empty_pct": 39.0,
+    "buildings": 292,
+    "conflict": 22
+   },
+   {
+    "plan": "624-0601187",
+    "name": "שכונה 7 סעווה",
+    "approved": "2018-08",
+    "plots": 290,
+    "empty_pct": 39.7,
+    "buildings": 349,
+    "conflict": 74
+   },
+   {
+    "plan": "624-0708636",
+    "name": "שכונה 5-6 סעווה",
+    "approved": "2023-07",
+    "plots": 567,
+    "empty_pct": 46.4,
+    "buildings": 599,
+    "conflict": 122
+   }
+  ],
+  "sources": {
+   "footprints": "Microsoft GlobalML Building Footprints 2024-05-28 via VIDA/source.coop (imagery 2014-2023)",
+   "plans": "iplan Xplan layer 1 & 4, downloaded 2026-11-19",
+   "limit": "iplan gvulot_retzef/2 (vaadim) Sawa"
+  }
+ },
+ "stream_plots": 25,
+ "thresholds": {
+  "bus": 400,
+  "school": 1000,
+  "park": 500,
+  "police": 2000,
+  "clinic": 2000
+ },
+ "sources": {
+  "buildings": "Microsoft GlobalML Building Footprints 2024-05-28 (imagery 2014-2023)",
+  "plans": "iplan Xplan, 19.11.2026",
+  "wadis": "OpenStreetMap waterways (Overpass 12.12.2026) + plan stream-channel plots (mavat 740)",
+  "services": "MoT GTFS 17.11.2026 · Ministry of Education · OSM parks (Geofabrik 11.2026) · Israel Police 2026 · OSM clinics"
+ },
+ "plots": {
+  "stream": {
+   "plots": 21,
+   "dunam": 328.1,
+   "plots_with_building": 4,
+   "buildings": 13
+  },
+  "res": {
+   "plots": 1553,
+   "dunam": 1222.5,
+   "plots_with_building": 758,
+   "buildings": 1339
+  },
+  "road": {
+   "plots": 387,
+   "dunam": 738.5,
+   "plots_with_building": 89,
+   "buildings": 178
+  },
+  "open": {
+   "plots": 119,
+   "dunam": 202.8,
+   "plots_with_building": 31,
+   "buildings": 58
+  },
+  "public": {
+   "plots": 74,
+   "dunam": 284.6,
+   "plots_with_building": 18,
+   "buildings": 40
+  },
+  "agri": {
+   "plots": 104,
+   "dunam": 1756.2,
+   "plots_with_building": 37,
+   "buildings": 128
+  },
+  "other": {
+   "plots": 24,
+   "dunam": 39.4,
+   "plots_with_building": 3,
+   "buildings": 15
+  }
+ }
+}

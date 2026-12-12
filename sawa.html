@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OFF—MAP · סעווה</title>
+<meta name="description" content="Sa'wa: a recognized, planned Bedouin village in the Naqab — plan vs ground vs services vs wadis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{--paper:#F4F2ED;--panel:#FFFFFF;--ink:#171717;--muted:#6B675F;--line:#DCD8CE;--soft:#ECE9E2;
+  --V:#C63F28;--B:#D68C17;--J:#3B6CA5;
+  --font:"IBM Plex Sans Hebrew","IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+html[lang=ar]{--font:"IBM Plex Sans Arabic","IBM Plex Sans Hebrew","IBM Plex Sans",system-ui,sans-serif}
+html[lang=en]{--font:"IBM Plex Sans","IBM Plex Sans Hebrew","IBM Plex Sans Arabic",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--font)}
+body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+header{display:flex;align-items:center;gap:22px;padding:10px 20px;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--mono);font-weight:600;font-size:19px;direction:ltr;white-space:nowrap;text-decoration:none;color:inherit}
+.brand b{color:var(--V);font-weight:600}
+.ttl{flex:1;min-width:0}
+.ttl h1{margin:0;font-size:16px;font-weight:600}
+.ttl p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+nav.top{display:flex;gap:16px;align-items:center;font-size:13px;white-space:nowrap}
+nav.top a{color:inherit;text-decoration:none;border-bottom:1px solid var(--ink)}
+.langs{display:flex;border:1px solid var(--ink)}
+.langs button{width:30px;height:26px;font-size:12px;font-weight:600}
+.langs button.on{background:var(--ink);color:var(--paper)}
+main{display:grid;grid-template-columns:430px minmax(0,1fr);min-height:0}
+#story{overflow:auto;border-inline-end:1px solid var(--line);padding:18px 22px 30px}
+.thesis{font-size:19px;line-height:1.45;font-weight:600;margin:0 0 14px}
+.step{display:block;width:100%;text-align:start;border:1px solid var(--line);background:var(--panel);padding:12px 14px;margin-bottom:10px}
+.step:hover{border-color:#9b968b}
+.step.on{border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--soft)}
+.step .hd{display:flex;align-items:baseline;gap:10px}
+.step .no{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.step h2{margin:0;font-size:15px;font-weight:600;flex:1}
+.step .big{display:flex;align-items:baseline;gap:8px;margin:8px 0 4px}
+.step .big b{font-family:var(--mono);font-size:30px;font-weight:500;color:var(--V);line-height:1}
+.step .big small{font-size:12px;color:var(--muted)}
+.step p{margin:4px 0 0;font-size:13px;line-height:1.55;color:#3b3934}
+.step:not(.on) p{display:none}
+.close{margin-top:16px;border-top:2px solid var(--ink);padding-top:12px;font-size:14px;line-height:1.55}
+.close a{font-weight:600;color:var(--ink)}
+.src{margin-top:14px;font-size:11px;color:var(--muted);line-height:1.5}
+#mapwrap{position:relative;min-height:0}
+#map{position:absolute;inset:0}
+.mlegend{position:absolute;inset-inline-start:12px;bottom:12px;background:rgba(255,255,255,.95);border:1px solid var(--line);padding:9px 11px;font-size:11.5px;line-height:1.7;max-width:320px;z-index:2}
+.mlegend .sw{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-inline-end:6px;border:1px solid rgba(0,0,0,.15)}
+.maplibregl-popup-content{border-radius:0;font-family:var(--font);font-size:12.5px;padding:8px 10px}
+@media (max-width:980px){
+  body{height:auto;overflow:auto;display:block}
+  header{flex-wrap:wrap;gap:8px 16px}
+  main{display:flex;flex-direction:column}
+  #mapwrap{height:60vh;order:1;position:sticky;top:0;z-index:1}
+  #story{order:2;border:0}
+  .step:not(.on) p{display:block}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">OFF<b>—</b>MAP</a>
+  <div class="ttl"><h1 id="ttl"></h1><p id="sub"></p></div>
+  <nav class="top"><a href="index.html" id="lnkDash"></a><a href="atlas.html" id="lnkAtlas"></a>
+    <div class="langs"><button data-l="he">עב</button><button data-l="ar">ع</button><button data-l="en">EN</button></div></nav>
+</header>
+<main>
+  <article id="story"></article>
+  <div id="mapwrap"><div id="map"></div><div class="mlegend" id="leg"></div></div>
+</main>
+<script>
+let L='he'; try{ const s=localStorage.getItem('offmap-dash-lang'); if(['he','ar','en'].includes(s)) L=s; }catch(e){}
+const T=o=>o?(o[L]||o.en):'';
+const f0=n=>(+n).toLocaleString('en-US'), km=m=>(m/1000).toFixed(1);
+let C=null, map=null, cur=0;
+const S={
+ ttl:{he:'מקרה בוחן: סעווה',ar:'حالة دراسية: سعوة',en:'Case study: Sa’wa'},
+ sub:{he:'כפר בדואי מוכר ומתוכנן — מה קורה בשטח?',ar:'قرية بدوية معترف بها ومخطّطة — ماذا يحدث على الأرض؟',en:'A recognized, planned Bedouin village — what happens on the ground?'},
+ dash:{he:'← לדשבורד',ar:'← إلى اللوحة',en:'← Dashboard'}, atlas:{he:'האטלס המלא (ארכיון)',ar:'الأطلس الكامل (أرشيف)',en:'Full atlas (archive)'},
+ thesis:{he:'הכרה ותכנית אינן שירותים. בסעווה רואים בקנה מידה של בית את מה שהדשבורד מראה בקנה מידה של נפה.',
+   ar:'الاعتراف والمخطط ليسا خدمات. في سعوة نرى على مقياس البيت ما تُظهره اللوحة على مقياس القضاء.',
+   en:'Recognition and a plan are not services. Sa’wa shows, at the scale of a house, what the dashboard shows at the scale of the subdistrict.'},
+ close:{he:'סעווה נבחרה כי יש לה הכל על הנייר: הכרה, מועצה, חמש תכניות מאושרות. ועדיין רוב מגרשי הציבור ריקים, אין גן קיים ואין מרפאה בטווח. <a href="index.html">חזרה לדשבורד ←</a>',
+   ar:'اخترنا سعوة لأن عندها كل شيء على الورق: اعتراف، مجلس، خمسة مخططات مصدّقة. ومع ذلك أغلب قسائم الخدمات العامة فارغة، ولا حديقة قائمة ولا عيادة في المدى. <a href="index.html">رجوع إلى اللوحة ←</a>',
+   en:'We chose Sa’wa because it has everything on paper: recognition, a council, five approved plans. Still most public plots are empty, there is no built park and no clinic within reach. <a href="index.html">Back to the dashboard →</a>'},
+ src:{he:'מבנים: Microsoft Building Footprints (5/2024, תצלומים עד 2023) · תכניות: Xplan, מנהל התכנון (19.11.2026), מאושרות בלבד · ואדיות: OpenStreetMap (12.12.2026) ומגרשי "נחל/תעלת נחל" בתכנית · שירותים: GTFS 17.11.2026, משרד החינוך, OSM, משטרת ישראל · טופוגרפיה: Mapterhorn. מרחקים בקו אווירי. מבנה = מרכז הטביעה.',
+   ar:'المباني: Microsoft Building Footprints (5/2024، صور حتى 2023) · المخططات: Xplan، מנהל התכנון (19.11.2026)، المصدّقة فقط · الوديان: OpenStreetMap (12.12.2026) وقسائم «وادي/قناة وادٍ» في المخطط · الخدمات: GTFS 17.11.2026، وزارة التربية، OSM، الشرطة · التضاريس: Mapterhorn. مسافات هوائية. المبنى = مركز البصمة.',
+   en:'Buildings: Microsoft Building Footprints (5/2024, imagery to 2023) · plans: Xplan, Israel Planning Administration (19.11.2026), approved only · wadis: OpenStreetMap (12.12.2026) plus the plan’s stream-channel plots · services: GTFS 17.11.2026, Ministry of Education, OSM, Israel Police · terrain: Mapterhorn. Straight-line distances; a building = its footprint’s centre.'},
+};
+function steps(){ const b=C.buildings, P=C.plots, tot=C.total, pl=C.plan, out=b.o.n, all=tot.n;
+  const emptyPub=P.public.plots-P.public.plots_with_building;
+  return [
+  {k:'rec',big:f0(all),bl:{he:'מבנים',ar:'مبنى',en:'buildings'},h:{he:'כפר מוכר',ar:'قرية معترف بها',en:'A recognized village'},
+   p:{he:`סעווה היא כפר בדואי מוכר במועצה האזורית אל-קסום, ליד חורה וכסייפה. בגבול הכפר עומדים ${f0(all)} מבנים.`,
+      ar:`سعوة قرية بدوية معترف بها في المجلس الإقليمي القسوم، قرب حورة وكسيفة. داخل حدود القرية ${f0(all)} مبنى.`,
+      en:`Sa’wa is a recognized Bedouin village in the al-Kasum regional council, near Hura and Kuseife. ${f0(all)} buildings stand inside its limit.`}},
+  {k:'plan',big:'5',bl:{he:'תכניות שכונה מאושרות, 2017–2023',ar:'مخططات أحياء مصدّقة، 2017–2023',en:'approved neighbourhood plans, 2017–2023'},h:{he:'מתוכננת',ar:'مخطّطة',en:'Planned'},
+   p:{he:`על הנייר: ${f0(P.res.plots)} מגרשי מגורים, ${P.public.plots} מגרשים למבני ציבור (בתי ספר, מרפאות, מסגדים), ${P.open.plots} שטחים ציבוריים פתוחים ו-${P.road.plots} מגרשי דרך.`,
+      ar:`على الورق: ${f0(P.res.plots)} قسيمة سكن، ${P.public.plots} قسيمة لمبانٍ عامة (مدارس، عيادات، مساجد)، ${P.open.plots} مساحة عامة مفتوحة و${P.road.plots} قسيمة طريق.`,
+      en:`On paper: ${f0(P.res.plots)} housing plots, ${P.public.plots} plots for public buildings (schools, clinics, mosques), ${P.open.plots} public open spaces and ${P.road.plots} road plots.`}},
+  {k:'ground',big:Math.round(out/all*100)+'%',bl:{he:'מהמבנים מחוץ לתכניות השכונה',ar:'من المباني خارج مخططات الأحياء',en:'of buildings outside the neighbourhood plans'},h:{he:'השטח',ar:'الأرض',en:'The ground'},
+   p:{he:`${f0(out)} מבנים עומדים מחוץ לתכניות. בתוך התכניות: ${P.road.buildings} בתים על מגרשי דרך, ${P.open.buildings} על שטח ציבורי פתוח, ${P.public.buildings} על מגרשי ציבור ו-${P.stream.buildings} בתוך תעלות נחל — בתים שהתכנית מסמנת להריסה בפועל. ו-${pl.res_empty_pct_count}% ממגרשי המגורים ריקים.`,
+      ar:`${f0(out)} مبنى خارج المخططات. داخل المخططات: ${P.road.buildings} بيتاً على قسائم طرق، ${P.open.buildings} على مساحة عامة مفتوحة، ${P.public.buildings} على قسائم عامة و${P.stream.buildings} داخل قنوات الوادي — بيوت يحكم عليها المخطط فعلياً بالهدم. و${pl.res_empty_pct_count}% من قسائم السكن فارغة.`,
+      en:`${f0(out)} buildings stand outside the plans. Inside them: ${P.road.buildings} homes on road plots, ${P.open.buildings} on public open space, ${P.public.buildings} on public plots and ${P.stream.buildings} inside stream channels — homes the plan in effect marks for demolition. And ${pl.res_empty_pct_count}% of housing plots are empty.`}},
+  {k:'svc',big:Math.round(emptyPub/P.public.plots*100)+'%',bl:{he:'ממגרשי הציבור ריקים',ar:'من قسائم المباني العامة فارغة',en:'of public-building plots are empty'},h:{he:'השירותים',ar:'الخدمات',en:'Services'},
+   p:{he:`${emptyPub} מתוך ${P.public.plots} מגרשי הציבור עדיין ריקים. ${P.open.plots} גנים על הנייר — ו-${tot.park_at}% מהבתים עד 500 מ׳ מגן קיים. ${Math.round(tot.bus_at)}% מהבתים עד 400 מ׳ מתחנה, ${Math.round(tot.school_at)}% עד 1 ק״מ מבית ספר יסודי. המרפאה הקרובה: חציון ${km(tot.clinic_median)} ק״מ. תחנת המשטרה: ${km(tot.police_median)} ק״מ.`,
+      ar:`${emptyPub} من ${P.public.plots} قسيمة عامة ما زالت فارغة. ${P.open.plots} حديقة على الورق — و${tot.park_at}% من البيوت على بُعد 500 م من حديقة قائمة. ${Math.round(tot.bus_at)}% من البيوت على بُعد 400 م من محطة، و${Math.round(tot.school_at)}% على بُعد كيلومتر من مدرسة ابتدائية. أقرب عيادة: وسيط ${km(tot.clinic_median)} كم. مركز الشرطة: ${km(tot.police_median)} كم.`,
+      en:`${emptyPub} of ${P.public.plots} public plots are still empty. ${P.open.plots} parks on paper — and ${tot.park_at}% of homes within 500 m of a built park. ${Math.round(tot.bus_at)}% of homes within 400 m of a stop, ${Math.round(tot.school_at)}% within 1 km of an elementary school. Nearest clinic: median ${km(tot.clinic_median)} km. Police station: ${km(tot.police_median)} km.`}},
+  {k:'wadi',big:String(P.stream.buildings),bl:{he:'בתים בתוך תעלות נחל בתכנית',ar:'بيتاً داخل قنوات الوادي في المخطط',en:'homes inside the plan’s stream channels'},h:{he:'הוואדיות',ar:'الوديان',en:'The wadis'},
+   p:{he:`הבדואים בנו לאורך הוואדיות, והתכנית שרטטה ${P.stream.plots} מגרשי "נחל" (${Math.round(P.stream.dunam)} דונם) לאורכם. בניגוד לציפייה, הבתים שמחוץ לתכנית אינם צמודים לוואדי: ${b.o.wadi_lt150}% מהם עד 150 מ׳ מוואדי, לעומת ${b.i.wadi_lt150}% מהבתים על מגרשי מגורים. התכנית הכילה את הריכוזים שליד הוואדי; מה שנשאר בחוץ הוא בשוליים.`,
+      ar:`بنى البدو على امتداد الوديان، ورسم المخطط ${P.stream.plots} قسيمة «وادي» (${Math.round(P.stream.dunam)} دونم) على طولها. على عكس المتوقع، البيوت خارج المخطط ليست ملاصقة للوادي: ${b.o.wadi_lt150}% منها على بُعد 150 م من وادٍ، مقابل ${b.i.wadi_lt150}% من البيوت على قسائم السكن. المخطط ضمّ التجمعات القريبة من الوادي؛ وما بقي خارجه هو على الأطراف.`,
+      en:`Bedouin homes grew along the wadis, and the plan drew ${P.stream.plots} stream plots (${Math.round(P.stream.dunam)} dunams) along them. Against expectation, homes left outside the plan are not wadi-side: ${b.o.wadi_lt150}% are within 150 m of a wadi, vs ${b.i.wadi_lt150}% of homes on housing plots. The plan took in the wadi-side clusters; what stayed out lies at the edges.`}},
+ ]; }
+const PLOT={res:'#F2E2B2',public:'#C69B73',open:'#A6CB93',road:'#FFFFFF',stream:'#93BEDA',agri:'#E3E8C5',other:'#E3DFD5'};
+const PLOTN={res:{he:'מגורים',ar:'سكن',en:'housing'},public:{he:'מבני ציבור',ar:'مبانٍ عامة',en:'public buildings'},open:{he:'שטח ציבורי פתוח (גן על הנייר)',ar:'مساحة عامة مفتوحة (حديقة على الورق)',en:'public open space (park on paper)'},road:{he:'דרך / שביל',ar:'طريق / ممر',en:'road / path'},stream:{he:'נחל / תעלת נחל',ar:'وادٍ / قناة وادٍ',en:'stream channel'},agri:{he:'חקלאות',ar:'زراعة',en:'agriculture'}};
+const BLD={i:'#8A867C',o:'#C63F28',c:'#5E1A0D',a:'#D68C17'};
+const BLDN={i:{he:'בתוך תכנית, על מגרש מגורים',ar:'داخل المخطط، على قسيمة سكن',en:'in a plan, on a housing plot'},o:{he:'מחוץ לתכניות השכונה',ar:'خارج مخططات الأحياء',en:'outside the neighbourhood plans'},c:{he:'בתוך תכנית, על דרך / שצ״פ / ציבור / נחל',ar:'داخل المخطط، على طريق / مساحة عامة / وادٍ',en:'in a plan, on a road / open space / public plot / stream'},a:{he:'על קרקע חקלאית בתכנית',ar:'على أرض زراعية في المخطط',en:'on agricultural land in the plan'}};
+
+function baseStyle(){ return {version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
+    dem:{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],encoding:'terrarium',tileSize:512,maxzoom:12,attribution:'Terrain © Mapterhorn'}},
+  layers:[{id:'bg',type:'background',paint:{'background-color':'#EFECE5'}},
+   {id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-shadow-color':'#6F6A5F','hillshade-highlight-color':'#FFFFFF','hillshade-accent-color':'#8F8A7E','hillshade-exaggeration':.45,'hillshade-illumination-direction':315}},
+   {id:'rd',type:'line',source:'omt','source-layer':'transportation',paint:{'line-color':'#FFFFFF','line-width':['interpolate',['linear'],['zoom'],12,1,17,6]}}]}; }
+
+function render(){
+  document.documentElement.lang=L; document.documentElement.dir=L==='en'?'ltr':'rtl';
+  document.title='OFF—MAP · '+T(S.ttl); ttl.textContent=T(S.ttl); sub.textContent=T(S.sub); lnkDash.textContent=T(S.dash); lnkAtlas.textContent=T(S.atlas);
+  document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
+  const st=steps();
+  story.innerHTML=`<p class="thesis">${T(S.thesis)}</p>`+st.map((s,i)=>`<button class="step${i===cur?' on':''}" data-i="${i}"><div class="hd"><span class="no">0${i+1}</span><h2>${T(s.h)}</h2></div><div class="big"><b class="num">${s.big}</b><small>${T(s.bl)}</small></div><p>${T(s.p)}</p></button>`).join('')+
+    `<div class="close">${T(S.close)}</div><div class="src">${T(S.src)}</div>`;
+  story.querySelectorAll('.step').forEach(b=>b.onclick=()=>{ cur=+b.dataset.i; render(); show(); });
+  legend();
+}
+function legend(){
+  const k=steps()[cur].k, sw=(c,t,extra='')=>`<div><span class="sw" style="background:${c};${extra}"></span>${t}</div>`;
+  let h='';
+  if(k==='rec') h=sw('#8A867C',T({he:'מבנה',ar:'مبنى',en:'building'}))+sw('transparent',T({he:'גבול הכפר המוכר',ar:'حدّ القرية المعترف بها',en:'recognized village limit'}),'border:2px solid #171717');
+  if(k==='plan') h=['res','public','open','road','stream','agri'].map(c=>sw(PLOT[c],T(PLOTN[c]))).join('');
+  if(k==='ground') h=['o','c','a','i'].map(c=>sw(BLD[c],T(BLDN[c]))).join('');
+  if(k==='svc') h=sw(PLOT.public,T({he:'מגרש ציבור ריק',ar:'قسيمة عامة فارغة',en:'empty public plot'}),'border:2px dashed #5E1A0D')+sw(PLOT.public,T({he:'מגרש ציבור בנוי',ar:'قسيمة عامة مبنية',en:'built public plot'}))+sw(PLOT.open,T(PLOTN.open))+
+     sw('#FFFFFF',T({he:'בית ספר יסודי (עיגול = 1 ק״מ)',ar:'مدرسة ابتدائية (الدائرة = 1 كم)',en:'elementary school (circle = 1 km)'}),'border:2px solid #171717;border-radius:50%')+sw('#171717',T({he:'תחנת אוטובוס (עיגול = 400 מ׳)',ar:'محطة باص (الدائرة = 400 م)',en:'bus stop (circle = 400 m)'}),'border-radius:50%');
+  if(k==='wadi') h=sw('#1F5F8B',T({he:'ואדי (OSM)',ar:'وادٍ (OSM)',en:'wadi (OSM)'}))+sw(PLOT.stream,T(PLOTN.stream))+sw(BLD.o,T(BLDN.o))+sw('#8A867C',T({he:'מבנה אחר',ar:'مبنى آخر',en:'other building'}));
+  leg.innerHTML=h;
+}
+function show(){
+  if(!map||!map.getLayer('bld')) return;
+  const k=steps()[cur].k, vis=(id,on)=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none');
+  vis('lim',true);
+  vis('plots',k==='plan'||k==='svc'||k==='wadi'); vis('plots-line',k==='plan');
+  map.setFilter('plots',k==='svc'?['in',['get','c'],['literal',['public','open']]]:k==='wadi'?['==',['get','c'],'stream']:null);
+  vis('pub-empty',k==='svc');
+  vis('wadis',k==='wadi'); vis('schools',k==='svc'); vis('schools-r',k==='svc'); vis('stops',k==='svc'); vis('stops-r',k==='svc');
+  map.setPaintProperty('hill','hillshade-exaggeration',k==='wadi'?.8:.45);
+  const bcol=k==='ground'?['match',['get','k'],'o',BLD.o,'c',BLD.c,'a',BLD.a,BLD.i]:k==='wadi'?['match',['get','k'],'o',BLD.o,'#8A867C']:'#8A867C';
+  map.setPaintProperty('bld','fill-color',bcol); map.setPaintProperty('bld','fill-opacity',k==='plan'||k==='svc'?.55:1);
+  legend();
+}
+async function init(){
+  C=await fetch('data/sawa_case.json').then(r=>r.json());
+  render();
+  maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js', true);
+  map=new maplibregl.Map({container:'map',style:baseStyle(),center:[34.962,31.268],zoom:13.3,maxPitch:0,attributionControl:{compact:true}});
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');
+  map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
+  await new Promise(r=>{ if(map.isStyleLoaded()) r(); else map.once('style.load',r); });
+  const get=f=>fetch('data/'+f).then(r=>r.json());
+  const [bld,plots,wadis,vaad,stops,svc]=await Promise.all([get('sawa_bld_cat.geojson'),get('sawa_plots.geojson'),get('wadis_sawa.geojson'),get('vaadim.geojson'),get('transit_stops.geojson'),get('services_points.geojson')]);
+  const lim=vaad.features.filter(f=>f.properties.Vaad_Eng==='Sawa');
+  map.addSource('plots',{type:'geojson',data:plots});
+  map.addLayer({id:'plots',type:'fill',source:'plots',paint:{'fill-color':['match',['get','c'],'res',PLOT.res,'public',PLOT.public,'open',PLOT.open,'road',PLOT.road,'stream',PLOT.stream,'agri',PLOT.agri,PLOT.other],'fill-opacity':.92}});
+  map.addLayer({id:'plots-line',type:'line',source:'plots',paint:{'line-color':'#B5AE9F','line-width':.5}});
+  map.addLayer({id:'pub-empty',type:'line',source:'plots',filter:['all',['==',['get','c'],'public'],['==',['get','b'],0]],paint:{'line-color':'#5E1A0D','line-width':2,'line-dasharray':[2,1.2]}});
+  map.addSource('wadis',{type:'geojson',data:wadis});
+  map.addLayer({id:'wadis',type:'line',source:'wadis',paint:{'line-color':'#1F5F8B','line-width':['interpolate',['linear'],['zoom'],12,1.6,16,4],'line-dasharray':[3,1.5]}});
+  map.addSource('bld',{type:'geojson',data:bld});
+  map.addLayer({id:'bld',type:'fill',source:'bld',paint:{'fill-color':'#8A867C'}});
+  map.addSource('lim',{type:'geojson',data:{type:'FeatureCollection',features:lim}});
+  map.addLayer({id:'lim',type:'line',source:'lim',paint:{'line-color':'#171717','line-width':2,'line-dasharray':[3,2]}});
+  const B=bld.features.flatMap(f=>f.geometry.coordinates[0]); const xs=B.map(p=>p[0]), ys=B.map(p=>p[1]);
+  const bb=[[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]];
+  const inb=c=>c[0]>bb[0][0]-.02&&c[0]<bb[1][0]+.02&&c[1]>bb[0][1]-.02&&c[1]<bb[1][1]+.02;
+  map.addSource('schools',{type:'geojson',data:{type:'FeatureCollection',features:svc.features.filter(f=>f.properties.k==='e'&&inb(f.geometry.coordinates))}});
+  map.addSource('stops',{type:'geojson',data:{type:'FeatureCollection',features:stops.features.filter(f=>inb(f.geometry.coordinates))}});
+  const R=m=>['interpolate',['exponential',2],['zoom'],0,m/66914,22,m*4194304/66914];
+  map.addLayer({id:'schools-r',type:'circle',source:'schools',paint:{'circle-radius':R(1000),'circle-color':'#171717','circle-opacity':.04,'circle-stroke-color':'#171717','circle-stroke-width':1,'circle-stroke-opacity':.5}});
+  map.addLayer({id:'stops-r',type:'circle',source:'stops',paint:{'circle-radius':R(400),'circle-color':'#171717','circle-opacity':.05,'circle-stroke-color':'#171717','circle-stroke-width':.6,'circle-stroke-opacity':.4}});
+  map.addLayer({id:'schools',type:'circle',source:'schools',paint:{'circle-radius':7,'circle-color':'#FFFFFF','circle-stroke-color':'#171717','circle-stroke-width':2}});
+  map.addLayer({id:'stops',type:'circle',source:'stops',paint:{'circle-radius':3.5,'circle-color':'#171717'}});
+  map.fitBounds(bb,{padding:40,duration:0});
+  map.on('click','plots',e=>{ const p=e.features[0].properties; new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<b>${p.u}</b><br>${T({he:'מבנים על המגרש',ar:'مبانٍ على القسيمة',en:'buildings on the plot'})}: <span class="num">${p.b}</span>`).addTo(map); });
+  show();
+}
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>{ L=b.dataset.l; try{localStorage.setItem('offmap-dash-lang',L);}catch(e){} render(); show(); });
+init();
+</script>
+</body>
+</html>

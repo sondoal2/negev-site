@@ -2,6 +2,16 @@
 
 Static site (GitHub Pages ready, no build step). Open `index.html` through any static server.
 
+## Site map (since 12.12.2026)
+| Page | What it is |
+|---|---|
+| `index.html` | **The dashboard** (Urban Science exercise 2). One question: does a home in a Bedouin village reach basic services like a home in a Jewish town, and what does recognition change? One unit (the home), one method, three groups (off the map · recognized Bedouin localities · Jewish towns), five indicators (bus stop 400 m · elementary school 1 km · park on the ground 500 m · police station 2 km · approved plan). Map of 250 m cells, distribution chart, locality ranking, per-indicator source / date / limits. Data: `data/dash.json`, `data/dash_cells.geojson` from `scripts/dashboard_prep.py`. |
+| `sawa.html` | **Case study: Sa'wa**, a recognized and planned village: plan vs ground vs services vs wadis, in five steps. Data: `data/sawa_case.json`, `data/sawa_plots.geojson`, `data/wadis_sawa.geojson` from `scripts/sawa_case.py` and `scripts/wadis_prep.py`. |
+| `atlas.html` | The full atlas of Nov. 2026 (eight chapters, GIF player, night lights, demolitions 2026), kept as an **archive**. Everything below this table describes it. |
+| `story.html`, `demolition.html`, `gif.html`, `layers.html` | Tour, demolition monitor, GIF and layer-GIF stages (unchanged; they link back to the atlas). |
+
+Dashboard rules: village names are real place names only, never family or tribe names (a home takes the nearest documented village name within 3 km; 27% stay unnamed). Jewish towns are measured at 250 m cell level (the team's police grid) because building-level footprints for them are not in the repository; everything else per building. Terrain: Mapterhorn (terrarium tiles). Wadis: OpenStreetMap waterways (Overpass, 12.12.2026).
+
 ## Layers
 | Layer | Source | Mode |
 |---|---|---|

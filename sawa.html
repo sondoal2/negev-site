@@ -6,53 +6,62 @@
 <title>OFF—MAP · סעווה</title>
 <meta name="description" content="Sa'wa: a recognized, planned Bedouin village in the Naqab — plan vs ground vs services vs wadis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=Alexandria:wght@400;600;800&family=Rubik:wght@400;500;600;800&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
-:root{--paper:#F4F2ED;--panel:#FFFFFF;--ink:#171717;--muted:#6B675F;--line:#DCD8CE;--soft:#ECE9E2;
-  --V:#C63F28;--B:#D68C17;--J:#3B6CA5;
-  --font:"IBM Plex Sans Hebrew","IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
-html[lang=ar]{--font:"IBM Plex Sans Arabic","IBM Plex Sans Hebrew","IBM Plex Sans",system-ui,sans-serif}
-html[lang=en]{--font:"IBM Plex Sans","IBM Plex Sans Hebrew","IBM Plex Sans Arabic",system-ui,sans-serif}
+/* Sa'wa case · the atlas language: black slabs, concrete, bone, signal red, grain */
+:root{--ink:#0d0d0d;--slab:#141413;--concrete:#8a8a86;--bone:#e9e6df;--fog:#c9c7c1;--line:#3a3a38;--red:#e8452c;--red-deep:#b8301c;
+  --font:"Jost","Rubik","Alexandria",system-ui,sans-serif;--num:"Jost",system-ui,sans-serif}
+html[lang=he]{--font:"Rubik","Jost",system-ui,sans-serif}
+html[lang=ar]{--font:"Alexandria","Jost",system-ui,sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--font)}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--bone);font-family:var(--font)}
 body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
-.num{font-family:var(--mono);font-variant-numeric:tabular-nums;unicode-bidi:isolate}
-header{display:flex;align-items:center;gap:22px;padding:10px 20px;border-bottom:1px solid var(--line)}
-.brand{font-family:var(--mono);font-weight:600;font-size:19px;direction:ltr;white-space:nowrap;text-decoration:none;color:inherit}
-.brand b{color:var(--V);font-weight:600}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+header{display:flex;align-items:center;gap:22px;padding:10px 20px;background:#000;border-bottom:3px solid #000}
+.brand{font-family:"Jost",sans-serif;font-weight:800;font-size:28px;letter-spacing:-.01em;direction:ltr;white-space:nowrap;text-decoration:none;color:inherit}
+.brand b{color:var(--red);font-weight:800}
 .ttl{flex:1;min-width:0}
-.ttl h1{margin:0;font-size:16px;font-weight:600}
-.ttl p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.ttl h1{margin:0;font-size:17px;font-weight:600}
+.ttl p{margin:3px 0 0;font-size:12px;color:var(--concrete)}
 nav.top{display:flex;gap:16px;align-items:center;font-size:13px;white-space:nowrap}
-nav.top a{color:inherit;text-decoration:none;border-bottom:1px solid var(--ink)}
-.langs{display:flex;border:1px solid var(--ink)}
-.langs button{width:30px;height:26px;font-size:12px;font-weight:600}
-.langs button.on{background:var(--ink);color:var(--paper)}
-main{display:grid;grid-template-columns:430px minmax(0,1fr);min-height:0}
-#story{overflow:auto;border-inline-end:1px solid var(--line);padding:18px 22px 30px}
-.thesis{font-size:19px;line-height:1.45;font-weight:600;margin:0 0 14px}
-.step{display:block;width:100%;text-align:start;border:1px solid var(--line);background:var(--panel);padding:12px 14px;margin-bottom:10px}
-.step:hover{border-color:#9b968b}
-.step.on{border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--soft)}
+nav.top a{color:inherit;text-decoration:none;border-bottom:1px solid var(--concrete)}
+nav.top a:hover{color:var(--red);border-color:var(--red)}
+.langs{display:flex;border:2px solid var(--bone)}
+.langs button{width:32px;height:28px;font-size:13px;font-weight:800}
+.langs button.on{background:var(--bone);color:#000}
+main{display:grid;grid-template-columns:440px minmax(0,1fr);min-height:0}
+#story{overflow:auto;background:var(--slab);border-inline-end:1px solid var(--line);padding:18px 22px 30px}
+.thesis{font-size:20px;line-height:1.45;font-weight:600;margin:0 0 16px}
+.step{display:block;width:100%;text-align:start;border:1px solid var(--line);background:#1b1b1a;padding:12px 14px;margin-bottom:-1px}
+.step:hover{border-color:var(--concrete);position:relative}
+.step.on{background:var(--bone);color:#000;border-color:var(--bone);position:relative;margin:10px 0}
 .step .hd{display:flex;align-items:baseline;gap:10px}
-.step .no{font-family:var(--mono);font-size:13px;color:var(--muted)}
-.step h2{margin:0;font-size:15px;font-weight:600;flex:1}
+.step .no{font-family:var(--num);font-size:14px;font-weight:800;color:var(--concrete)}
+.step.on .no{color:var(--red-deep)}
+.step h2{margin:0;font-size:15px;font-weight:700;flex:1}
 .step .big{display:flex;align-items:baseline;gap:8px;margin:8px 0 4px}
-.step .big b{font-family:var(--mono);font-size:30px;font-weight:500;color:var(--V);line-height:1}
-.step .big small{font-size:12px;color:var(--muted)}
-.step p{margin:4px 0 0;font-size:13px;line-height:1.55;color:#3b3934}
+.step .big b{font-family:var(--num);font-size:34px;font-weight:800;color:var(--red);line-height:1}
+.step.on .big b{color:var(--red-deep)}
+.step .big small{font-size:12px;color:var(--concrete)}
+.step.on .big small{color:#55534d}
+.step p{margin:4px 0 0;font-size:13px;line-height:1.55}
 .step:not(.on) p{display:none}
-.close{margin-top:16px;border-top:2px solid var(--ink);padding-top:12px;font-size:14px;line-height:1.55}
-.close a{font-weight:600;color:var(--ink)}
-.src{margin-top:14px;font-size:11px;color:var(--muted);line-height:1.5}
+.close{margin-top:16px;border-top:3px solid var(--red);padding-top:12px;font-size:14px;line-height:1.55}
+.close a{font-weight:700;color:#000;background:var(--red);padding:2px 6px;text-decoration:none}
+.src{margin-top:14px;font-size:11px;color:var(--concrete);line-height:1.5}
 #mapwrap{position:relative;min-height:0}
 #map{position:absolute;inset:0}
-.mlegend{position:absolute;inset-inline-start:12px;bottom:12px;background:rgba(255,255,255,.95);border:1px solid var(--line);padding:9px 11px;font-size:11.5px;line-height:1.7;max-width:320px;z-index:2}
-.mlegend .sw{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-inline-end:6px;border:1px solid rgba(0,0,0,.15)}
-.maplibregl-popup-content{border-radius:0;font-family:var(--font);font-size:12.5px;padding:8px 10px}
+.mlegend{position:absolute;inset-inline-start:12px;bottom:12px;background:rgba(0,0,0,.92);border:1px solid var(--line);padding:9px 11px;font-size:11.5px;line-height:1.75;max-width:330px;z-index:2}
+.mlegend .sw{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-inline-end:6px;border:1px solid rgba(255,255,255,.18)}
+.maplibregl-popup-content{background:var(--bone);color:#000;border-radius:0;font-family:var(--font);font-size:12.5px;padding:8px 10px;box-shadow:0 8px 0 rgba(0,0,0,.6)}
+.maplibregl-popup-tip{display:none}
+.maplibregl-ctrl-group{background:#000!important;border-radius:0!important} .maplibregl-ctrl-group button span{filter:invert(1)}
+.maplibregl-ctrl-scale{background:rgba(0,0,0,.7);color:var(--bone);border-color:var(--bone)}
 @media (max-width:980px){
   body{height:auto;overflow:auto;display:block}
   header{flex-wrap:wrap;gap:8px 16px}
@@ -64,6 +73,7 @@ main{display:grid;grid-template-columns:430px minmax(0,1fr);min-height:0}
 </style>
 </head>
 <body>
+<div class="grain"></div>
 <header>
   <a class="brand" href="index.html">OFF<b>—</b>MAP</a>
   <div class="ttl"><h1 id="ttl"></h1><p id="sub"></p></div>
@@ -117,17 +127,17 @@ function steps(){ const b=C.buildings, P=C.plots, tot=C.total, pl=C.plan, out=b.
       ar:`بنى البدو على امتداد الوديان، ورسم المخطط ${P.stream.plots} قسيمة «وادي» (${Math.round(P.stream.dunam)} دونم) على طولها. على عكس المتوقع، البيوت خارج المخطط ليست ملاصقة للوادي: ${b.o.wadi_lt150}% منها على بُعد 150 م من وادٍ، مقابل ${b.i.wadi_lt150}% من البيوت على قسائم السكن. المخطط ضمّ التجمعات القريبة من الوادي؛ وما بقي خارجه هو على الأطراف.`,
       en:`Bedouin homes grew along the wadis, and the plan drew ${P.stream.plots} stream plots (${Math.round(P.stream.dunam)} dunams) along them. Against expectation, homes left outside the plan are not wadi-side: ${b.o.wadi_lt150}% are within 150 m of a wadi, vs ${b.i.wadi_lt150}% of homes on housing plots. The plan took in the wadi-side clusters; what stayed out lies at the edges.`}},
  ]; }
-const PLOT={res:'#F2E2B2',public:'#C69B73',open:'#A6CB93',road:'#FFFFFF',stream:'#93BEDA',agri:'#E3E8C5',other:'#E3DFD5'};
+const PLOT={res:'#5a5240',public:'#9a6b43',open:'#4c7a45',road:'#2c2c2a',stream:'#2d6a8f',agri:'#3a3f2e',other:'#2a2925'};
 const PLOTN={res:{he:'מגורים',ar:'سكن',en:'housing'},public:{he:'מבני ציבור',ar:'مبانٍ عامة',en:'public buildings'},open:{he:'שטח ציבורי פתוח (גן על הנייר)',ar:'مساحة عامة مفتوحة (حديقة على الورق)',en:'public open space (park on paper)'},road:{he:'דרך / שביל',ar:'طريق / ممر',en:'road / path'},stream:{he:'נחל / תעלת נחל',ar:'وادٍ / قناة وادٍ',en:'stream channel'},agri:{he:'חקלאות',ar:'زراعة',en:'agriculture'}};
-const BLD={i:'#8A867C',o:'#C63F28',c:'#5E1A0D',a:'#D68C17'};
+const BLD={i:'#8a8a86',o:'#e8452c',c:'#ffb59f',a:'#e39a2d'};
 const BLDN={i:{he:'בתוך תכנית, על מגרש מגורים',ar:'داخل المخطط، على قسيمة سكن',en:'in a plan, on a housing plot'},o:{he:'מחוץ לתכניות השכונה',ar:'خارج مخططات الأحياء',en:'outside the neighbourhood plans'},c:{he:'בתוך תכנית, על דרך / שצ״פ / ציבור / נחל',ar:'داخل المخطط، على طريق / مساحة عامة / وادٍ',en:'in a plan, on a road / open space / public plot / stream'},a:{he:'על קרקע חקלאית בתכנית',ar:'على أرض زراعية في المخطط',en:'on agricultural land in the plan'}};
 
 function baseStyle(){ return {version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
     dem:{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],encoding:'terrarium',tileSize:512,maxzoom:12,attribution:'Terrain © Mapterhorn'}},
-  layers:[{id:'bg',type:'background',paint:{'background-color':'#EFECE5'}},
-   {id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-shadow-color':'#6F6A5F','hillshade-highlight-color':'#FFFFFF','hillshade-accent-color':'#8F8A7E','hillshade-exaggeration':.45,'hillshade-illumination-direction':315}},
-   {id:'rd',type:'line',source:'omt','source-layer':'transportation',paint:{'line-color':'#FFFFFF','line-width':['interpolate',['linear'],['zoom'],12,1,17,6]}}]}; }
+  layers:[{id:'bg',type:'background',paint:{'background-color':'#151514'}},
+   {id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-shadow-color':'#000000','hillshade-highlight-color':'#45453f','hillshade-accent-color':'#262624','hillshade-exaggeration':.55,'hillshade-illumination-direction':315}},
+   {id:'rd',type:'line',source:'omt','source-layer':'transportation',paint:{'line-color':'#4a4a47','line-width':['interpolate',['linear'],['zoom'],12,1,17,6]}}]}; }
 
 function render(){
   document.documentElement.lang=L; document.documentElement.dir=L==='en'?'ltr':'rtl';
@@ -142,12 +152,12 @@ function render(){
 function legend(){
   const k=steps()[cur].k, sw=(c,t,extra='')=>`<div><span class="sw" style="background:${c};${extra}"></span>${t}</div>`;
   let h='';
-  if(k==='rec') h=sw('#8A867C',T({he:'מבנה',ar:'مبنى',en:'building'}))+sw('transparent',T({he:'גבול הכפר המוכר',ar:'حدّ القرية المعترف بها',en:'recognized village limit'}),'border:2px solid #171717');
+  if(k==='rec') h=sw('#8a8a86',T({he:'מבנה',ar:'مبنى',en:'building'}))+sw('transparent',T({he:'גבול הכפר המוכר',ar:'حدّ القرية المعترف بها',en:'recognized village limit'}),'border:2px dashed #e9e6df');
   if(k==='plan') h=['res','public','open','road','stream','agri'].map(c=>sw(PLOT[c],T(PLOTN[c]))).join('');
   if(k==='ground') h=['o','c','a','i'].map(c=>sw(BLD[c],T(BLDN[c]))).join('');
-  if(k==='svc') h=sw(PLOT.public,T({he:'מגרש ציבור ריק',ar:'قسيمة عامة فارغة',en:'empty public plot'}),'border:2px dashed #5E1A0D')+sw(PLOT.public,T({he:'מגרש ציבור בנוי',ar:'قسيمة عامة مبنية',en:'built public plot'}))+sw(PLOT.open,T(PLOTN.open))+
-     sw('#FFFFFF',T({he:'בית ספר יסודי (עיגול = 1 ק״מ)',ar:'مدرسة ابتدائية (الدائرة = 1 كم)',en:'elementary school (circle = 1 km)'}),'border:2px solid #171717;border-radius:50%')+sw('#171717',T({he:'תחנת אוטובוס (עיגול = 400 מ׳)',ar:'محطة باص (الدائرة = 400 م)',en:'bus stop (circle = 400 m)'}),'border-radius:50%');
-  if(k==='wadi') h=sw('#1F5F8B',T({he:'ואדי (OSM)',ar:'وادٍ (OSM)',en:'wadi (OSM)'}))+sw(PLOT.stream,T(PLOTN.stream))+sw(BLD.o,T(BLDN.o))+sw('#8A867C',T({he:'מבנה אחר',ar:'مبنى آخر',en:'other building'}));
+  if(k==='svc') h=sw(PLOT.public,T({he:'מגרש ציבור ריק',ar:'قسيمة عامة فارغة',en:'empty public plot'}),'border:2px dashed #ff8a70')+sw(PLOT.public,T({he:'מגרש ציבור בנוי',ar:'قسيمة عامة مبنية',en:'built public plot'}))+sw(PLOT.open,T(PLOTN.open))+
+     sw('#e9e6df',T({he:'בית ספר יסודי (עיגול = 1 ק״מ)',ar:'مدرسة ابتدائية (الدائرة = 1 كم)',en:'elementary school (circle = 1 km)'}),'border:2px solid #000;border-radius:50%')+sw('#e9e6df',T({he:'תחנת אוטובוס (עיגול = 400 מ׳)',ar:'محطة باص (الدائرة = 400 م)',en:'bus stop (circle = 400 m)'}),'border-radius:50%;transform:scale(.6)');
+  if(k==='wadi') h=sw('#7fc3ec',T({he:'ואדי (OSM)',ar:'وادٍ (OSM)',en:'wadi (OSM)'}))+sw(PLOT.stream,T(PLOTN.stream))+sw(BLD.o,T(BLDN.o))+sw('#8a8a86',T({he:'מבנה אחר',ar:'مبنى آخر',en:'other building'}));
   leg.innerHTML=h;
 }
 function show(){
@@ -159,7 +169,7 @@ function show(){
   vis('pub-empty',k==='svc');
   vis('wadis',k==='wadi'); vis('schools',k==='svc'); vis('schools-r',k==='svc'); vis('stops',k==='svc'); vis('stops-r',k==='svc');
   map.setPaintProperty('hill','hillshade-exaggeration',k==='wadi'?.8:.45);
-  const bcol=k==='ground'?['match',['get','k'],'o',BLD.o,'c',BLD.c,'a',BLD.a,BLD.i]:k==='wadi'?['match',['get','k'],'o',BLD.o,'#8A867C']:'#8A867C';
+  const bcol=k==='ground'?['match',['get','k'],'o',BLD.o,'c',BLD.c,'a',BLD.a,BLD.i]:k==='wadi'?['match',['get','k'],'o',BLD.o,'#8a8a86']:'#8a8a86';
   map.setPaintProperty('bld','fill-color',bcol); map.setPaintProperty('bld','fill-opacity',k==='plan'||k==='svc'?.55:1);
   legend();
 }
@@ -176,24 +186,24 @@ async function init(){
   const lim=vaad.features.filter(f=>f.properties.Vaad_Eng==='Sawa');
   map.addSource('plots',{type:'geojson',data:plots});
   map.addLayer({id:'plots',type:'fill',source:'plots',paint:{'fill-color':['match',['get','c'],'res',PLOT.res,'public',PLOT.public,'open',PLOT.open,'road',PLOT.road,'stream',PLOT.stream,'agri',PLOT.agri,PLOT.other],'fill-opacity':.92}});
-  map.addLayer({id:'plots-line',type:'line',source:'plots',paint:{'line-color':'#B5AE9F','line-width':.5}});
-  map.addLayer({id:'pub-empty',type:'line',source:'plots',filter:['all',['==',['get','c'],'public'],['==',['get','b'],0]],paint:{'line-color':'#5E1A0D','line-width':2,'line-dasharray':[2,1.2]}});
+  map.addLayer({id:'plots-line',type:'line',source:'plots',paint:{'line-color':'#151514','line-width':.6}});
+  map.addLayer({id:'pub-empty',type:'line',source:'plots',filter:['all',['==',['get','c'],'public'],['==',['get','b'],0]],paint:{'line-color':'#ff8a70','line-width':2,'line-dasharray':[2,1.2]}});
   map.addSource('wadis',{type:'geojson',data:wadis});
-  map.addLayer({id:'wadis',type:'line',source:'wadis',paint:{'line-color':'#1F5F8B','line-width':['interpolate',['linear'],['zoom'],12,1.6,16,4],'line-dasharray':[3,1.5]}});
+  map.addLayer({id:'wadis',type:'line',source:'wadis',paint:{'line-color':'#7fc3ec','line-width':['interpolate',['linear'],['zoom'],12,1.6,16,4],'line-dasharray':[3,1.5]}});
   map.addSource('bld',{type:'geojson',data:bld});
-  map.addLayer({id:'bld',type:'fill',source:'bld',paint:{'fill-color':'#8A867C'}});
+  map.addLayer({id:'bld',type:'fill',source:'bld',paint:{'fill-color':'#8a8a86'}});
   map.addSource('lim',{type:'geojson',data:{type:'FeatureCollection',features:lim}});
-  map.addLayer({id:'lim',type:'line',source:'lim',paint:{'line-color':'#171717','line-width':2,'line-dasharray':[3,2]}});
+  map.addLayer({id:'lim',type:'line',source:'lim',paint:{'line-color':'#e9e6df','line-width':2,'line-dasharray':[3,2]}});
   const B=bld.features.flatMap(f=>f.geometry.coordinates[0]); const xs=B.map(p=>p[0]), ys=B.map(p=>p[1]);
   const bb=[[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]];
   const inb=c=>c[0]>bb[0][0]-.02&&c[0]<bb[1][0]+.02&&c[1]>bb[0][1]-.02&&c[1]<bb[1][1]+.02;
   map.addSource('schools',{type:'geojson',data:{type:'FeatureCollection',features:svc.features.filter(f=>f.properties.k==='e'&&inb(f.geometry.coordinates))}});
   map.addSource('stops',{type:'geojson',data:{type:'FeatureCollection',features:stops.features.filter(f=>inb(f.geometry.coordinates))}});
   const R=m=>['interpolate',['exponential',2],['zoom'],0,m/66914,22,m*4194304/66914];
-  map.addLayer({id:'schools-r',type:'circle',source:'schools',paint:{'circle-radius':R(1000),'circle-color':'#171717','circle-opacity':.04,'circle-stroke-color':'#171717','circle-stroke-width':1,'circle-stroke-opacity':.5}});
-  map.addLayer({id:'stops-r',type:'circle',source:'stops',paint:{'circle-radius':R(400),'circle-color':'#171717','circle-opacity':.05,'circle-stroke-color':'#171717','circle-stroke-width':.6,'circle-stroke-opacity':.4}});
-  map.addLayer({id:'schools',type:'circle',source:'schools',paint:{'circle-radius':7,'circle-color':'#FFFFFF','circle-stroke-color':'#171717','circle-stroke-width':2}});
-  map.addLayer({id:'stops',type:'circle',source:'stops',paint:{'circle-radius':3.5,'circle-color':'#171717'}});
+  map.addLayer({id:'schools-r',type:'circle',source:'schools',paint:{'circle-radius':R(1000),'circle-color':'#e9e6df','circle-opacity':.05,'circle-stroke-color':'#e9e6df','circle-stroke-width':1,'circle-stroke-opacity':.5}});
+  map.addLayer({id:'stops-r',type:'circle',source:'stops',paint:{'circle-radius':R(400),'circle-color':'#e9e6df','circle-opacity':.06,'circle-stroke-color':'#e9e6df','circle-stroke-width':.6,'circle-stroke-opacity':.4}});
+  map.addLayer({id:'schools',type:'circle',source:'schools',paint:{'circle-radius':7,'circle-color':'#e9e6df','circle-stroke-color':'#000000','circle-stroke-width':2.2}});
+  map.addLayer({id:'stops',type:'circle',source:'stops',paint:{'circle-radius':3.5,'circle-color':'#e9e6df'}});
   map.fitBounds(bb,{padding:40,duration:0});
   map.on('click','plots',e=>{ const p=e.features[0].properties; new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<b>${p.u}</b><br>${T({he:'מבנים על המגרש',ar:'مبانٍ على القسيمة',en:'buildings on the plot'})}: <span class="num">${p.b}</span>`).addTo(map); });
   show();

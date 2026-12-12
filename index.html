@@ -31,6 +31,8 @@ header{position:fixed;inset:0 0 auto 0;height:64px;background:#000;display:flex;
 #stops button:hover{color:var(--bone)}
 #stops button.on{background:var(--bone);color:#000} #stops button.on .no{color:var(--red-deep)}
 .side{display:flex;align-items:center;gap:10px;padding:0 14px;border-inline-start:1px solid var(--line)}
+.dash{height:34px;display:flex;align-items:center;padding:0 12px;border:2px solid var(--red);color:var(--bone);text-decoration:none;font-size:13.5px;font-weight:800;white-space:nowrap}
+.dash:hover{background:var(--red);color:#000}
 .langs{display:flex;border:2px solid var(--bone)}
 .langs button{width:30px;height:30px;font-size:13px;font-weight:800}
 .langs button.on{background:var(--bone);color:#000}
@@ -72,7 +74,7 @@ dialog a{color:#000;font-weight:700}
   header{height:56px} #map{inset:56px 0 0 0} #menu{top:56px}
   .brand{font-size:19px;padding:0 10px}
   #stops button{padding:0 8px;gap:6px} #stops .no{font-size:17px} #stops b{font-size:12.5px} #stops small{display:none}
-  .side{padding:0 8px;gap:6px} .side .langs{display:none}
+  .side{padding:0 8px;gap:6px} .side .langs,.side .dash{display:none}
   #loc{left:8px;top:64px;width:70px;height:105px} #loc i{display:none}
   #cap{inset-inline:8px;bottom:12px;padding:9px 11px;gap:10px;flex-wrap:wrap} #cap b{font-size:32px} #cap span{font-size:13px}
 }
@@ -84,6 +86,7 @@ dialog a{color:#000;font-weight:700}
   <div class="brand">OFF<b>—</b>MAP</div>
   <nav id="stops" aria-label="stops"></nav>
   <div class="side">
+    <a class="dash" id="dashLink" href="dashboard.html"></a>
     <div class="langs"><button data-l="ar">ع</button><button data-l="he">ע</button><button data-l="en">E</button></div>
     <button id="menuBtn" aria-label="menu">☰</button>
   </div>
@@ -105,10 +108,10 @@ const S={
      {ar:'مقروء عن الأصل، بانتظار تأكيد أهل المكان',he:'נקרא מהמקור, ממתין לאישור מקומי',en:'read off the original, waiting for a local reader'},
      {ar:'يطابق الكتابة العربية المتداولة اليوم',he:'תואם את הכתיב הערבי הנהוג היום',en:'matches the Arabic spelling in use today'}],
  menu:[['names.html',{ar:'جدول الأسماء',he:'טבלת השמות',en:'The names table'},{ar:'كل اسم: الأصل، كتابتنا، وكتابة اليوم',he:'כל שם: המקור, הכתיב שלנו והכתיב היום',en:'every name: the print, our spelling, today’s spelling'}],
-       ['dashboard.html',{ar:'القياس',he:'המדידה',en:'Measure'},{ar:'كم يبعد كل بيت عن الباص والمدرسة والحديقة',he:'כמה רחוק כל בית מאוטובוס, בית ספר וגן',en:'how far each home is from a bus, a school, a park'}],
+       ['dashboard.html',{ar:'لوحة الوصول',he:'דשבורד נגישות',en:'Access dashboard'},{ar:'كم يبعد كل مبنى عن الباص والمدرسة والحديقة',he:'כמה רחוק כל מבנה מאוטובוס, בית ספר וגן',en:'how far each building is from a bus stop, a school, a park'}],
        ['sawa.html',{ar:'سعوة',he:'סעווה',en:'Sa’wa'},{ar:'قرية معترف بها ومخطّطة، عن قرب',he:'כפר מוכר ומתוכנן, מקרוב',en:'a recognized, planned village, up close'}],
        ['atlas.html',{ar:'الأرشيف',he:'הארכיון',en:'Archive'},{ar:'الأطلس الكامل، الجولة، رصد الهدم',he:'האטלס המלא, הסיור, ניטור ההריסות',en:'the full atlas, the tour, the demolition monitor'}]],
- sources:{ar:'المصادر والطريقة',he:'מקורות ושיטה',en:'Sources and method'},
+ sources:{ar:'المصادر والطريقة',he:'מקורות ושיטה',en:'Sources and method'}, dash:{ar:'لوحة الوصول',he:'דשבורד',en:'Dashboard'},
  where:{ar:'شمال النقب',he:'צפון הנגב',en:'Northern Naqab (Negev)'},
  fail:{ar:'تعذّر تحميل الخريطة. حدّثوا الصفحة.',he:'טעינת המפה נכשלה. רעננו את הדף.',en:'The map failed to load. Reload the page.'},
 };
@@ -116,7 +119,9 @@ let L='ar'; try{ const s=localStorage.getItem('offmap-lang'); if(['ar','he','en'
 const T=o=>o[L]||o.en, f0=n=>(+n).toLocaleString('en-US');
 let stop=0, scan=false, map=null, META=null;
 const ROADS=['rd-minor','rd-mid','rd-major','rail','rd-ref'], B45=['b45-c','b45-v','b45-wc','b45-w','b45-hc','b45-h','b45-pc','b45-p'], NOWL=['now-ring','now-dot','now-lbl'],
-      HIT=['b45-v','b45-w','b45-h','b45-p','b45-wc','b45-hc','b45-pc','now-ring','now-dot','now-lbl'], ZMIN={'b45-c':9.6,'b45-w':9.4,'b45-h':9.4},
+      HIT=['b45-v','b45-w','b45-h','b45-p','b45-wc','b45-hc','b45-pc','now-ring','now-dot','now-lbl'], ZMIN={'b45-c':11.2,'b45-w':9.4,'b45-h':9.4},
+      TXT=['b45-c','b45-v','b45-w','b45-h','b45-p'],   // the names we wrote: off while the original is shown, so the print can be read
+      SAWA=['literal',["Kh. Sa'wa","Tell Sa'wa"]],     // the two examples the captions quote: placed first
       DUP=['Beersheba','Hura','Lakiya','Kuseife'];   // towns that stop 02 already names at the old spot
 
 // One line per stop, on the map, with one number.
@@ -126,7 +131,7 @@ function caption(){ if(!META) return ''; const m=META, n=m.now;
         he:'שמות במפת "Survey of Palestine" הבריטית: חורבות, בארות, תלים וואדיות. כתבנו אותם בערבית ובדקנו כל שם מול המקור; "?" = אות שעדיין לא אומתה. לחיצה על שם מציגה את המקור.',
         en:'names on the British Survey of Palestine map: ruins, wells, mounds and wadis, each checked against the original. Click a name to see the print.'}},
    {n:n.b, t:{ar:`من الـ${m.names} اسماً تكتبها خرائط اليوم بصيغة أخرى (بالبرتقالي): خربة سعوة ← «חרבת סועה»، تل سعوة ← «תל ישוע». ${n.a} كما هي، و${n.none} بلا مقابل (دائرة فارغة).`,
-        he:`מתוך ${m.names} השמות נכתבים במפות היום בצורה אחרת (בכתום): ח'רבת סעוה ← "חרבת סועה", תל סעוה ← "תל ישוע". ${n.a} כפי שהם, ול-${n.none} לא נמצאה מקבילה (עיגול ריק).`,
+        he:`מתוך ${m.names} השמות נכתבים במפות היום בצורה אחרת (בכתום): ח'רבת סעווה ← "חרבת סועה", תל סעווה ← "תל ישוע". ${n.a} כפי שהם, ול-${n.none} לא נמצאה מקבילה (עיגול ריק).`,
         en:`of the ${m.names} names are written in another form on today’s maps (amber): Kh. Sa'wa → “Hurvat Soa”, Tell Sa'wa → “Tel Yeshua”. ${n.a} as they were; ${n.none} with no counterpart found (empty ring).`}},
    {n:f0(m.homes), t:{ar:`مبنى خارج كل الحدود المعترف بها، وعليها أسماء القرى: أسماء أماكن، لا أسماء عائلات. ${m.attested} منها مطبوعة على خريطة الأربعينات (1940s). قرّبوا لتروا أسماء المواقع.`,
         he:`מבנים מחוץ לכל גבול מוכר, ועליהם שמות הכפרים: שמות מקום, לא שמות משפחה. ${m.attested} מהשמות מודפסים במפת שנות ה-40 (1940s). התקרבו כדי לראות את שמות האתרים.`,
@@ -135,7 +140,7 @@ function render(){
   document.documentElement.lang=L; document.documentElement.dir=L==='en'?'ltr':'rtl'; locT.textContent=T(S.where);
   stops.innerHTML=S.stops.map((s,i)=>`<button class="${i===stop?'on':''}" data-i="${i}"><span class="no">0${i+1}</span><span><b>${T(s.t)}</b><small>${T(s.s)}</small></span></button>`).join('');
   stops.querySelectorAll('button').forEach(b=>b.onclick=()=>setStop(+b.dataset.i));
-  document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
+  document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===L)); dashLink.textContent=T(S.dash);
   menu.innerHTML=S.menu.map(([h,t,d])=>`<a href="${h}">${T(t)}<small>${T(d)}</small></a>`).join('')+`<button id="srcBtn">${T(S.sources)}</button>`+
     `<div class="langs" style="margin:12px 16px;align-self:flex-start">${['ar','he','en'].map(l=>`<button data-l="${l}" class="${l===L?'on':''}">${{ar:'ع',he:'ע',en:'E'}[l]}</button>`).join('')}</div>`;
   menu.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
@@ -148,28 +153,34 @@ function setStop(i){ stop=i; if(i!==0) scan=false; render(); apply(); }
 // Names in the language of the page. A name whose Arabic spelling is still in doubt carries its question mark on the map.
 function labels(){ if(!map||!map.getLayer('vil')) return; const q=L==='en'?'':(L==='ar'?' ؟':' ?'), nm=['concat',['get',L],['case',['==',['get','ok'],0],q,'']];
   ['b45-v','b45-w','b45-h','b45-p'].forEach(id=>map.setLayoutProperty(id,'text-field',nm)); ['b45-c','towns'].forEach(id=>map.setLayoutProperty(id,'text-field',['get',L]));
-  map.setLayoutProperty('now-lbl','text-field',L==='en'?['case',['!=',['get','now_en'],''],['get','now_en'],['get','now']]:['get','now']);
+  // stop 02 shows today's name as today's map writes it, in every language (its transliteration only in the popup)
   map.setLayoutProperty('vil','text-field',['format',['get',L],{},['case',['==',['get','att'],1],'  1940s',''],{'text-color':'#e8452c','font-scale':.72}]); }
 // 01 the 1940s names on bare ground · 02 the same spots as today's maps write them · 03 every home, village names, and (zoomed in) the sites
 function apply(){ if(!map||!map.getLayer('vil')) return; const v=(ids,on)=>ids.forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none'));
-  v(B45,stop!==1); v(['b45-c'],stop===0); v(['scan'],stop===0&&scan); v(ROADS,stop!==0);
+  const orig=stop===0&&scan;
+  v(B45.filter(id=>!TXT.includes(id)),stop!==1); v(TXT,stop!==1&&!orig); v(['b45-c'],stop===0&&!orig); v(['scan'],orig); v(ROADS,stop!==0);
+  map.setPaintProperty('b45-pc','circle-color',orig?'#e8452c':'#e9e6df'); map.setPaintProperty('b45-pc','circle-radius',orig?3.6:2.2);
+  map.setPaintProperty('b45-pc','circle-stroke-width',orig?1.2:0);
   B45.forEach(id=>map.setLayerZoomRange(id,stop===2?11:(ZMIN[id]||0),24));
   v(NOWL,stop===1); v(['off-fill'],stop===1); v(['off-line','towns'],stop>=1); v(['homes','vil'],stop===2);
   map.setFilter('towns',stop===1?['!',['in',['get','en'],['literal',DUP]]]:null);
   map.setPaintProperty('off-line','line-opacity',stop===2?.35:.7);
   map.setPaintProperty('hill','hillshade-exaggeration',stop===0&&!scan?.7:.4); }
 // A name, on demand: the print, how today's map writes it, and how far our spelling is checked.
-function popup(f){ const p=f.properties, ok=+p.ok, q=ok||L==='en'?'':(L==='ar'?' ؟':' ?');
+function popup(f){ const p=f.properties, ok=+p.ok, q=ok||L==='en'?'':(L==='ar'?' ؟':' ?'), note=L==='ar'?p.note:p['note_'+L];
   const alt=[p.nc==='b'?T(S.other):'', p.now_ar&&p.now_ar!==p.now&&p.now_ar!==p.ar?p.now_ar:'', p.now_en].filter(Boolean).join(' · ');
-  new maplibregl.Popup({maxWidth:'320px'}).setLngLat(f.geometry.coordinates).setHTML(`<div class="pp"><img src="data/b1945/${p.id}.jpg" alt=""><div class="bd"><b>${p[L]||p.ar}${q}</b>`+
+  const pu=new maplibregl.Popup({maxWidth:'320px'}).setLngLat(f.geometry.coordinates).setHTML(`<div class="pp"><img src="data/b1945/${p.id}.jpg" alt="" width="360" height="200"><div class="bd"><b>${p[L]||p.ar}${q}</b>`+
     `<p><i>${T(S.printed)}</i><span dir="ltr">${p.en}</span></p>`+
     `<p class="${p.nc==='b'?'nb':''}"><i>${T(S.today)}</i><span>${p.now?`${p.now}<small>${alt}</small>`:T(S.nonow)}</span></p>`+
-    `<p class="s${ok}"><i>${T(S.check)}</i><span>${T(S.st[ok])}${p.note&&L==='ar'?`<small>${p.note}</small>`:''}</span></p></div></div>`).addTo(map); }
+    `<p class="s${ok}"><i>${T(S.check)}</i><span>${T(S.st[ok])}${note?`<small>${note}</small>`:''}</span></p></div></div>`).addTo(map);
+  // the caption sits over the bottom of the map: lift the map until the whole popup clears it
+  requestAnimationFrame(()=>{ const a=pu.getElement().getBoundingClientRect(), c=cap.getBoundingClientRect(), dy=Math.round(a.bottom-c.top+12);
+    if(c.height&&dy>0&&a.left<c.right&&a.right>c.left) map.panBy([0,Math.min(dy,Math.max(0,a.top-80))],{duration:350}); }); }
 function sources(){ const m=META||{now:{}}, n=m.now, rest=m.names-m.ver-m.q;
   src.innerHTML=`<h2>${T(S.sources)}<button onclick="src.close()" style="color:var(--bone);font-size:22px;line-height:1">×</button></h2><div class="in">`+T({
-   ar:`<ul><li><b>خريطة الأربعينات:</b> Survey of Palestine، سلسلة 1:100,000 (حكومة الانتداب؛ النسخة المعروضة فيها إضافات إسرائيلية بالبنفسجي من الخمسينات). ملك عام. البلاطات: Palestine Open Maps.</li><li><b>الأسماء:</b> قرأنا ${m.names} اسماً عن اللوحات وراجعنا كل اسم مرتين مقابل قصاصة من الأصل. الخريطة تكتب بالحرف اللاتيني بلا تشكيل، فلا تفرّق بين س/ص، ت/ط، د/ض، هـ/ح. لذلك: ${m.ver} اسماً تطابق كتابتها العربية المتداولة اليوم، ${rest} مقروءة عن الأصل وبانتظار تأكيد أهل المكان، و${m.q} عليها «؟». الموقع بدقة 500 م تقريباً. تركنا أسماء الأشخاص والعائلات والعشائر وأسماء القمم عن قصد. <a href="names.html">الجدول الكامل</a>.</li><li><b>خرائط اليوم:</b> الاسم الذي يعطيه OpenStreetMap (12/2026) للمَعلَم نفسه، مطابَقاً يدوياً. «بصيغة أخرى» (${n.b}) = تغيّر الجزء الخاص من الاسم أو تحرّف أو استُبدل: خربة سعوة ← חרבת סועה، تل سعوة ← תל ישוע. «كما هي» (${n.a}) = الاسم نفسه، بالعربية أو بحروف عبرية: خربة حورة ← חורה. «بلا مقابل» (${n.none}) لا يعني أن المكان بلا اسم على كل الخرائط.</li><li><b>الحدود:</b> البلدات واللجان المحلية المعترف بها، מנהל התכנון (iplan).</li><li><b>البيوت:</b> Microsoft Building Footprints (5/2024): كل مبنى خارج كل حدّ معترف به.</li><li><b>أسماء القرى اليوم:</b> أسماء الأماكن فقط، لا أسماء العائلات.</li><li><b>أعمال سابقة:</b> خريطة منتدى التعايش (Dukium، 2014)، NegevPulse (SCE، 2025)، «Off the Map» (HRW، 2008)، Emptied Lands (2018).</li><li>التضاريس: Mapterhorn · الوديان والطرق: OpenStreetMap.</li></ul>`,
-   he:`<ul><li><b>מפת שנות ה-40:</b> Survey of Palestine, סדרת 1:100,000 (ממשלת המנדט; במהדורה המוצגת תוספות ישראליות בסגול משנות ה-50). נחלת הכלל. אריחים: Palestine Open Maps.</li><li><b>השמות:</b> קראנו ${m.names} שמות מהגיליונות ובדקנו כל שם פעמיים מול גזיר מהמקור. המפה כותבת באותיות לטיניות בלי סימני הבחנה, ולכן אינה מבדילה בין س/ص, ت/ط, د/ض, ه/ح. לכן: ${m.ver} שמות תואמים את הכתיב הערבי הנהוג היום, ${rest} נקראו מהמקור וממתינים לאישור מקומי, ועל ${m.q} יש "?". דיוק המיקום כ-500 מ׳. שמות אנשים, משפחות ושבטים ושמות פסגות הושמטו בכוונה. <a href="names.html">הטבלה המלאה</a>.</li><li><b>מפות היום:</b> השם ש-OpenStreetMap (12/2026) נותן לאותו אתר, בהתאמה ידנית. "בצורה אחרת" (${n.b}) = החלק הייחודי של השם שונה, שובש או הוחלף: ח'רבת סעוה ← חרבת סועה, תל סעוה ← תל ישוע. "כפי שהם" (${n.a}) = אותו שם, בערבית או באותיות עבריות: ח'רבת חורה ← חורה. "לא נמצאה מקבילה" (${n.none}) אינו אומר שלמקום אין שם באף מפה.</li><li><b>הגבולות:</b> יישובים וועדים מקומיים מוכרים, מנהל התכנון (iplan).</li><li><b>הבתים:</b> Microsoft Building Footprints (5/2024): כל מבנה מחוץ לכל גבול מוכר.</li><li><b>שמות הכפרים היום:</b> שמות מקום בלבד, לא שמות משפחה.</li><li><b>עבודות קודמות:</b> מפת פורום דו-קיום (2014), NegevPulse (SCE, 2025), "Off the Map" (HRW, 2008), Emptied Lands (2018).</li><li>טופוגרפיה: Mapterhorn · ואדיות ודרכים: OpenStreetMap.</li></ul>`,
-   en:`<ul><li><b>The 1940s map:</b> Survey of Palestine, 1:100,000 series (Mandate government; the edition shown carries Israeli additions in purple from the 1950s). Public domain. Tiles: Palestine Open Maps.</li><li><b>The names:</b> we read ${m.names} names off the sheets and checked each one twice against a crop of the original. The map writes in Latin letters without diacritics, so it cannot tell س from ص, ت from ط, د from ض or ه from ح. So: ${m.ver} names match the Arabic spelling in use today, ${rest} are read off the original and wait for a local reader, and ${m.q} carry a question mark. Positions are good to about 500 m. Names of persons, families and tribes, and peak names, were left out on purpose. <a href="names.html">The full table</a>.</li><li><b>Today’s maps:</b> the name OpenStreetMap (12/2026) gives the same feature, paired by hand. “Another form” (${n.b}) = the specific part of the name was changed, distorted or replaced: Kh. Sa'wa → Hurvat Soa, Tell Sa'wa → Tel Yeshua. “As they were” (${n.a}) = the same name, in Arabic or in Hebrew letters: Kh. Hura → Hura. “No counterpart found” (${n.none}) does not mean the place is nameless on every map.</li><li><b>The limits:</b> recognized localities and local committees, Israel Planning Administration (iplan).</li><li><b>The homes:</b> Microsoft Building Footprints (5/2024): every building outside every recognized limit.</li><li><b>Village names today:</b> place names only, never family names.</li><li><b>Earlier work:</b> the Negev Coexistence Forum map (2014), NegevPulse (SCE, 2025), “Off the Map” (HRW, 2008), Emptied Lands (2018).</li><li>Terrain: Mapterhorn · wadis and roads: OpenStreetMap.</li></ul>`})+`</div>`;
+   ar:`<ul><li><b>خريطة الأربعينات:</b> Survey of Palestine، سلسلة 1:100,000 (حكومة الانتداب؛ النسخة المعروضة فيها إضافات إسرائيلية بالبنفسجي من الخمسينات). ملك عام. البلاطات: Palestine Open Maps.</li><li><b>الأسماء:</b> قرأنا ${m.names} اسماً عن اللوحات وراجعنا كل اسم مرتين مقابل قصاصة من الأصل. الخريطة تكتب بالحرف اللاتيني بلا تشكيل، فلا تفرّق بين س/ص، ت/ط، د/ض، هـ/ح. لذلك: ${m.ver} اسماً تطابق كتابتها العربية المتداولة اليوم، ${rest} مقروءة عن الأصل وبانتظار تأكيد أهل المكان، و${m.q} عليها «؟». الموقع بدقة 500 م تقريباً. تركنا أسماء الأشخاص والعائلات والعشائر وأسماء القمم عن قصد. <a href="names.html">الجدول الكامل</a>.</li><li><b>خرائط اليوم:</b> الاسم الذي يعطيه OpenStreetMap (12/2026) للمَعلَم نفسه، مطابَقاً يدوياً. «بصيغة أخرى» (${n.b}) = تغيّر الجزء الخاص من الاسم أو تحرّف أو استُبدل: خربة سعوة ← חרבת סועה، تل سعوة ← תל ישוע. فحصنا المثالين على الخريطة الرسمية أيضاً (govmap، 12/2026): «חורבת סועה» و«תל ישוע»، أما القرية المعترف بها فمكتوبة «סעווה (מולדה)». «كما هي» (${n.a}) = الاسم نفسه، بالعربية أو بحروف عبرية أو بصيغته العبرية: خربة حورة ← חורה، بئر السبع ← באר שבע، تل عراد ← תל ערד. «بلا مقابل» (${n.none}) لا يعني أن المكان بلا اسم على كل الخرائط.</li><li><b>الحدود:</b> البلدات واللجان المحلية المعترف بها، מנהל התכנון (iplan).</li><li><b>البيوت:</b> Microsoft Building Footprints (5/2024): كل مبنى خارج كل حدّ معترف به.</li><li><b>أسماء القرى اليوم:</b> أسماء الأماكن فقط، لا أسماء العائلات.</li><li><b>أعمال سابقة:</b> خريطة منتدى التعايش (Dukium، 2014)، NegevPulse (SCE، 2025)، «Off the Map» (HRW، 2008)، Emptied Lands (2018).</li><li>التضاريس: Mapterhorn · الوديان والطرق: OpenStreetMap.</li></ul>`,
+   he:`<ul><li><b>מפת שנות ה-40:</b> Survey of Palestine, סדרת 1:100,000 (ממשלת המנדט; במהדורה המוצגת תוספות ישראליות בסגול משנות ה-50). נחלת הכלל. אריחים: Palestine Open Maps.</li><li><b>השמות:</b> קראנו ${m.names} שמות מהגיליונות ובדקנו כל שם פעמיים מול גזיר מהמקור. המפה כותבת באותיות לטיניות בלי סימני הבחנה, ולכן אינה מבדילה בין س/ص, ت/ط, د/ض, ه/ح. לכן: ${m.ver} שמות תואמים את הכתיב הערבי הנהוג היום, ${rest} נקראו מהמקור וממתינים לאישור מקומי, ועל ${m.q} יש "?". דיוק המיקום כ-500 מ׳. שמות אנשים, משפחות ושבטים ושמות פסגות הושמטו בכוונה. <a href="names.html">הטבלה המלאה</a>.</li><li><b>מפות היום:</b> השם ש-OpenStreetMap (12/2026) נותן לאותו אתר, בהתאמה ידנית. "בצורה אחרת" (${n.b}) = החלק הייחודי של השם שונה, שובש או הוחלף: ח'רבת סעווה ← חרבת סועה, תל סעווה ← תל ישוע. את שתי הדוגמאות בדקנו גם במפה הרשמית (govmap, 12/2026): "חורבת סועה" ו"תל ישוע", ואילו הכפר המוכר כתוב "סעווה (מולדה)". "כפי שהם" (${n.a}) = אותו שם, בערבית, באותיות עבריות או בצורתו העברית: ח'רבת חורה ← חורה, ביר א-סבע ← באר שבע, תל עראד ← תל ערד. "לא נמצאה מקבילה" (${n.none}) אינו אומר שלמקום אין שם באף מפה.</li><li><b>הגבולות:</b> יישובים וועדים מקומיים מוכרים, מנהל התכנון (iplan).</li><li><b>הבתים:</b> Microsoft Building Footprints (5/2024): כל מבנה מחוץ לכל גבול מוכר.</li><li><b>שמות הכפרים היום:</b> שמות מקום בלבד, לא שמות משפחה.</li><li><b>עבודות קודמות:</b> מפת פורום דו-קיום (2014), NegevPulse (SCE, 2025), "Off the Map" (HRW, 2008), Emptied Lands (2018).</li><li>טופוגרפיה: Mapterhorn · ואדיות ודרכים: OpenStreetMap.</li></ul>`,
+   en:`<ul><li><b>The 1940s map:</b> Survey of Palestine, 1:100,000 series (Mandate government; the edition shown carries Israeli additions in purple from the 1950s). Public domain. Tiles: Palestine Open Maps.</li><li><b>The names:</b> we read ${m.names} names off the sheets and checked each one twice against a crop of the original. The map writes in Latin letters without diacritics, so it cannot tell س from ص, ت from ط, د from ض or ه from ح. So: ${m.ver} names match the Arabic spelling in use today, ${rest} are read off the original and wait for a local reader, and ${m.q} carry a question mark. Positions are good to about 500 m. Names of persons, families and tribes, and peak names, were left out on purpose. <a href="names.html">The full table</a>.</li><li><b>Today’s maps:</b> the name OpenStreetMap (12/2026) gives the same feature, paired by hand. “Another form” (${n.b}) = the specific part of the name was changed, distorted or replaced: Kh. Sa'wa → Hurvat Soa, Tell Sa'wa → Tel Yeshua. We checked both on the official map too (govmap, 12/2026): “<bdi>חורבת סועה</bdi>” and “<bdi>תל ישוע</bdi>”, while the recognized village is written “<bdi>סעווה (מולדה)</bdi>”. “As they were” (${n.a}) = the same name, in Arabic, in Hebrew letters or in its Hebrew form: Kh. Hura → Hura, Beersheba → Be'er Sheva, Tell 'Urad → Tel Arad. “No counterpart found” (${n.none}) does not mean the place is nameless on every map.</li><li><b>The limits:</b> recognized localities and local committees, Israel Planning Administration (iplan).</li><li><b>The homes:</b> Microsoft Building Footprints (5/2024): every building outside every recognized limit.</li><li><b>Village names today:</b> place names only, never family names.</li><li><b>Earlier work:</b> the Negev Coexistence Forum map (2014), NegevPulse (SCE, 2025), “Off the Map” (HRW, 2008), Emptied Lands (2018).</li><li>Terrain: Mapterhorn · wadis and roads: OpenStreetMap.</li></ul>`})+`</div>`;
   src.showModal(); }
 menuBtn.onclick=()=>menu.classList.toggle('open');
 document.querySelectorAll('header .langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
@@ -224,17 +235,19 @@ async function init(){
   const has=['!=',['get','now'],''], nowCol=['case',['==',['get','nc'],'b'],'#e39a2d','#e9e6df'];
   map.addLayer({id:'now-ring',type:'circle',source:'b45',filter:['all',['!=',['get','t'],'c'],['==',['get','now'],'']],layout:{visibility:'none'},paint:{'circle-radius':3.6,'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#8a8a86','circle-stroke-width':1.2}});
   map.addLayer({id:'now-dot',type:'circle',source:'b45',filter:has,layout:{visibility:'none'},paint:{'circle-radius':2.6,'circle-color':nowCol}});
-  map.addLayer({id:'now-lbl',type:'symbol',source:'b45',filter:has,layout:{visibility:'none','text-field':['get','now'],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],9,11.5,12,14.5],'text-offset':[0,.55],'text-anchor':'top','text-padding':3,
-    'symbol-sort-key':['case',['==',['get','nc'],'b'],0,1]},paint:{'text-color':nowCol,'text-halo-color':'#000','text-halo-width':1.8}});
+  // a label that does not fit below its point tries above, then beside it, before it is dropped
+  const VA=['top','bottom','right','left'];
+  map.addLayer({id:'now-lbl',type:'symbol',source:'b45',filter:has,layout:{visibility:'none','text-field':['get','now'],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],9,11.5,12,14.5],'text-variable-anchor':VA,'text-radial-offset':.55,'text-padding':3,
+    'symbol-sort-key':['case',['in',['get','en'],SAWA],-1,['==',['get','nc'],'b'],0,1]},paint:{'text-color':nowCol,'text-halo-color':'#000','text-halo-width':1.8}});
   // 01 the 1940s names
   map.addLayer({id:'b45-c',type:'symbol',source:'b45',filter:is('c'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Italic'],'text-size':10.5,'text-letter-spacing':.12},paint:{'text-color':'#8a8a86','text-halo-color':'#151514','text-halo-width':1}});
-  map.addLayer({id:'b45-v',type:'symbol',source:'b45',filter:is('v'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Italic'],'text-size':12,'text-letter-spacing':.08},paint:{'text-color':'#7fc3ec','text-halo-color':'#000','text-halo-width':1.4}});
+  map.addLayer({id:'b45-v',type:'symbol',source:'b45',filter:is('v'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Italic'],'text-size':12,'text-letter-spacing':.08,'text-variable-anchor':['center','top','bottom'],'text-radial-offset':.8},paint:{'text-color':'#7fc3ec','text-halo-color':'#000','text-halo-width':1.4}});
   map.addLayer({id:'b45-wc',type:'circle',source:'b45',filter:is('w'),paint:{'circle-radius':3.6,'circle-color':'#151514','circle-stroke-color':'#7fc3ec','circle-stroke-width':1.6}});
-  map.addLayer({id:'b45-w',type:'symbol',source:'b45',filter:is('w'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Regular'],'text-size':11.5,'text-offset':[0,.9],'text-anchor':'top','symbol-sort-key':['get','pr']},paint:{'text-color':'#7fc3ec',...halo}});
+  map.addLayer({id:'b45-w',type:'symbol',source:'b45',filter:is('w'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Regular'],'text-size':11.5,'text-variable-anchor':VA,'text-radial-offset':.9,'symbol-sort-key':['get','pr']},paint:{'text-color':'#7fc3ec',...halo}});
   map.addLayer({id:'b45-hc',type:'circle',source:'b45',filter:is('s'),paint:{'circle-radius':4,'circle-color':'#e9e6df','circle-stroke-color':'#000','circle-stroke-width':1.5}});
-  map.addLayer({id:'b45-h',type:'symbol',source:'b45',filter:is('s'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Italic'],'text-size':12,'text-offset':[0,.9],'text-anchor':'top'},paint:{'text-color':'#e9e6df',...halo}});
+  map.addLayer({id:'b45-h',type:'symbol',source:'b45',filter:is('s'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Italic'],'text-size':12,'text-variable-anchor':VA,'text-radial-offset':.9},paint:{'text-color':'#e9e6df',...halo}});
   map.addLayer({id:'b45-pc',type:'circle',source:'b45',filter:is('p'),paint:{'circle-radius':2.2,'circle-color':'#e9e6df'}});
-  map.addLayer({id:'b45-p',type:'symbol',source:'b45',filter:is('p'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],9,11.5,12,15],'text-offset':[0,.55],'text-anchor':'top','symbol-sort-key':['get','pr'],'text-padding':3},
+  map.addLayer({id:'b45-p',type:'symbol',source:'b45',filter:is('p'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],9,11.5,12,15],'text-variable-anchor':VA,'text-radial-offset':.55,'symbol-sort-key':['case',['in',['get','en'],SAWA],-1,['get','pr']],'text-padding':3},
     paint:{'text-color':['case',['==',['get','ok'],0],'#b3b0a8',['!=',['get','v'],''],'#ffffff','#e9e6df'],'text-halo-color':'#000','text-halo-width':1.8}});
   // today's village names: placed first when labels collide
   map.addSource('vil',{type:'geojson',data:F(meta.villages.map(v=>P(v.c,{ar:v.name.ar,he:v.name.he,en:v.name.en,n:v.n,att:v.att})))});

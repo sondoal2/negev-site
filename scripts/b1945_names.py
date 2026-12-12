@@ -6,7 +6,8 @@ Palestine Open Maps), checked twice against crops of the sheet, written in Arabi
                                c "Cultivation" note). en = as printed; ar / he = our spelling; ok = how far our Arabic spelling
                                is checked (2 agrees with the spelling in use today, 1 read off the sheet, 0 a letter is in doubt);
                                now / now_ar / now_en = the name OpenStreetMap gives the same feature today;
-                               nc = a the same name, b another form (the specific part changed, distorted or replaced)
+                               nc = a the same name (also in its Hebrew form), b another form (the specific part changed,
+                               distorted or replaced); note / note_he / note_en = a remark, in the language of the page
      data/b1945/<id>.jpg       crop of the original sheet around each name (z14 where the server has it), shown on click
      data/official.geojson     recognized locality limits today (towns + locality committees), slim
      data/offmap_pts.json      one point per off-map building (flat ints: (lon-34)*1e5, (lat-30)*1e5)
@@ -76,8 +77,8 @@ L = [
  ('10', 640, 285, 'v', "Wadi es Saba'", "وادي السبع", "ואדי א-סבע", ''),
  ('10', 740, 470, 'v', "Wadi Shuqeib", "وادي شقيب", "ואדי שוקיב", ''),
  ('11', 174, 14, 'p', "El Qurein", "القرين", "אל-קורין", ''),
- ('11', 552, 46, 'p', "Kh. Sa'wa", "خربة سعوة", "ח'רבת סעוה", ''),
- ('11', 572, 14, 'p', "Tell Sa'wa", "تل سعوة", "תל סעוה", ''),
+ ('11', 552, 46, 'p', "Kh. Sa'wa", "خربة سعوة", "ח'רבת סעווה", ''),
+ ('11', 572, 14, 'p', "Tell Sa'wa", "تل سعوة", "תל סעווה", ''),
  ('11', 179, 146, 'p', "Khureibet el Waten", "خربة الوطن", "ח'רבת אל-וטן", 'watan'),
  ('11', 736, 152, 'w', "Harabet el Bat", "هرابة الباط", "הראבת אל-באט", ''),
  ('11', 672, 219, 'p', "El Bat", "الباط", "אל-באט", 'bat'),
@@ -132,10 +133,21 @@ Q = {"Kh. Umm ar Ramali": "الطباعة تقرأ Ramali، والموقع مع�
      "Kh. Sumra": "س أم ص؟ سمرة أم صمرة",
      "Kh. Umm Redim": "رديم أم ردم؟",
      "Es Sawawin": "س أم ص؟ خريطة اليوم: صواوين"}
-NOTE = {"Khureibet el Waten": "طُبعت بصيغة التصغير (خريبة)؛ الاسم المتداول اليوم: خربة الوطن"}
+# Notes shown in every language. Sa'wa checked on the official map (govmap.gov.il, 12.12.2026): the recognized village is
+# written "סעווה (מולדה)"; the ruin is "חורבת סועה" and the mound "תל ישוע" there too.
+NOTE = {"Khureibet el Waten": {'ar': "طُبعت بصيغة التصغير (خريبة)؛ الاسم المتداول اليوم: خربة الوطن",
+                               'he': "נדפס בצורת הקטנה (ח'ריבת); השם הנהוג היום: ח'רבת אל-וטן",
+                               'en': "printed as a diminutive (Khureibet); the name in use today: Khirbet el Waten"},
+        "Kh. Sa'wa": {'ar': "الخريطة الرسمية (govmap، 12/2026) تكتب الخربة «חורבת סועה»، والقرية المعترف بها التي تحمل الاسم «סעווה (מולדה)»: الاسم بقي للقرية وتغيّر للخربة.",
+                      'he': "המפה הרשמית (govmap, 12/2026) כותבת את החורבה \"חורבת סועה\", ואת הכפר המוכר שנושא את השם \"סעווה (מולדה)\": השם נשמר בכפר והשתנה בחורבה.",
+                      'en': "The official map (govmap, 12/2026) writes the ruin “⁨חורבת סועה⁩” and the recognized village that carries the name “⁨סעווה (מולדה)⁩”: the name stayed with the village and changed for the ruin."},
+        "Tell Sa'wa": {'ar': "وهكذا أيضاً على الخريطة الرسمية (govmap، 12/2026).",
+                       'he': "כך גם במפה הרשמית (govmap, 12/2026).",
+                       'en': "The same on the official map (govmap, 12/2026)."}}
+NO_EN = {"Kh. Umm Sira"}   # OpenStreetMap's name:en for חורבת סירה reads "Hurvat Hiran": wrong, so not shown
 # How today's map writes the same feature: its OpenStreetMap name, paired by hand (scripts/names_today.py lists the candidates).
 NOW = {"Kh. Khuweilifa": "חורבת חליף", "Bir al Bustan": "באר בוסתן", "Tall Khuweilifa": "תל חליף", "Kh. Umm ar Ramali": "חורבת רימון", "Kh. Umm al Baqar": "خربة بقر",
-       "Bir al Fukhkhari": "באר פחר", "Kh. Umm Sira": "חורבת סירה", "Kh. 'Attir": "חורבת יתיר", "Beiyaret 'Attir": "בארות יתיר", "Kh. Umm al Heiran": "הר חירן",
+       "Bir al Fukhkhari": "באר פחר", "Kh. Umm Sira": "חורבת סירה", "Kh. 'Attir": "חורבת יתיר", "Beiyaret 'Attir": "בארות יתיר",
        "Tell es Saqati": "תל שוקת", "Kh. al Qaryatein": "Tel Qeriyyot", "Tell 'Urad": "תל ערד", "Tell es Saba'": "תל באר שבע", "Kh. Sa'wa": "חרבת סועה", "Tell Sa'wa": "תל ישוע",
        "Kh. el Gharra": "תל עירא", "Tell el Milh": "תל מלחתה", "Kh. Ghazza": "חורבת עוזה", "Kh. Umm Redim": "חורבת רדום", "Kh. 'Ar'ere": "חורבת ערוער",
        "Byar 'Ar'ere": "بئر عرعرة النقب", "Qasr es Sirr": "قصر السر", "Bir Turkiya": "Bir Turkiya", "Al 'Araqib": "قرية العراقيب", "Kh. Karkur": "كركور", "Kh. al Leiqiya": "اللقية",
@@ -145,10 +157,11 @@ NOW = {"Kh. Khuweilifa": "חורבת חליף", "Bir al Bustan": "באר בוס�
 VNOW = {"Wadi al Khalil": ("נחל חברון", "واد الخليل", "Nahal Hevron"), "Wadi es Saba'": ("נחל באר שבע", "وادي بئر السبع", "Nahal Be'er Sheva"),
         "Wadi el Mishash": ("נחל באר שבע", "وادي بئر السبع", "Nahal Be'er Sheva")}
 # Another form: the specific part of the name was changed, distorted or replaced on today's map (Kh. Sa'wa -> חרבת סועה,
-# Tell Sa'wa -> תל ישוע). Every other pair keeps the name, in Arabic or in Hebrew letters (Kh. Hura -> חורה).
-CH = {"Kh. Khuweilifa", "Tall Khuweilifa", "Kh. Umm ar Ramali", "Bir al Fukhkhari", "Kh. 'Attir", "Beiyaret 'Attir", "Kh. Umm al Heiran", "Tell es Saqati",
-      "Kh. al Qaryatein", "Tell 'Urad", "Tell es Saba'", "Kh. Sa'wa", "Tell Sa'wa", "Kh. el Gharra", "Tell el Milh", "Kh. Ghazza", "Kh. Umm Redim", "Kh. 'Ar'ere",
-      "Beersheba", "Wadi al Khalil", "Wadi es Saba'", "Wadi el Mishash"}
+# Tell Sa'wa -> תל ישוע). Every other pair keeps the name: in Arabic, in Hebrew letters (Kh. Hura -> חורה), or in its
+# Hebrew form (Beersheba -> באר שבע, Tell 'Urad -> תל ערד). Kh. Umm al Heiran is left unpaired: הר חירן is a hill, not the ruin.
+CH = {"Kh. Khuweilifa", "Tall Khuweilifa", "Kh. Umm ar Ramali", "Bir al Fukhkhari", "Kh. 'Attir", "Beiyaret 'Attir", "Tell es Saqati",
+      "Kh. al Qaryatein", "Kh. Sa'wa", "Tell Sa'wa", "Kh. el Gharra", "Tell el Milh", "Kh. Ghazza", "Kh. Umm Redim", "Kh. 'Ar'ere",
+      "Wadi al Khalil", "Wadi el Mishash"}
 
 # ---------- today's map ----------
 osm = []
@@ -196,10 +209,11 @@ for i, ((sh, gx, gy, t, en, ar, he, v), (lon, lat)) in enumerate(zip(L, pos)):
     elif en in NOW:
         o = today(lon, lat, NOW[en])
         if o is None: miss.append(en)
-        else: now, now_ar, now_en = o[2], o[3], o[4]
+        else: now, now_ar, now_en = o[2], o[3], ('' if en in NO_EN else o[4])
     if now: nc = 'b' if en in CH else 'a'
+    nt = NOTE.get(en, {})
     p = {'id': fid, 't': t, 'en': en, 'ar': ar, 'he': he, 'ok': ok, 'v': v, 'pr': 0 if v else (1 if t == 'p' else 2),
-         'now': now, 'now_ar': now_ar, 'now_en': now_en, 'nc': nc, 'note': Q.get(en) or NOTE.get(en, '')}
+         'now': now, 'now_ar': now_ar, 'now_en': now_en, 'nc': nc, 'note': Q.get(en) or nt.get('ar', ''), 'note_he': nt.get('he', ''), 'note_en': nt.get('en', '')}
     feats.append({'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [lon, lat]}, 'properties': p}); table.append(p)
     im, got = crop(lon, lat, CZ, CW, CHT)
     if not got:
@@ -295,7 +309,7 @@ td small{display:block;font-size:11.5px;font-weight:400;color:#55534d} td.nb{col
 @media(max-width:700px){td{padding:5px 6px;font-size:12px} td.ar{font-size:15.5px} th:first-child,td:first-child{display:none}}
 </style></head><body>
 <header><a href="index.html">OFF<b>—</b>MAP</a><h1>جدول الأسماء</h1>
-<p>كل اسم مقروء عن خريطة «مسح فلسطين» البريطانية (Survey of Palestine، 1:100,000، الأربعينات) ومُراجَع مرتين مقابل الأصل. الخريطة تكتب بالحرف اللاتيني بلا تشكيل، فلا تفرّق بين س/ص، ت/ط، د/ض، هـ/ح: لذلك «كتابتنا» اقتراح إلى أن يؤكده أهل المكان. «على خرائط اليوم» = الاسم الذي يعطيه OpenStreetMap للمَعلَم نفسه (12/2026)؛ بالبرتقالي: بصيغة أخرى. تصحيح؟ اكتبوا رقم السطر والكتابة الصحيحة.</p>
+<p>كل اسم مقروء عن خريطة «مسح فلسطين» البريطانية (Survey of Palestine، 1:100,000، الأربعينات) ومُراجَع مرتين مقابل الأصل. الخريطة تكتب بالحرف اللاتيني بلا تشكيل، فلا تفرّق بين س/ص، ت/ط، د/ض، هـ/ح: لذلك «كتابتنا» اقتراح إلى أن يؤكده أهل المكان. «على خرائط اليوم» = الاسم الذي يعطيه OpenStreetMap للمَعلَم نفسه (12/2026)؛ بالبرتقالي: بصيغة أخرى (تغيّر الجزء الخاص من الاسم). الاسم نفسه بحروف عبرية أو بصيغته العبرية (بئر السبع ← באר שבע، تل عراد ← תל ערד) يُحسب «كما هو». أمثلة سعوة فحصناها على الخريطة الرسمية أيضاً (govmap، 12/2026). تصحيح؟ اكتبوا رقم السطر والكتابة الصحيحة.</p>
 <p class="n">COUNTS</p></header>
 <table><thead><tr><th>#</th><th>الأصل (الأربعينات)</th><th>كما طُبع</th><th>كتابتنا</th><th>على خرائط اليوم</th><th>التدقيق</th></tr></thead><tbody>
 ROWS

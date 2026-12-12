@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OFF—MAP · דשבורד נגישות</title>
-<meta name="description" content="OFF—MAP: access to basic services from every home in the Naqab — unrecognized villages, recognized Bedouin localities and Jewish towns, one unit, one method.">
+<meta name="description" content="OFF—MAP: access to basic services from every building in the Naqab — unrecognized villages, recognized Bedouin villages and towns, Jewish towns.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=Alexandria:wght@400;600;800&family=Rubik:wght@400;500;600;800&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
 /* OFF—MAP dashboard · the atlas language (black slabs, concrete grey, bone, signal red, grain) in a one-question layout.
-   villages off the map = red · recognized Bedouin localities = amber · Jewish towns = blue (same meaning everywhere) */
+   off the map = red · recognized Bedouin villages = yellow · recognized Bedouin towns = amber · Jewish towns = blue.
+   Village is compared with village, town with town. Sized to be read on a projector. */
 :root{--ink:#0d0d0d;--slab:#141413;--concrete:#8a8a86;--bone:#e9e6df;--fog:#c9c7c1;--line:#3a3a38;
   --red:#e8452c;--red-deep:#b8301c;
-  --V:#e8452c;--B:#e39a2d;--J:#6f93bd;--Vd:#b8301c;--Bd:#b8720f;--Jd:#456a92;
+  --V:#e8452c;--R:#f2cc4f;--B:#e39a2d;--J:#6f93bd;--Vd:#b8301c;--Rd:#8f7310;--Bd:#b8720f;--Jd:#456a92;
   --font:"Jost","Rubik","Alexandria",system-ui,sans-serif;--num:"Jost",system-ui,sans-serif}
 html[lang=he]{--font:"Rubik","Jost",system-ui,sans-serif}
 html[lang=ar]{--font:"Alexandria","Jost",system-ui,sans-serif}
@@ -28,13 +29,13 @@ a{color:inherit}
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 
 /* header: black slab */
-header{display:flex;align-items:center;gap:22px;padding:10px 20px;background:#000;border-bottom:3px solid #000}
+header{display:flex;align-items:center;gap:22px;padding:8px 20px;background:#000;border-bottom:3px solid #000}
 .brand{font-family:"Jost",sans-serif;font-weight:800;font-size:28px;letter-spacing:-.01em;direction:ltr;white-space:nowrap;text-decoration:none}
 .brand b{color:var(--red);font-weight:800}
 .q{flex:1;min-width:0}
-.q h1{margin:0;font-size:16px;line-height:1.35;font-weight:600}
-.q p{margin:3px 0 0;font-size:12px;color:var(--concrete);letter-spacing:.02em}
-nav.top{display:flex;gap:16px;align-items:center;font-size:13px;white-space:nowrap}
+.q h1{margin:0;font-size:23px;line-height:1.3;font-weight:700}
+.q p{margin:4px 0 0;font-size:13.5px;color:var(--fog);letter-spacing:.02em}
+nav.top{display:flex;gap:16px;align-items:center;font-size:14px;white-space:nowrap}
 nav.top a,nav.top button{text-decoration:none;border-bottom:1px solid var(--concrete);padding-bottom:1px}
 nav.top a:hover,nav.top button:hover{color:var(--red);border-color:var(--red)}
 .langs{display:flex;border:2px solid var(--bone)}
@@ -42,23 +43,27 @@ nav.top a:hover,nav.top button:hover{color:var(--red);border-color:var(--red)}
 .langs button.on{background:var(--bone);color:#000}
 
 /* indicator strip: numbered concrete tabs, the open one in bone */
-#kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#0b0b0b;border-bottom:1px solid var(--line)}
-.kpi{padding:10px 16px 12px;border-inline-start:1px solid var(--line);text-align:start;position:relative}
+#kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0b0b0b;border-bottom:1px solid var(--line)}
+.kpi{padding:8px 18px 10px;border-inline-start:1px solid var(--line);text-align:start;position:relative}
 .kpi:first-child{border-inline-start:0}
 .kpi:hover{background:#151514}
 .kpi.on{background:var(--bone);color:#000}
-.kpi h3{margin:0;font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;gap:8px;letter-spacing:.02em}
+.kpi h3{margin:0;font-size:15px;font-weight:700;display:flex;justify-content:space-between;gap:8px;letter-spacing:.02em}
 .kpi h3 span{font-weight:400;color:var(--concrete)}
 .kpi.on h3 span{color:#55534d}
-.kpi .big{display:flex;align-items:baseline;gap:8px;margin-top:4px}
-.kpi .big b{font-family:var(--num);font-size:34px;font-weight:800;color:var(--red);line-height:1}
+.kpi .big{display:flex;align-items:center;gap:10px;margin-top:2px}
+.kpi .big b{font-family:var(--num);font-size:44px;font-weight:800;color:var(--red);line-height:1}
 .kpi.on .big b{color:var(--red-deep)}
-.kpi .big small{font-size:11.5px;color:var(--concrete);line-height:1.25}
-.kpi.on .big small{color:#55534d}
-.kpi .rows{margin-top:8px;display:grid;gap:4px}
-.kpi .r{display:grid;grid-template-columns:auto minmax(0,1fr) 42px;align-items:center;gap:7px;font-size:11px}
-.kpi .r .bar{height:5px;background:#2a2a28} .kpi.on .r .bar{background:#0002} .kpi .r .bar i{display:block;height:100%}
-.kpi .r .v{text-align:end;font-family:var(--num);font-weight:700}
+.kpi .big small{font-size:13.5px;color:var(--fog);line-height:1.3}
+.kpi .big small b{font-size:inherit;color:inherit;font-weight:800}
+.kpi.on .big small{color:#3b3934}
+.kpi .rows{margin-top:6px;display:grid;gap:4px}
+.kpi .r{display:grid;grid-template-columns:136px minmax(0,1fr) 42px 62px;align-items:center;gap:8px;font-size:13px}
+.kpi .r .lb{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.kpi .r .bar{height:9px;background:#2a2a28} .kpi.on .r .bar{background:#0002} .kpi .r .bar i{display:block;height:100%}
+.kpi .r .v{text-align:end;font-family:var(--num);font-weight:800}
+.kpi .r .md{text-align:end;font-family:var(--num);color:var(--concrete);white-space:nowrap} .kpi.on .r .md{color:#55534d}
+.kpi .r.hd{font-size:11.5px;color:var(--concrete);margin-bottom:-2px} .kpi.on .r.hd{color:#55534d} .kpi .r.hd .v{font-weight:600;grid-column:2/4;white-space:nowrap}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 
 /* three columns: filters (concrete slab) · map · side (bone card) */
@@ -68,20 +73,20 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr) 396px;min-height:0}
 #side>*{margin-inline:18px}
 #mapwrap{position:relative;min-height:0}
 #map{position:absolute;inset:0}
-h4{margin:16px 0 7px;font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--concrete)}
+h4{margin:16px 0 7px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--concrete)}
 html[lang=he] h4,html[lang=ar] h4{letter-spacing:.02em}
 h4:first-child{margin-top:0}
 #side h4{color:#000}
 .opt{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;font-size:13.5px;border:1px solid var(--line);margin-bottom:-1px;text-align:start}
 .opt:hover{border-color:var(--concrete);position:relative}
 .opt.on{background:var(--bone);color:#000;border-color:var(--bone);font-weight:700;position:relative}
-.chk{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 0;cursor:pointer}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;padding:5px 0;cursor:pointer}
 .chk input{accent-color:var(--red);margin:0}
-.chk small{color:var(--concrete)!important}
-.chk .k{margin-inline-start:auto;font-family:var(--num);font-size:12px;font-weight:700;color:var(--fog)}
-#thrBox .val{font-family:var(--num);font-size:30px;font-weight:800;line-height:1}
+.chk small{color:var(--concrete)!important;font-size:12px}
+.chk .k{margin-inline-start:auto;font-family:var(--num);font-size:13px;font-weight:700;color:var(--fog)}
+#thrBox .val{font-family:var(--num);font-size:32px;font-weight:800;line-height:1}
 #thrBox input{width:100%;accent-color:var(--red);margin:8px 0 2px}
-#thrBox p,.hint{font-size:11.5px;color:var(--concrete);margin:3px 0 0;line-height:1.45}
+#thrBox p,.hint{font-size:13px;color:var(--fog);margin:4px 0 0;line-height:1.45}
 #side .hint{color:#55534d}
 #find{width:100%;padding:8px 9px;border:1px solid var(--line);background:#000;color:var(--bone);font:inherit;font-size:13px}
 #reset{margin-top:16px;font-size:12px;border-bottom:1px solid var(--bone)}
@@ -89,32 +94,35 @@ h4:first-child{margin-top:0}
 /* side: insight slab, distribution, ranking */
 .insight{margin:0 0 4px!important;background:#000;color:var(--bone);padding:0 0 14px}
 .insight h4{background:#000;color:var(--bone)!important;margin:0!important;padding:14px 18px 10px}
-.insight ol{margin:0;padding:0 18px 0 18px;padding-inline-start:38px;display:grid;gap:8px;font-size:13px;line-height:1.5}
+.insight ol{margin:0;padding:0 18px 0 18px;padding-inline-start:38px;display:grid;gap:9px;font-size:15px;line-height:1.5}
 .insight li::marker{font-family:var(--num);font-weight:800;color:var(--red)}
-.insight a{display:inline-block;margin:12px 18px 0;font-size:12.5px;font-weight:700;text-decoration:none;color:#000;background:var(--red);padding:6px 10px}
+.insight li b{font-weight:700;color:#fff}
+.insight a{display:inline-block;margin:12px 18px 0;font-size:14px;font-weight:700;text-decoration:none;color:#000;background:var(--red);padding:7px 11px}
 #cdf{padding-top:14px}
 #cdf svg{display:block;width:100%;height:auto;overflow:visible}
-#cdf text{font-family:var(--num);font-size:10.5px;fill:#55534d}
-#cdf .lab{font-size:11.5px;font-weight:800}
-.legend-line{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:#3b3934;margin-top:6px}
-.legend-line span{display:inline-flex;align-items:center;gap:5px}
+#cdf text{font-family:var(--num);font-size:12.5px;fill:#55534d}
+#cdf .lab{font-size:13.5px;font-weight:800}
+.meds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:2px 0 8px}
+.meds div{border-top:4px solid;padding-top:4px;font-size:12px;line-height:1.25;color:#3b3934}
+.meds b{display:block;font-family:var(--num);font-size:21px;font-weight:800;color:#000;white-space:nowrap}
 #rank{display:grid;gap:2px}
-.rk{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;align-items:center;gap:8px;font-size:12.5px;padding:3px 4px;text-align:start;width:100%}
+.rk{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;align-items:center;gap:8px;font-size:13.5px;padding:3px 4px;text-align:start;width:100%}
 .rk:hover{background:#0000000d}
 .rk.sel{outline:2px solid #000}
 .rk .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
-.rk .bar{height:8px;background:#0000001a} .rk .bar i{display:block;height:100%}
-.rk .v{text-align:end;font-size:12.5px;font-weight:700}
+.rk .bar{height:9px;background:#0000001a} .rk .bar i{display:block;height:100%}
+.rk .v{text-align:end;font-size:13.5px;font-weight:700}
 .rkf{display:flex;gap:0;margin-bottom:6px;flex-wrap:wrap}
-.rkf button{font-size:11.5px;padding:4px 8px;border:1px solid #000;margin-inline-end:-1px}
+.rkf button{font-size:12.5px;padding:4px 8px;border:1px solid #000;margin-inline-end:-1px;margin-bottom:-1px}
 .rkf button.on{background:#000;color:var(--bone)}
 .rk-scroll{max-height:330px;overflow:auto;border-top:2px solid #000;border-bottom:2px solid #000}
 
 /* map overlays: black slabs */
-.mlegend{position:absolute;inset-inline-start:12px;bottom:12px;background:rgba(0,0,0,.92);border:1px solid var(--line);padding:9px 11px;font-size:11.5px;line-height:1.65;max-width:300px;z-index:2}
-.mlegend .sw{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-inline-end:5px}
+.mlegend{position:absolute;inset-inline-start:12px;bottom:12px;background:rgba(0,0,0,.92);border:1px solid var(--line);padding:9px 12px;font-size:13px;line-height:1.6;max-width:330px;z-index:2}
+.mlegend .sw{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-inline-end:5px;flex:none}
 .mlegend .row{display:flex;align-items:center;gap:6px}
-.mtitle{position:absolute;inset-inline-start:12px;top:12px;background:#000;border:1px solid var(--line);padding:7px 12px;font-size:12.5px;z-index:2;max-width:min(560px,70%)}
+.mlegend .grid{display:grid;grid-template-columns:auto auto;gap:0 14px}
+.mtitle{position:absolute;inset-inline-start:12px;top:12px;background:#000;border:1px solid var(--line);padding:7px 12px;font-size:14px;z-index:2;max-width:min(560px,70%)}
 .mtitle b{font-weight:700;color:var(--red)}
 .maplibregl-popup-content{background:var(--bone);color:#000;border-radius:0;padding:0;font-family:var(--font);font-size:12.5px;box-shadow:0 8px 0 rgba(0,0,0,.6);min-width:240px}
 .maplibregl-popup-tip{display:none}
@@ -128,7 +136,7 @@ h4:first-child{margin-top:0}
 .maplibregl-ctrl-scale{background:rgba(0,0,0,.7);color:var(--bone);border-color:var(--bone)}
 
 /* footer: black */
-footer{background:#000;border-top:1px solid var(--line);padding:8px 20px;font-size:11.5px;color:var(--concrete);display:flex;gap:18px;align-items:baseline;line-height:1.45}
+footer{background:#000;border-top:1px solid var(--line);padding:8px 20px;font-size:12.5px;color:var(--fog);display:flex;gap:18px;align-items:baseline;line-height:1.45}
 footer b{color:var(--bone);font-weight:600}
 #srcText{flex:1}
 
@@ -149,7 +157,8 @@ dialog .close{position:absolute;inset-inline-end:16px;top:10px;font-size:24px;li
   body{height:auto;overflow:auto;display:block}
   header{flex-wrap:wrap;gap:8px 16px}
   nav.top{flex-wrap:wrap}
-  #kpis{grid-template-columns:repeat(5,minmax(200px,1fr));overflow-x:auto}
+  #kpis{grid-template-columns:repeat(3,minmax(300px,1fr));overflow-x:auto}
+  .q h1{font-size:18px}
   main{display:flex;flex-direction:column}
   #mapwrap{height:62vh;order:1}
   #filters{order:2;border:0;border-top:1px solid var(--line)}
@@ -187,13 +196,13 @@ const S={
  question:{he:'האם בית בכפר בדואי בנגב מגיע לשירותים בסיסיים כמו בית ביישוב יהודי — ומה ההכרה משנה?',
    ar:'هل يصل البيت في قرية بدوية في النقب إلى الخدمات الأساسية مثل البيت في بلدة يهودية — وماذا يغيّر الاعتراف؟',
    en:'Does a home in a Bedouin village of the Naqab reach basic services like a home in a Jewish town — and what does recognition change?'},
- subq:{he:'יחידה אחת (הבית) · שיטה אחת · שלוש קבוצות · נפת באר שבע',ar:'وحدة واحدة (البيت) · طريقة واحدة · ثلاث مجموعات · قضاء بئر السبع',en:'one unit (the home) · one method · three groups · Be’er Sheva subdistrict'},
+ subq:{he:'נמדד לכל מבנה · כפר מול כפר, עיירה מול עיר · מרחק בקו אווירי · נפת באר שבע',ar:'القياس لكل مبنى · قرية مقابل قرية، بلدة مقابل مدينة · مسافة هوائية · قضاء بئر السبع',en:'measured for every building · village vs village, town vs town · straight-line distance · Be’er Sheva subdistrict'},
  sawa:{he:'מקרה בוחן: סעווה',ar:'حالة دراسية: سعوة',en:'Case study: Sa’wa'},
  method:{he:'איך זה נבנה',ar:'كيف بُني',en:'How it was built'},
  atlas:{he:'האטלס המלא (ארכיון)',ar:'الأطلس الكامل (أرشيف)',en:'Full atlas (archive)'},
  fInd:{he:'מדד',ar:'المؤشر',en:'Indicator'},
  fThr:{he:'מרחק סף',ar:'مسافة العتبة',en:'Threshold'},
- thrHint:{he:'בית נחשב "בטווח" אם השירות קרוב ממרחק זה (קו אווירי).',ar:'البيت «ضمن المدى» إذا كانت الخدمة أقرب من هذه المسافة (خط هوائي).',en:'A home counts as “within reach” if the service is closer than this (straight line).'},
+ thrHint:{he:'מבנה נחשב "בטווח" אם השירות קרוב ממרחק זה בקו אווירי. ההליכה בפועל ארוכה יותר, ובכפרים בלי דרכים הרבה יותר — כלומר הפער כאן הוא הערכת חסר.',ar:'المبنى «ضمن المدى» إذا كانت الخدمة أقرب من هذه المسافة بخط هوائي. المشي الحقيقي أطول، وفي القرى بلا طرق أطول بكثير — أي أن الفجوة هنا أقل من الحقيقة.',en:'A building counts as “within reach” if the service is closer than this in a straight line. The real walk is longer, much longer in villages without roads, so the gap shown is an underestimate.'},
  stdNote:{he:'הסף המקובל',ar:'العتبة المعتمدة',en:'accepted standard'},
  fGroups:{he:'קבוצות',ar:'المجموعات',en:'Groups'},
  fFind:{he:'מעבר ליישוב או כפר',ar:'انتقال إلى بلدة أو قرية',en:'Go to a locality'},
@@ -206,41 +215,40 @@ const S={
  insightT:{he:'מה הדשבורד מראה',ar:'ماذا تُظهر اللوحة',en:'What the dashboard shows'},
  toSawa:{he:'סעווה: מוכרת ומתוכננת — ועדיין רחוקה משירותים ←',ar:'سعوة: معترف بها ومخطّطة — وما زالت بعيدة عن الخدمات ←',en:'Sa’wa: recognized and planned — still far from services →'},
  cdfT:{he:'איך המרחק מתפזר',ar:'كيف تتوزّع المسافة',en:'How the distance spreads'},
- cdfSub:{he:'% מהבתים שהשירות קרוב אליהם מכל מרחק. הקו המקווקו = הסף.',ar:'% البيوت التي تكون الخدمة أقرب إليها من كل مسافة. الخط المتقطّع = العتبة.',en:'% of homes with the service closer than each distance. Dashed line = the threshold.'},
- planT:{he:'בית תחת תכנית מאושרת',ar:'بيت تحت مخطط مصدّق',en:'Home under an approved plan'},
+ cdfSub:{he:'% מהמבנים שהשירות קרוב אליהם מכל מרחק. הקו המקווקו = הסף.',ar:'% المباني التي تكون الخدمة أقرب إليها من كل مسافة. الخط المتقطّع = العتبة.',en:'% of buildings with the service closer than each distance. Dashed line = the threshold.'},
+ medT:{he:'חציון המרחק',ar:'المسافة الوسيطة',en:'Median distance'},
  rankT:{he:'דירוג: יישובים וכפרים',ar:'ترتيب: البلدات والقرى',en:'Ranking: localities'},
- rankSub:{he:'% מהבתים בטווח. לחיצה = מעבר במפה.',ar:'% البيوت ضمن المدى. النقر = انتقال في الخريطة.',en:'% of homes within reach. Click = go there on the map.'},
+ rankSub:{he:'% מהמבנים בטווח. לחיצה = מעבר במפה.',ar:'% المباني ضمن المدى. النقر = انتقال في الخريطة.',en:'% of buildings within reach. Click = go there on the map.'},
  all:{he:'הכול',ar:'الكل',en:'All'},
  within:{he:'בטווח',ar:'ضمن المدى',en:'within reach'},
- homes:{he:'בתים',ar:'بيت',en:'homes'},
- median:{he:'חציון',ar:'الوسيط',en:'median'},
- notMeasured:{he:'לא נמדד',ar:'لم يُقَس',en:'not measured'},
- legSolid:{he:'מלא = רוב הבתים בתא בטווח',ar:'مليء = أغلب بيوت الخلية ضمن المدى',en:'solid = most homes in the cell are within reach'},
- legFaded:{he:'דהוי = מחוץ לטווח',ar:'باهت = خارج المدى',en:'faded = beyond reach'},
- legCell:{he:'כל ריבוע = 250×250 מ׳ של בתים',ar:'كل مربع = 250×250 م من البيوت',en:'each square = 250×250 m of homes'},
- legPlanSolid:{he:'מלא = בתים תחת תכנית מאושרת',ar:'مليء = بيوت تحت مخطط مصدّق',en:'solid = homes under an approved plan'},
- legPlanFaded:{he:'דהוי = בלי תכנית',ar:'باهت = بلا مخطط',en:'faded = no plan'},
- legJplan:{he:'יישובים יהודיים: לא נמדד',ar:'البلدات اليهودية: لم يُقَس',en:'Jewish towns: not measured'},
- mtitle:{he:'מפה: {ind} · {thr}',ar:'الخريطة: {ind} · {thr}',en:'Map: {ind} · {thr}'},
+ homes:{he:'מבנים',ar:'مبنى',en:'buildings'},
+ median:{he:'חציון',ar:'الوسيط',en:'median'}, upTo:{he:'עד',ar:'حتى',en:'within'},
+ legFar:{he:'מלא = רוב המבנים בתא רחוקים מהשירות',ar:'مليء = أغلب مباني الخلية بعيدة عن الخدمة',en:'solid = most buildings in the cell are beyond reach'},
+ legNear:{he:'דהוי = בטווח',ar:'باهت = ضمن المدى',en:'faded = within reach'},
+ legCell:{he:'כל ריבוע = 250×250 מ׳ של מבנים',ar:'كل مربع = 250×250 م من المباني',en:'each square = 250×250 m of buildings'},
  popGroup:{he:'קבוצה',ar:'المجموعة',en:'group'},
- popHomes:{he:'בתים בתא',ar:'بيوت في الخلية',en:'homes in cell'},
+ popHomes:{he:'מבנים בתא',ar:'مبانٍ في الخلية',en:'buildings in cell'},
  popPlan:{he:'בלי תכנית מאושרת',ar:'بلا مخطط مصدّق',en:'no approved plan'},
- srcAll:{he:'בתים: Microsoft Building Footprints (5/2024) · גבולות: מנהל התכנון · שמות כפרים: שמות מקום בלבד, לא שמות משפחה',ar:'البيوت: Microsoft Building Footprints (5/2024) · الحدود: מנהל התכנון · أسماء القرى: أسماء أماكن فقط، لا أسماء عائلات',en:'Homes: Microsoft Building Footprints (5/2024) · limits: Israel Planning Administration · village names: place names only, never family names'},
+ srcAll:{he:'מבנים: Microsoft Building Footprints (5/2024) · גבולות: מנהל התכנון · שמות כפרים: שמות מקום בלבד, לא שמות משפחה',ar:'المباني: Microsoft Building Footprints (5/2024) · الحدود: מנהל התכנון · أسماء القرى: أسماء أماكن فقط، لا أسماء عائلات',en:'Buildings: Microsoft Building Footprints (5/2024) · limits: Israel Planning Administration · village names: place names only, never family names'},
  km:{he:'ק״מ',ar:'كم',en:'km'}, m:{he:'מ׳',ar:'م',en:'m'},
 };
+// Village is compared with village (V ↔ R: what recognition changes), town with town (B ↔ J).
+const GS=['V','R','B','J'];
 const G={
- V:{col:'var(--V)',hex:'#e8452c',dark:'#b8301c',lite:'#ff8a70',name:{he:'מחוץ למפה',ar:'خارج الخريطة',en:'Off the map'},
-    long:{he:'כפרים לא מוכרים + בתים מחוץ לקו הכחול',ar:'قرى غير معترف بها + بيوت خارج الخط الأزرق',en:'unrecognized villages + homes beyond the blue line'}},
- B:{col:'var(--B)',hex:'#e39a2d',dark:'#b8720f',lite:'#f5c27a',name:{he:'יישובים בדואיים מוכרים',ar:'بلدات وقرى بدوية معترف بها',en:'Recognized Bedouin localities'},
-    long:{he:'7 עיירות + 11 כפרים (אל-קסום, נווה מדבר)',ar:'7 بلدات + 11 قرية (القسوم، نفيه مدبار)',en:'7 towns + 11 villages (al-Kasum, Neve Midbar)'}},
- J:{col:'var(--J)',hex:'#6f93bd',dark:'#456a92',lite:'#a9c1dc',name:{he:'יישובים יהודיים',ar:'بلدات يهودية',en:'Jewish towns'},
-    long:{he:'11 ערים ומועצות מקומיות בנפה',ar:'11 مدينة ومجلساً محلياً في القضاء',en:'11 towns and local councils in the subdistrict'}},
+ V:{col:'var(--V)',hex:'#e8452c',dark:'#b8301c',lite:'#ff8a70',name:{he:'מחוץ למפה',ar:'خارج الخريطة',en:'Off the map'},short:{he:'מחוץ למפה',ar:'خارج الخريطة',en:'Off the map'},
+    long:{he:'כפרים לא מוכרים + מבנים מחוץ לקו הכחול',ar:'قرى غير معترف بها + مبانٍ خارج الخط الأزرق',en:'unrecognized villages + buildings beyond the blue line'}},
+ R:{col:'var(--R)',hex:'#f2cc4f',dark:'#8f7310',lite:'#f8e19a',name:{he:'כפרים בדואיים מוכרים',ar:'قرى بدوية معترف بها',en:'Recognized Bedouin villages'},short:{he:'כפרים מוכרים',ar:'قرى معترف بها',en:'Recognized villages'},
+    long:{he:'11 כפרים (אל-קסום, נווה מדבר)',ar:'11 قرية (القسوم، نفيه مدبار)',en:'11 villages (al-Kasum, Neve Midbar)'}},
+ B:{col:'var(--B)',hex:'#e39a2d',dark:'#b8720f',lite:'#f5c27a',name:{he:'עיירות בדואיות מוכרות',ar:'بلدات بدوية معترف بها',en:'Recognized Bedouin towns'},short:{he:'עיירות מוכרות',ar:'بلدات معترف بها',en:'Recognized towns'},
+    long:{he:'רהט, תל שבע, חורה, שגב שלום, כסייפה, ערערה בנגב, לקיה',ar:'رهط، تل السبع، حورة، شقيب السلام، كسيفة، عرعرة النقب، اللقية',en:'Rahat, Tel Sheva, Hura, Segev Shalom, Kuseife, Ar’ara, Lakiya'}},
+ J:{col:'var(--J)',hex:'#6f93bd',dark:'#456a92',lite:'#a9c1dc',name:{he:'ערים יהודיות',ar:'بلدات يهودية',en:'Jewish towns'},short:{he:'ערים יהודיות',ar:'بلدات يهودية',en:'Jewish towns'},
+    long:{he:'11 ערים ומועצות מקומיות; יישובים כפריים לא נכללו',ar:'11 مدينة ومجلساً محلياً؛ البلدات الريفية غير مشمولة',en:'11 towns and local councils; rural localities not included'}},
 };
 const IND={
  bus:{thr:400,max:3000,name:{he:'תחנת אוטובוס',ar:'محطة باص',en:'Bus stop'},std:{he:'400 מ׳ — מרחק הליכה מקובל לתחנה',ar:'400 م — مسافة المشي المعتمدة للمحطة',en:'400 m — the accepted walk to a stop'},
-   src:{he:'<b>משרד התחבורה, GTFS 17.11.2026.</b> תחנה עם נסיעה אחת לפחות ביום חול (6,439 תחנות). מרחק אווירי ממרכז הבית לתחנה הקרובה. <b>מגבלות:</b> ההליכה בפועל ארוכה יותר; תדירות ויעד הקו לא נמדדים.',
-        ar:'<b>وزارة المواصلات، GTFS ‏17.11.2026.</b> محطة فيها رحلة واحدة على الأقل في يوم عادي (6,439 محطة). مسافة هوائية من مركز البيت لأقرب محطة. <b>حدود:</b> المشي الحقيقي أطول؛ لا نقيس التردد ولا وجهة الخط.',
-        en:'<b>Ministry of Transport, GTFS 17.11.2026.</b> A stop with at least one weekday departure (6,439 stops). Straight line from the home’s centre to the nearest stop. <b>Limits:</b> the real walk is longer; frequency and destination are not measured.'}},
+   src:{he:'<b>משרד התחבורה, GTFS 17.11.2026.</b> תחנה עם נסיעה אחת לפחות ביום חול (6,439 תחנות). מרחק אווירי ממרכז המבנה לתחנה הקרובה. <b>מגבלות:</b> ההליכה בפועל ארוכה יותר; תדירות ויעד הקו לא נמדדים.',
+        ar:'<b>وزارة المواصلات، GTFS ‏17.11.2026.</b> محطة فيها رحلة واحدة على الأقل في يوم عادي (6,439 محطة). مسافة هوائية من مركز المبنى لأقرب محطة. <b>حدود:</b> المشي الحقيقي أطول؛ لا نقيس التردد ولا وجهة الخط.',
+        en:'<b>Ministry of Transport, GTFS 17.11.2026.</b> A stop with at least one weekday departure (6,439 stops). Straight line from the building’s centre to the nearest stop. <b>Limits:</b> the real walk is longer; frequency and destination are not measured.'}},
  school:{thr:1000,max:5000,name:{he:'בית ספר יסודי',ar:'مدرسة ابتدائية',en:'Elementary school'},std:{he:'1 ק״מ — הליכה של ילד בן 7',ar:'1 كم — مشي طفل عمره 7 سنوات',en:'1 km — a 7-year-old’s walk'},
    src:{he:'<b>משרד החינוך, קובץ מוסדות חינוך (data.gov.il).</b> 261 בתי ספר יסודיים פעילים במחוז דרום. <b>מגבלות:</b> לא נבדקו אזורי רישום, הסעות ותפוסה.',
         ar:'<b>وزارة التربية، ملف المؤسسات التعليمية (data.gov.il).</b> 261 مدرسة ابتدائية فعّالة في لواء الجنوب. <b>حدود:</b> لم نفحص مناطق التسجيل والسفريات والاكتظاظ.',
@@ -249,20 +257,12 @@ const IND={
    src:{he:'<b>OpenStreetMap (Geofabrik 11.2026):</b> park / recreation_ground מעל 500 מ״ר. הסף לפי "מדריך הקצאות לצרכי ציבור" (מנהל התכנון 2016). <b>מגבלות:</b> OSM עשוי להיות חסר ביישובים הערביים; לא נבדק על תצלום אוויר.',
         ar:'<b>OpenStreetMap (Geofabrik 11.2026):</b> park / recreation_ground فوق 500 م². العتبة حسب «دليل التخصيص للاحتياجات العامة» (מנהל התכנון 2016). <b>حدود:</b> قد يكون OSM ناقصاً في البلدات العربية؛ لم يُفحص على صور جوية.',
         en:'<b>OpenStreetMap (Geofabrik 11.2026):</b> park / recreation ground over 500 m². Threshold from the Planning Administration’s public-needs guide (2016). <b>Limits:</b> OSM may be under-mapped in Arab localities; not checked against aerial photos.'}},
- police:{thr:2000,max:15000,name:{he:'תחנת משטרה',ar:'مركز شرطة',en:'Police station'},std:{he:'2 ק״מ',ar:'2 كم',en:'2 km'},
-   src:{he:'<b>משטרת ישראל, יחידות מקבלות קהל (data.gov.il 2026):</b> 15 תחנות בנפה; נקודות משטרה לא נספרו. <b>מגבלות:</b> מרחק אינו זמן תגובה, שאינו מפורסם.',
-        ar:'<b>شرطة إسرائيل، وحدات استقبال الجمهور (data.gov.il 2026):</b> 15 مركزاً في القضاء؛ نقاط الشرطة غير محسوبة. <b>حدود:</b> المسافة ليست زمن الاستجابة، وهو غير منشور.',
-        en:'<b>Israel Police public-reception units (data.gov.il 2026):</b> 15 stations in the subdistrict; police posts not counted. <b>Limits:</b> distance is not response time, which is not published.'}},
- plan:{plan:1,name:{he:'תכנית מאושרת',ar:'مخطط مصدّق',en:'Approved plan'},std:{he:'הבית עומד בתוך תכנית מאושרת',ar:'البيت داخل مخطط مصدّق',en:'the home stands inside an approved plan'},
-   src:{he:'<b>מנהל התכנון, Xplan (19.11.2026):</b> מבנה "בתוך תכנית" אם מרכזו בתוך גבול תכנית מאושרת (לא מסמך מדיניות, עד 30 קמ״ר) או מגרש מאושר. בתים מחוץ לכל גבול מוכר נספרים בלי תכנית. <b>מגבלות:</b> תכנית אינה היתר ואינה תשתית; ביישובים היהודיים לא נמדד.',
-        ar:'<b>מנהל התכנון، Xplan ‏(19.11.2026):</b> المبنى «داخل مخطط» إذا وقع مركزه داخل حدود مخطط مصدّق (ليس وثيقة سياسات، حتى 30 كم²) أو قسيمة مصدّقة. البيوت خارج كل حدّ معترف به تُحسب بلا مخطط. <b>حدود:</b> المخطط ليس ترخيصاً ولا بنية تحتية؛ لم يُقَس في البلدات اليهودية.',
-        en:'<b>Israel Planning Administration, Xplan (19.11.2026):</b> a building is “inside a plan” if its centre lies within an approved plan (not a policy document, under 30 km²) or an approved plot. Homes outside every recognized limit count as having no plan. <b>Limits:</b> a plan is neither a permit nor infrastructure; not measured in Jewish towns.'}},
 };
-const ORDER=['bus','school','park','police','plan'];
+const ORDER=['bus','school','park'];   // police and approved plan left the strip: plan is 0% off the map by definition, police barely separates the towns
 
 /* ============================================================ state ============================================================ */
 let L='he'; try{ const s=localStorage.getItem('offmap-dash-lang'); if(['he','ar','en'].includes(s)) L=s; }catch(e){}
-const st={ind:'bus',thr:400,groups:{V:true,B:true,J:true},rankG:'all',sel:null,lay:{terrain:true,wadis:true,services:true}};
+const st={ind:'bus',thr:400,groups:{V:true,R:true,B:true,J:true},rankG:'all',sel:null,lay:{terrain:true,wadis:true,services:true}};
 const t=k=>(S[k]&&(S[k][L]||S[k].en))||k;
 const T=o=>o?(o[L]||o.en):'';
 const fmt=v=>v==null?'—':(+v).toLocaleString('en-US',{maximumFractionDigits:1});
@@ -272,11 +272,8 @@ let DASH=null, map=null;
 /* ============================================================ numbers ============================================================ */
 const E=()=>DASH.edges;
 function shareAt(h,thr){ const i=E().indexOf(thr); const tot=h.reduce((a,b)=>a+b,0); if(!tot) return 0; let s=0; for(let k=0;k<i;k++) s+=h[k]; return s/tot*100; }
-function val(o,ind){ // o = group or locality record
-  if(ind==='plan') return o.noplan==null?null:100-o.noplan;
-  return shareAt(o.hist[ind],st.thr);
-}
-const grpVal=(g,ind)=>{ const r=DASH.groups[g]; if(ind==='plan') return r.noplan==null?null:100-r.noplan; return shareAt(r.hist[ind], ind===st.ind?st.thr:IND[ind].thr); };
+const val=(o,ind)=>shareAt(o.hist[ind],st.thr);   // o = group or locality record
+const grpVal=(g,ind)=>shareAt(DASH.groups[g].hist[ind], ind===st.ind?st.thr:IND[ind].thr);
 
 /* ============================================================ render: text ============================================================ */
 function renderStatic(){
@@ -288,75 +285,65 @@ function renderStatic(){
   srcAll.textContent=t('srcAll');
 }
 function renderKpis(){
-  kpis.innerHTML=ORDER.map(k=>{ const I=IND[k], thr=k===st.ind?st.thr:I.thr;
-    const v=g=>grpVal(g,k);
-    const big=v('V');
-    const sub=I.plan?T({he:'מהבתים מחוץ למפה תחת תכנית',ar:'من البيوت خارج الخريطة تحت مخطط',en:'of off-map homes under a plan'})
-                    :T({he:`מהבתים מחוץ למפה עד ${fmtD(thr)}`,ar:`من البيوت خارج الخريطة حتى ${fmtD(thr)}`,en:`of off-map homes within ${fmtD(thr)}`});
-    const row=g=>{ const x=v(g); return `<div class="r" title="${T(G[g].name)}"><span class="dot" style="background:${G[g].col}"></span><span class="bar">${x==null?'':`<i style="width:${x}%;background:${G[g].col}"></i>`}</span><span class="v num">${x==null?T(S.notMeasured):Math.round(x)+'%'}</span></div>`; };
-    return `<button class="kpi${k===st.ind?' on':''}" data-k="${k}" aria-pressed="${k===st.ind}"><h3>${T(I.name)}<span>${I.plan?'':fmtD(thr)}</span></h3>
-      <div class="big"><b class="num">${Math.round(big)}%</b><small>${sub}</small></div>
-      <div class="rows">${['B','J'].map(row).join('')}</div></button>`;}).join('');
+  const g=DASH.groups;
+  kpis.innerHTML=ORDER.map(k=>{ const I=IND[k], thr=k===st.ind?st.thr:I.thr, v=x=>grpVal(x,k);
+    const row=x=>{ const p=v(x); return `<div class="r"><span class="lb"><span class="dot" style="background:${G[x].col}"></span>${T(G[x].short)}</span><span class="bar"><i style="width:${p}%;background:${G[x].col}"></i></span><span class="v num">${Math.round(p)}%</span><span class="md num">${fmtD(g[x].median[k])}</span></div>`; };
+    return `<button class="kpi${k===st.ind?' on':''}" data-k="${k}" aria-pressed="${k===st.ind}"><h3>${T(I.name)}<span>${fmtD(thr)}</span></h3>
+      <div class="big"><b class="num">${Math.round(v('V'))}%</b><small>${T({he:`מהמבנים מחוץ למפה עד ${fmtD(thr)}`,ar:`من المباني خارج الخريطة حتى ${fmtD(thr)}`,en:`of off-map buildings within ${fmtD(thr)}`})}<br>${t('median')}: <b class="num">${fmtD(g.V.median[k])}</b></small></div>
+      <div class="rows"><div class="r hd"><span></span><span class="v">${t('upTo')} ${fmtD(thr)}</span><span class="md">${t('median')}</span></div>${['R','B','J'].map(row).join('')}</div></button>`;}).join('');
   kpis.querySelectorAll('.kpi').forEach(b=>b.onclick=()=>setInd(b.dataset.k));
 }
 function renderFilters(){
   const I=IND[st.ind], idx=E().indexOf(st.thr);
   filters.innerHTML=
-   `<h4>${t('fInd')}</h4>`+ORDER.map(k=>`<button class="opt${k===st.ind?' on':''}" data-k="${k}">${T(IND[k].name)}</button>`).join('')+
-   (I.plan?`<p class="hint" style="margin-top:8px">${T(I.std)}</p>`:
-   `<h4>${t('fThr')}</h4><div id="thrBox"><div class="val num">${fmtD(st.thr)}</div>
+   `<h4>${t('fThr')} · ${T(I.name)}</h4><div id="thrBox"><div class="val num">${fmtD(st.thr)}</div>
      <input type="range" id="thr" min="1" max="${E().length-1}" step="1" value="${idx}" aria-label="${t('fThr')}">
-     <p>${t('thrHint')}</p><p>${t('stdNote')}: ${T(I.std)}</p></div>`)+
-   `<h4>${t('fGroups')}</h4>`+['V','B','J'].map(g=>`<label class="chk"><input type="checkbox" data-g="${g}" ${st.groups[g]?'checked':''}><span class="dot" style="background:${G[g].col}"></span><span>${T(G[g].name)}<br><small style="color:var(--muted)">${T(G[g].long)}</small></span><span class="k">${DASH.groups[g].n.toLocaleString('en-US')}</span></label>`).join('')+
+     <p>${t('thrHint')}</p><p>${t('stdNote')}: ${T(I.std)}</p></div>`+
+   `<h4>${t('fGroups')}</h4>`+GS.map(g=>`<label class="chk"><input type="checkbox" data-g="${g}" ${st.groups[g]?'checked':''}><span class="dot" style="background:${G[g].col}"></span><span>${T(G[g].name)}<br><small>${T(G[g].long)}</small></span><span class="k">${DASH.groups[g].n.toLocaleString('en-US')}</span></label>`).join('')+
    `<h4>${t('fFind')}</h4><input id="find" list="locs" placeholder="${t('findPh')}"><datalist id="locs">${DASH.localities.filter(l=>!l.id.endsWith('unnamed')).map(l=>`<option value="${T(l.name)}">`).join('')}</datalist>`+
    `<h4>${t('fLayers')}</h4>`+['terrain','wadis','services'].map(k=>`<label class="chk"><input type="checkbox" data-lay="${k}" ${st.lay[k]?'checked':''}><span>${t(k)}</span></label>`).join('')+
    `<button id="reset">${t('reset')}</button>`;
-  filters.querySelectorAll('.opt').forEach(b=>b.onclick=()=>setInd(b.dataset.k));
-  const r=document.getElementById('thr'); if(r){ r.oninput=()=>{ st.thr=E()[+r.value]; filters.querySelector('.val').textContent=fmtD(st.thr); update(false); }; }
+  const r=document.getElementById('thr'); r.oninput=()=>{ st.thr=E()[+r.value]; filters.querySelector('.val').textContent=fmtD(st.thr); update(false); };
   filters.querySelectorAll('[data-g]').forEach(c=>c.onchange=()=>{ st.groups[c.dataset.g]=c.checked; update(false); });
   filters.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{ st.lay[c.dataset.lay]=c.checked; applyLayers(); });
   find.onchange=()=>{ const l=DASH.localities.find(x=>T(x.name)===find.value); if(l) goTo(l.id); };
-  reset.onclick=()=>{ st.groups={V:true,B:true,J:true}; st.rankG='all'; st.sel=null; setInd('bus'); map.flyTo({...VIEW,duration:900}); };
+  reset.onclick=()=>{ st.groups={V:true,R:true,B:true,J:true}; st.rankG='all'; st.sel=null; setInd('bus'); map.flyTo({...VIEW,duration:900}); };
 }
+// The findings: village vs village (what recognition changes), town vs town. Descriptive, never causal.
 function renderSide(){
-  const g=DASH.groups, at=k=>Math.round(g.V.at[k]), B=k=>Math.round(g.B.at[k]), J=k=>Math.round(g.J.at[k]), n=g.V.n.toLocaleString('en-US'), bnp=Math.round(g.B.noplan);
+  const g=DASH.groups, a=(x,k)=>Math.round(g[x].at[k]), np=x=>Math.round(g[x].noplan), n=g.V.n.toLocaleString('en-US');
   const ins={
-   he:[`מחוץ למפה (${n} בתים): ${at('bus')}% ליד תחנה, ${at('school')}% ליד בית ספר, ${at('park')}% ליד גן, ${at('police')}% ליד משטרה.`,
-       `ההכרה מביאה בית ספר: ביישובים הבדואיים המוכרים ${B('school')}% מהבתים עד 1 ק״מ מבית ספר — כמו ביישובים היהודיים (${J('school')}%).`,
-       `אבל לא אוטובוס ולא גן: ${B('bus')}% מול ${J('bus')}% ליד תחנה, ${B('park')}% מול ${J('park')}% ליד גן. ו-${bnp}% מהמבנים ביישובים המוכרים עדיין בלי תכנית מאושרת.`],
-   ar:[`خارج الخريطة (${n} بيت): ${at('bus')}% قرب محطة، ${at('school')}% قرب مدرسة، ${at('park')}% قرب حديقة، ${at('police')}% قرب الشرطة.`,
-       `الاعتراف يجلب المدرسة: في البلدات البدوية المعترف بها ${B('school')}% من البيوت على بُعد كيلومتر من مدرسة — مثل البلدات اليهودية (${J('school')}%).`,
-       `لكن لا باص ولا حديقة: ${B('bus')}% مقابل ${J('bus')}% قرب محطة، و${B('park')}% مقابل ${J('park')}% قرب حديقة. و${bnp}% من المباني في البلدات المعترف بها ما زالت بلا مخطط مصدّق.`],
-   en:[`Off the map (${n} homes): ${at('bus')}% near a stop, ${at('school')}% near a school, ${at('park')}% near a park, ${at('police')}% near police.`,
-       `Recognition brings a school: in recognized Bedouin localities ${B('school')}% of homes are within 1 km of one — like the Jewish towns (${J('school')}%).`,
-       `But not a bus or a park: ${B('bus')}% vs ${J('bus')}% near a stop, ${B('park')}% vs ${J('park')}% near a park. And ${bnp}% of buildings in recognized localities still have no approved plan.`]}[L];
+   he:[`<b>מחוץ למפה</b> (${n} מבנים): ${a('V','bus')}% ליד תחנה, ${a('V','school')}% ליד בית ספר, ${a('V','park')}% ליד גן.`,
+       `<b>כפר מוכר מול כפר לא מוכר:</b> בכפרים המוכרים ${a('R','school')}% ליד בית ספר (מחוץ למפה: ${a('V','school')}%), אבל רק ${a('R','bus')}% ליד תחנה ו-${a('R','park')}% ליד גן; ו-${np('R')}% מהמבנים בהם מחוץ לתכנית מאושרת.`,
+       `<b>עיירה מול עיר:</b> בעיירות הבדואיות ${a('B','school')}% ליד בית ספר, כמו בערים היהודיות (${a('J','school')}%); אבל ${a('B','bus')}% מול ${a('J','bus')}% ליד תחנה, ו-${a('B','park')}% מול ${a('J','park')}% ליד גן.`],
+   ar:[`<b>خارج الخريطة</b> (${n} مبنى): ${a('V','bus')}% قرب محطة، ${a('V','school')}% قرب مدرسة، ${a('V','park')}% قرب حديقة.`,
+       `<b>قرية معترف بها مقابل قرية غير معترف بها:</b> في القرى المعترف بها ${a('R','school')}% قرب مدرسة (خارج الخريطة: ${a('V','school')}%)، لكن ${a('R','bus')}% فقط قرب محطة و${a('R','park')}% قرب حديقة؛ و${np('R')}% من مبانيها خارج مخطط مصدّق.`,
+       `<b>بلدة مقابل مدينة:</b> في البلدات البدوية ${a('B','school')}% قرب مدرسة، مثل البلدات اليهودية (${a('J','school')}%)؛ لكن ${a('B','bus')}% مقابل ${a('J','bus')}% قرب محطة، و${a('B','park')}% مقابل ${a('J','park')}% قرب حديقة.`],
+   en:[`<b>Off the map</b> (${n} buildings): ${a('V','bus')}% near a stop, ${a('V','school')}% near a school, ${a('V','park')}% near a park.`,
+       `<b>Recognized vs unrecognized village:</b> in recognized villages ${a('R','school')}% are near a school (off the map: ${a('V','school')}%), but only ${a('R','bus')}% near a stop and ${a('R','park')}% near a park; ${np('R')}% of their buildings stand outside an approved plan.`,
+       `<b>Town vs town:</b> in the Bedouin towns ${a('B','school')}% are near a school, like the Jewish towns (${a('J','school')}%); but ${a('B','bus')}% vs ${a('J','bus')}% near a stop, and ${a('B','park')}% vs ${a('J','park')}% near a park.`]}[L];
   side.innerHTML=`<div class="insight"><h4 style="margin-top:0">${t('insightT')}</h4><ol>${ins.map(x=>`<li>${x}</li>`).join('')}</ol><a href="sawa.html">${t('toSawa')}</a></div>`+
    `<div id="cdf"></div>`+
-   `<h4>${t('rankT')}</h4><p class="hint" style="margin:-3px 0 7px">${t('rankSub')}</p><div class="rkf">${['all','V','B','J'].map(k=>`<button data-r="${k}" class="${st.rankG===k?'on':''}">${k==='all'?t('all'):T(G[k].name)}</button>`).join('')}</div><div class="rk-scroll"><div id="rank"></div></div>`;
+   `<h4>${t('rankT')}</h4><p class="hint" style="margin:-3px 0 7px">${t('rankSub')}</p><div class="rkf">${['all',...GS].map(k=>`<button data-r="${k}" class="${st.rankG===k?'on':''}">${k==='all'?t('all'):T(G[k].short)}</button>`).join('')}</div><div class="rk-scroll"><div id="rank"></div></div>`;
   side.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ st.rankG=b.dataset.r; side.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===b)); renderRank(); });
   renderCdf(); renderRank();
 }
+// The median first, in big type; then how the distance spreads.
 function renderCdf(){
   const I=IND[st.ind], box=document.getElementById('cdf'); if(!box) return;
-  const head=`<h4>${I.plan?t('planT'):t('cdfT')}</h4>`;
-  if(I.plan){ // stacked: with plan / without
-    box.innerHTML=head+['V','B','J'].filter(g=>st.groups[g]).map(g=>{ const v=grpVal(g,'plan');
-      return `<div class="rk" style="grid-template-columns:minmax(0,1fr) 140px 44px;cursor:default"><span class="n"><span class="dot" style="background:${G[g].col}"></span>${T(G[g].name)}</span><span class="bar">${v==null?'':`<i style="width:${v}%;background:${G[g].col}"></i>`}</span><span class="v num">${v==null?t('notMeasured'):Math.round(v)+'%'}</span></div>`;}).join('')+
-      `<p class="hint">${T(I.std)}</p>`; return; }
-  const W=356,H=190,pl=34,pr=8,pt=10,pb=26, xmax=I.max, edges=E();
+  const W=356,H=190,pl=34,pr=8,pt=10,pb=26, xmax=I.max, edges=E(), on=GS.filter(g=>st.groups[g]);
   const X=d=>pl+(Math.min(d,xmax)/xmax)*(W-pl-pr), Y=p=>pt+(1-p/100)*(H-pt-pb);
-  const rtl=L!=='en';
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('cdfT')}" style="direction:ltr">`;
-  [0,25,50,75,100].forEach(p=>{ s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(p)}" y2="${Y(p)}" stroke="#0000001c"/><text x="${pl-5}" y="${Y(p)+3}" text-anchor="end">${p}%</text>`; });
+  [0,25,50,75,100].forEach(p=>{ s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(p)}" y2="${Y(p)}" stroke="#0000001c"/><text x="${pl-5}" y="${Y(p)+4}" text-anchor="end">${p}%</text>`; });
   const step=xmax<=3000?500:xmax<=5000?1000:5000;
-  for(let d=0; d<=xmax; d+=step){ s+=`<text x="${X(d)}" y="${H-8}" text-anchor="middle">${d>=1000?(d/1000)+' km':d+' m'}</text>`; }
-  ['J','B','V'].filter(g=>st.groups[g]).forEach(g=>{ const h=DASH.groups[g].hist[st.ind], tot=h.reduce((a,b)=>a+b,0); let c=0, pts=[[X(0),Y(0)]];
+  for(let d=0; d<=xmax; d+=step){ s+=`<text x="${X(d)}" y="${H-8}" text-anchor="middle">${fmtD(d)}</text>`; }
+  [...on].reverse().forEach(g=>{ const h=DASH.groups[g].hist[st.ind], tot=h.reduce((a,b)=>a+b,0); let c=0, pts=[[X(0),Y(0)]];
     for(let i=0;i<edges.length-1;i++){ c+=h[i]; if(edges[i+1]>xmax){ pts.push([X(xmax),Y(c/tot*100)]); break; } pts.push([X(edges[i+1]),Y(c/tot*100)]); }
     s+=`<polyline fill="none" stroke="${G[g].hex}" stroke-width="3" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
     const v=shareAt(h,st.thr); s+=`<circle cx="${X(st.thr)}" cy="${Y(v)}" r="3.6" fill="${G[g].hex}"/><text class="lab" x="${X(st.thr)+6}" y="${Y(v)+4}" style="fill:${G[g].dark}">${Math.round(v)}%</text>`; });
   s+=`<line x1="${X(st.thr)}" x2="${X(st.thr)}" y1="${pt}" y2="${H-pb}" stroke="#000" stroke-width="1.4" stroke-dasharray="4 3"/></svg>`;
-  box.innerHTML=head+`<p class="hint" style="margin:-3px 0 4px">${t('cdfSub')}</p>`+s+
-   `<div class="legend-line">${['V','B','J'].filter(g=>st.groups[g]).map(g=>`<span><span class="dot" style="background:${G[g].col}"></span>${T(G[g].name)} · ${t('median')} <b class="num">${fmtD(DASH.groups[g].median[st.ind])}</b></span>`).join('')}</div>`;
+  box.innerHTML=`<h4>${t('medT')} · ${T(I.name)}</h4><div class="meds">${on.map(g=>`<div style="border-color:${G[g].hex}"><b class="num">${fmtD(DASH.groups[g].median[st.ind])}</b>${T(G[g].short)}</div>`).join('')}</div>`+
+   `<h4>${t('cdfT')}</h4><p class="hint" style="margin:-3px 0 4px">${t('cdfSub')}</p>`+s;
 }
 function renderRank(){
   const box=document.getElementById('rank'); if(!box) return;
@@ -365,14 +352,12 @@ function renderRank(){
   box.querySelectorAll('.rk').forEach(b=>b.onclick=()=>goTo(b.dataset.id));
 }
 function renderFooter(){ srcText.innerHTML=T(IND[st.ind].src); }
+// The map draws its message at full strength: the buildings that are far from the service.
 function renderLegend(){
   const I=IND[st.ind];
-  mtitle.innerHTML=`<b>${T(I.name)}</b> · ${I.plan?T(I.std):T({he:`הבית עד ${fmtD(st.thr)} מהשירות`,ar:`البيت حتى ${fmtD(st.thr)} من الخدمة`,en:`home within ${fmtD(st.thr)} of the service`})}`;
-  mlegend.innerHTML=['V','B','J'].map(g=>`<div class="row"><span class="sw" style="background:${G[g].col}"></span>${T(G[g].name)}</div>`).join('')+
-   `<div class="row" style="margin-top:4px"><span class="sw" style="background:var(--bone)"></span>${I.plan?t('legPlanSolid'):t('legSolid')}</div>`+
-   `<div class="row"><span class="sw" style="background:var(--bone);opacity:.2"></span>${I.plan?t('legPlanFaded'):t('legFaded')}</div>`+
-   (I.plan?`<div class="row" style="color:var(--muted)">${t('legJplan')}</div>`:'')+
-   `<div class="row" style="color:var(--muted)">${t('legCell')}</div>`;
+  mtitle.innerHTML=`<b>${T(I.name)}</b> · ${T({he:`מלא = רחוק יותר מ-${fmtD(st.thr)} · דהוי = בטווח`,ar:`مليء = أبعد من ${fmtD(st.thr)} · باهت = ضمن المدى`,en:`solid = farther than ${fmtD(st.thr)} · faded = within reach`})}`;
+  mlegend.innerHTML=`<div class="grid">${GS.map(g=>`<div class="row"><span class="sw" style="background:${G[g].col}"></span>${T(G[g].short)}</div>`).join('')}</div>`+
+   `<div class="row" style="color:var(--concrete)">${t('legCell')}</div>`;
 }
 
 /* ============================================================ map ============================================================ */
@@ -401,34 +386,32 @@ async function initMap(){
   map.addControl(new maplibregl.ScaleControl({unit:'metric'}), L==='en'?'bottom-right':'bottom-left');
   await new Promise(r=>{ if(map.isStyleLoaded()) r(); else map.once('style.load',r); });
   const get=f=>fetch('data/'+f).then(r=>r.json());
-  const [cells, stops, svc, saf, wadis] = await Promise.all([get('dash_cells.geojson'),get('transit_stops.geojson'),get('services_points.geojson'),get('safety_points.geojson'),get('wadis.geojson').catch(()=>({type:'FeatureCollection',features:[]}))]);
+  const [cells, stops, svc, wadis] = await Promise.all([get('dash_cells.geojson'),get('transit_stops.geojson'),get('services_points.geojson'),get('wadis.geojson').catch(()=>({type:'FeatureCollection',features:[]}))]);
   map.addSource('wadis',{type:'geojson',data:wadis});
   map.addLayer({id:'wadis',type:'line',source:'wadis',minzoom:8,paint:{'line-color':'#355a71','line-width':['interpolate',['linear'],['zoom'],8,.4,14,1.8],'line-opacity':.7}});
   map.addSource('cells',{type:'geojson',data:cells});
-  const col=['match',['get','g'],'V','#e8452c','B','#e39a2d','J','#6f93bd','#888'];
+  const col=['match',['get','g'],'V','#e8452c','R','#f2cc4f','B','#e39a2d','J','#6f93bd','#888'];
   map.addLayer({id:'cells',type:'fill',source:'cells',paint:{'fill-color':col,'fill-opacity':.9,'fill-opacity-transition':{duration:150}}});
   map.addLayer({id:'cells-line',type:'line',source:'cells',minzoom:11.5,paint:{'line-color':col,'line-width':.6,'line-opacity':.55}});
   map.addLayer({id:'cells-sel',type:'line',source:'cells',filter:['==',['get','l'],'-'],paint:{'line-color':'#ffffff','line-width':1.6}});
   // services
   map.addSource('stops',{type:'geojson',data:stops});
   map.addSource('schools',{type:'geojson',data:{type:'FeatureCollection',features:svc.features.filter(f=>f.properties.k==='e')}});
-  map.addSource('police',{type:'geojson',data:{type:'FeatureCollection',features:saf.features.filter(f=>f.properties.k==='st')}});
   map.addSource('parks',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   const halo=src=>({id:src+'-halo',type:'circle',source:src,minzoom:10.5,paint:{'circle-color':'#e9e6df','circle-opacity':.06,'circle-stroke-color':'#e9e6df','circle-stroke-opacity':.35,'circle-stroke-width':.7,'circle-radius':haloR()}});
-  ['stops','schools','police'].forEach(s=>map.addLayer(halo(s)));
+  ['stops','schools'].forEach(s=>map.addLayer(halo(s)));
   map.addLayer({id:'parks-fill',type:'fill',source:'parks',paint:{'fill-color':'#5f8f57','fill-opacity':.85}});
   map.addLayer({id:'stops-pt',type:'circle',source:'stops',minzoom:9,paint:{'circle-color':'#e9e6df','circle-radius':['interpolate',['linear'],['zoom'],9,1.1,14,3.4]}});
   map.addLayer({id:'schools-pt',type:'circle',source:'schools',paint:{'circle-color':'#e9e6df','circle-stroke-color':'#000000','circle-stroke-width':1.8,'circle-radius':['interpolate',['linear'],['zoom'],8,2.6,14,6]}});
-  map.addLayer({id:'police-pt',type:'circle',source:'police',paint:{'circle-color':'#000000','circle-stroke-color':'#e9e6df','circle-stroke-width':2.4,'circle-radius':['interpolate',['linear'],['zoom'],8,5,14,9]}});
   // locality names: real place names only
   map.addSource('locs',{type:'geojson',data:locFC()});
   map.addLayer({id:'locs',type:'symbol',source:'locs',minzoom:8.6,layout:{'text-field':['get','name'],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],9,11,13,13.5],'text-max-width':8,'text-padding':4},
-    paint:{'text-color':['match',['get','g'],'V','#ff8a70','B','#f5c27a','#a9c1dc'],'text-halo-color':'#000000','text-halo-width':1.6}});
+    paint:{'text-color':['match',['get','g'],'V','#ff8a70','R','#f8e19a','B','#f5c27a','#a9c1dc'],'text-halo-color':'#000000','text-halo-width':1.6}});
   map.on('click','cells',e=>popup(e));
   map.on('mouseenter','cells',()=>map.getCanvas().style.cursor='pointer'); map.on('mouseleave','cells',()=>map.getCanvas().style.cursor='');
   applyLayers(); update(true);
 }
-function haloR(){ const thr=IND[st.ind].thr?st.thr:400; return ['interpolate',['exponential',2],['zoom'],0,thr/66914,22,thr*4194304/66914]; }
+function haloR(){ const thr=st.thr; return ['interpolate',['exponential',2],['zoom'],0,thr/66914,22,thr*4194304/66914]; }
 function locFC(){ return {type:'FeatureCollection',features:DASH.localities.filter(l=>!l.id.endsWith('unnamed')&&!l.id.startsWith('E:')).map(l=>({type:'Feature',geometry:{type:'Point',coordinates:l.c},properties:{name:T(l.name),g:l.g,id:l.id}}))}; }
 async function ensureParks(){ if(parksFC) return; const d=await fetch('data/parks_actual.geojson').then(r=>r.json()); parksFC={type:'FeatureCollection',features:d.features.filter(f=>(f.properties.a||0)>=500)}; map.getSource('parks').setData(parksFC); }
 function applyLayers(){
@@ -438,23 +421,20 @@ function applyLayers(){
   const s=st.lay.services, k=st.ind;
   vis('stops-pt',s&&k==='bus'); vis('stops-halo',s&&k==='bus');
   vis('schools-pt',s&&k==='school'); vis('schools-halo',s&&k==='school');
-  vis('police-pt',s&&k==='police'); vis('police-halo',s&&k==='police');
   vis('parks-fill',s&&k==='park'); if(s&&k==='park') ensureParks();
 }
 function update(full){
   if(map&&map.getLayer('cells')){
-    const I=IND[st.ind];
-    const op=I.plan?['case',['==',['get','g'],'J'],0.06,['==',['get','g'],'V'],0.16,['+',0.16,['*',0.72,['-',1,['/',['coalesce',['get','np'],0],100]]]]]
-                   :['case',['<',['get',st.ind],st.thr],0.86,0.16];
-    map.setPaintProperty('cells','fill-opacity',op);
-    map.setFilter('cells',['in',['get','g'],['literal',['V','B','J'].filter(g=>st.groups[g])]]);
-    map.setFilter('cells-line',['in',['get','g'],['literal',['V','B','J'].filter(g=>st.groups[g])]]);
-    ['stops','schools','police'].forEach(s=>map.getLayer(s+'-halo')&&map.setPaintProperty(s+'-halo','circle-radius',haloR()));
+    // full strength = the cell's median building is farther than the threshold (the message); faint = within reach
+    map.setPaintProperty('cells','fill-opacity',['case',['<',['get',st.ind],st.thr],0.2,0.92]);
+    map.setFilter('cells',['in',['get','g'],['literal',GS.filter(g=>st.groups[g])]]);
+    map.setFilter('cells-line',['in',['get','g'],['literal',GS.filter(g=>st.groups[g])]]);
+    ['stops','schools'].forEach(s=>map.getLayer(s+'-halo')&&map.setPaintProperty(s+'-halo','circle-radius',haloR()));
     applyLayers();
   }
   renderKpis(); if(full) renderFilters(); renderCdf(); renderRank(); renderFooter(); renderLegend();
 }
-function setInd(k){ st.ind=k; if(!IND[k].plan) st.thr=IND[k].thr; renderFilters(); update(false); }
+function setInd(k){ st.ind=k; st.thr=IND[k].thr; renderFilters(); update(false); }
 function goTo(id){
   const l=DASH.localities.find(x=>x.id===id); if(!l) return;
   st.sel=id; map.setFilter('cells-sel',['==',['get','l'],id]);
@@ -466,7 +446,7 @@ function popup(e){
   new maplibregl.Popup({maxWidth:'300px'}).setLngLat(e.lngLat).setHTML(
    `<div class="pp"><div class="hd">${l?T(l.name):''}</div><div class="bd"><div style="color:${G[p.g].dark};font-weight:700">${T(G[p.g].name)}</div>`+
    `<div style="color:#55534d">${t('popHomes')}: <span class="num">${(+p.n).toLocaleString('en-US')}</span> · ${t('median')}</div>`+
-   `<table>${['bus','school','park','police'].map(row).join('')}${p.np!=null&&p.np!=='null'?`<tr><td>${t('popPlan')}</td><td class="num">${p.np}%</td></tr>`:''}</table></div></div>`).addTo(map);
+   `<table>${ORDER.map(row).join('')}${p.np!=null&&p.np!=='null'?`<tr><td>${t('popPlan')}</td><td class="num">${p.np}%</td></tr>`:''}</table></div></div>`).addTo(map);
 }
 
 /* ============================================================ method ============================================================ */
@@ -474,22 +454,22 @@ function renderMethod(){
   const rows=ORDER.map(k=>`<tr><td><b>${T(IND[k].name)}</b></td><td>${T(IND[k].std)}</td><td>${T(IND[k].src)}</td></tr>`).join('');
   const txt={
    he:{h:'איך הדשבורד נבנה',l:[['שאלה ומשתמש','השאלה: האם בית בכפר בדואי מגיע לשירותים בסיסיים כמו בית ביישוב יהודי, ומה ההכרה משנה. המשתמשים: ועדות תכנון ומועצות, ארגוני תכנון וזכויות, ותושבים — כדי לראות איפה ההכרה לא מספיקה.'],
-     ['נתונים ומדדים','יחידה אחת: הבית (טביעת מבנה). שלוש קבוצות באותו מרחב. חמישה מדדים, כל אחד עם מקור, יחידה, תאריך ומגבלות (טבלה למטה). ביישובים היהודיים החישוב ברמת תא של 250 מ׳ (שכבת הצוות), ולכן הוא קירוב.'],
-     ['תצוגה','למעלה: חמישה מדדים במבט אחד. במרכז: מפה של תאים 250 מ׳, מלא = בטווח, דהוי = מחוץ לטווח. בצד: התפלגות המרחקים (כשהממוצע מסתיר פערים) ודירוג יישובים. מסננים: מדד, סף, קבוצות.'],
-     ['תובנה','הפער הגדול איננו בין ערבים ליהודים באופן כללי אלא בין "על המפה" ל"מחוץ לה". ההכרה מביאה בית ספר, אבל לא תחנה בתוך השכונה ולא גן. הדשבורד מתאר — הוא לא מסיק סיבתיות.']],
-     names:'שמות כפרים: הדשבורד מציג רק שמות מקום אמיתיים של כפרים, לא שמות של משפחות או שבטים (במפות מקוונות שם המשפחה מופיע לעיתים כשם המקום, וזה לא מדויק). בית מקבל את שם הכפר הקרוב בטווח 3 ק״מ; 27% מהבתים בכפרים נשארו בלי שם מתועד.',
+     ['נתונים ומדדים','יחידה אחת: המבנה (טביעת מבנה של Microsoft). זה לא משק בית: מחסן או דיר נספרים כמבנה, ובניין דירות נספר פעם אחת. ארבע קבוצות, כדי להשוות כפר לכפר ועיירה לעיר: מחוץ למפה, 11 כפרים בדואיים מוכרים, 7 עיירות בדואיות מוכרות, 11 ערים יהודיות. יישובים כפריים יהודיים (מושבים, קיבוצים) עוד לא נכללו. שלושה מדדים, כל אחד עם מקור, תאריך ומגבלות (טבלה למטה). בערים היהודיות החישוב ברמת תא של 250 מ׳ (שכבת הצוות), ולכן הוא קירוב; בשאר הקבוצות לכל מבנה. תחנת משטרה ותכנית מאושרת ירדו מהפס: תכנית היא 0% מחוץ למפה מעצם ההגדרה.'],
+     ['תצוגה','למעלה: שלושה מדדים; בגדול האחוז מחוץ למפה, ומתחת שלוש הקבוצות עם החציון. במרכז: מפה של תאים 250 מ׳; מלא = רוב המבנים רחוקים מהשירות, דהוי = בטווח. בצד: החציון, התפלגות המרחקים (כשהממוצע מסתיר פערים) ודירוג יישובים. מסננים: סף, קבוצות.'],
+     ['תובנה','ההשוואה הנקייה להכרה היא כפר מוכר מול כפר לא מוכר: בכפרים המוכרים בית הספר קרוב, התחנה והגן לא. גם בעיירות בית הספר קרוב כמו בערים היהודיות, והתחנה והגן לא. הדשבורד מתאר — הוא לא מסיק סיבתיות.']],
+     names:'שמות כפרים: הדשבורד מציג רק שמות מקום אמיתיים של כפרים, לא שמות של משפחות או שבטים (במפות מקוונות שם המשפחה מופיע לעיתים כשם המקום, וזה לא מדויק). מבנה מקבל את שם הכפר הקרוב בטווח 3 ק״מ; 27% מהמבנים בכפרים נשארו בלי שם מתועד.',
      th:['מדד','סף','מקור · מגבלות']},
    ar:{h:'كيف بُنيت اللوحة',l:[['السؤال والمستخدم','السؤال: هل يصل البيت في القرية البدوية إلى الخدمات الأساسية مثل البيت في البلدة اليهودية، وماذا يغيّر الاعتراف. المستخدمون: لجان التخطيط والمجالس، منظمات التخطيط والحقوق، والسكان — لنرى أين لا يكفي الاعتراف.'],
-     ['البيانات والمؤشرات','وحدة واحدة: البيت (بصمة المبنى). ثلاث مجموعات في نفس الحيّز. خمسة مؤشرات، لكل واحد مصدر ووحدة وتاريخ وحدود (الجدول تحت). في البلدات اليهودية الحساب على مستوى خلية 250 م (طبقة الفريق)، فهو تقريب.'],
-     ['العرض','فوق: خمسة مؤشرات بنظرة واحدة. في الوسط: خريطة خلايا 250 م، مليء = ضمن المدى، باهت = خارجه. على الجنب: توزيع المسافات (حين يخفي المتوسط الفجوات) وترتيب البلدات. الفلاتر: المؤشر، العتبة، المجموعات.'],
-     ['الاستنتاج','الفجوة الكبرى ليست بين عرب ويهود بشكل عام، بل بين «على الخريطة» و«خارجها». الاعتراف يجلب المدرسة، لكن لا محطة داخل الحي ولا حديقة. اللوحة تصف — لا تستنتج سببية.']],
-     names:'أسماء القرى: اللوحة تعرض أسماء الأماكن الحقيقية للقرى فقط، لا أسماء العائلات أو العشائر (في الخرائط الإلكترونية يظهر اسم العائلة أحياناً كاسم للمكان، وهذا غير دقيق). يأخذ البيت اسم أقرب قرية ضمن 3 كم؛ 27% من بيوت القرى بقيت بلا اسم موثّق.',
+     ['البيانات والمؤشرات','وحدة واحدة: المبنى (بصمة مبنى من Microsoft). هذا ليس أسرة: المخزن أو الحظيرة يُحسبان مبنى، والعمارة تُحسب مرة واحدة. أربع مجموعات لنقارن قرية بقرية وبلدة بمدينة: خارج الخريطة، 11 قرية بدوية معترف بها، 7 بلدات بدوية معترف بها، 11 بلدة يهودية. البلدات اليهودية الريفية (موشافيم، كيبوتسات) غير مشمولة بعد. ثلاثة مؤشرات، لكل واحد مصدر وتاريخ وحدود (الجدول تحت). في البلدات اليهودية الحساب على مستوى خلية 250 م (طبقة الفريق)، فهو تقريب؛ وفي باقي المجموعات لكل مبنى. مركز الشرطة والمخطط المصدّق نزلا عن الشريط: المخطط 0% خارج الخريطة بحكم التعريف.'],
+     ['العرض','فوق: ثلاثة مؤشرات؛ بالكبير نسبة خارج الخريطة، وتحتها المجموعات الثلاث مع الوسيط. في الوسط: خريطة خلايا 250 م؛ مليء = أغلب المباني بعيدة عن الخدمة، باهت = ضمن المدى. على الجنب: الوسيط، توزيع المسافات (حين يخفي المتوسط الفجوات) وترتيب البلدات. الفلاتر: العتبة، المجموعات.'],
+     ['الاستنتاج','المقارنة النظيفة للاعتراف هي قرية معترف بها مقابل قرية غير معترف بها: في القرى المعترف بها المدرسة قريبة، والمحطة والحديقة لا. وفي البلدات المدرسة قريبة مثل البلدات اليهودية، والمحطة والحديقة لا. اللوحة تصف — لا تستنتج سببية.']],
+     names:'أسماء القرى: اللوحة تعرض أسماء الأماكن الحقيقية للقرى فقط، لا أسماء العائلات أو العشائر (في الخرائط الإلكترونية يظهر اسم العائلة أحياناً كاسم للمكان، وهذا غير دقيق). يأخذ المبنى اسم أقرب قرية ضمن 3 كم؛ 27% من مباني القرى بقيت بلا اسم موثّق.',
      th:['المؤشر','العتبة','المصدر · الحدود']},
    en:{h:'How the dashboard was built',l:[['Question and user','Does a home in a Bedouin village reach basic services like a home in a Jewish town, and what does recognition change? Users: planning committees and councils, planning and rights organizations, residents — to see where recognition is not enough.'],
-     ['Data and indicators','One unit: the home (building footprint). Three groups in the same space. Five indicators, each with source, unit, date and limits (table below). In Jewish towns the computation is at 250 m cell level (the team’s layer), so it is an approximation.'],
-     ['Display','Top: five indicators at a glance. Centre: a map of 250 m cells, solid = within reach, faded = beyond. Side: the distribution of distances (where an average hides the gap) and a ranking of localities. Filters: indicator, threshold, groups.'],
-     ['Insight','The big gap is not between Arabs and Jews in general but between on the map and off it. Recognition brings a school, but not a stop inside the neighbourhood or a park. The dashboard describes; it does not infer causes.']],
-     names:'Village names: only real place names of villages, never family or tribe names (online maps sometimes show a family name as the place, which is inaccurate). A home takes the nearest village name within 3 km; 27% of village homes have no documented name.',
+     ['Data and indicators','One unit: the building (Microsoft building footprint). It is not a household: a shed or a pen counts as a building, and a block of flats counts once. Four groups, so that village is compared with village and town with town: off the map, 11 recognized Bedouin villages, 7 recognized Bedouin towns, 11 Jewish towns. Jewish rural localities (moshavim, kibbutzim) are not included yet. Three indicators, each with source, date and limits (table below). In the Jewish towns the computation is at 250 m cell level (the team’s layer), so it is an approximation; in the other groups it is per building. Police station and approved plan left the strip: a plan is 0% off the map by definition.'],
+     ['Display','Top: three indicators; the off-map share large, the three other groups below with their medians. Centre: a map of 250 m cells; solid = most buildings far from the service, faded = within reach. Side: the median, the distribution of distances (where an average hides the gap) and a ranking of localities. Filters: threshold, groups.'],
+     ['Insight','The clean comparison for recognition is a recognized village against an unrecognized one: in recognized villages the school is near, the stop and the park are not. In the towns the school is as near as in the Jewish towns; the stop and the park are not. The dashboard describes; it does not infer causes.']],
+     names:'Village names: only real place names of villages, never family or tribe names (online maps sometimes show a family name as the place, which is inaccurate). A building takes the nearest village name within 3 km; 27% of village buildings have no documented name.',
      th:['Indicator','Threshold','Source · limits']}}[L];
   methodIn.innerHTML=`<button class="close" onclick="method.close()" aria-label="close">×</button><h2>${txt.h}</h2>`+
    txt.l.map(([h,p],i)=>`<div class="layer"><b class="no">0${i+1}</b><div><b>${h}</b><br>${p}</div></div>`).join('')+
@@ -498,7 +478,7 @@ function renderMethod(){
 lnkMethod.onclick=()=>{ renderMethod(); method.showModal(); };
 
 /* ============================================================ language + boot ============================================================ */
-document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>{ L=b.dataset.l; try{localStorage.setItem('offmap-dash-lang',L);}catch(e){} renderAll(); if(map&&map.getSource('locs')) map.getSource('locs').setData(locFC()); });
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>{ L=b.dataset.l; try{localStorage.setItem('offmap-dash-lang',L);}catch(e){} document.querySelectorAll('.maplibregl-popup').forEach(p=>p.remove()); renderAll(); if(map&&map.getSource('locs')) map.getSource('locs').setData(locFC()); });
 function renderAll(){ renderStatic(); renderFilters(); renderSide(); update(false); }
 (async()=>{
   DASH=await fetch('data/dash.json').then(r=>r.json());

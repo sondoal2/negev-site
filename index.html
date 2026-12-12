@@ -47,6 +47,10 @@ header{position:fixed;inset:0 0 auto 0;height:64px;background:#000;display:flex;
 #cap span{font-size:15px;line-height:1.45}
 #cap button{background:var(--bone);color:#000;font-weight:700;font-size:13px;padding:9px 12px;white-space:nowrap}
 #cap button.on{background:var(--red);color:#000}
+#loc{position:fixed;left:12px;top:76px;width:112px;height:168px;z-index:9;border:1px solid var(--line);background:#000}
+#locMap{position:absolute;inset:0}
+#loc i{position:absolute;inset:auto 0 0 0;z-index:1;padding:3px 4px;font-style:normal;font-size:10.5px;font-weight:600;line-height:1.3;text-align:center;color:var(--bone);background:rgba(0,0,0,.78)}
+.maplibregl-ctrl-scale{background:rgba(0,0,0,.65)!important;color:var(--bone)!important;border-color:var(--bone)!important;font-family:"Jost",sans-serif;font-size:10px}
 .maplibregl-popup-content{background:var(--bone);color:#000;border-radius:0;padding:0;font-family:var(--font);box-shadow:0 8px 0 rgba(0,0,0,.6)}
 .maplibregl-popup-tip{display:none}
 .pp img{display:block;width:300px;max-width:100%;height:auto}
@@ -64,7 +68,8 @@ dialog li{margin-bottom:7px}
   header{height:56px} #map{inset:56px 0 0 0} #menu{top:56px}
   .brand{font-size:19px;padding:0 10px}
   #stops button{padding:0 8px;gap:6px} #stops .no{font-size:17px} #stops b{font-size:12.5px} #stops small{display:none}
-  .side{padding:0 8px;gap:6px} .langs{display:none}
+  .side{padding:0 8px;gap:6px} .side .langs{display:none}
+  #loc{left:8px;top:64px;width:70px;height:105px} #loc i{display:none}
   #cap{inset-inline:8px;bottom:12px;padding:9px 11px;gap:10px;flex-wrap:wrap} #cap b{font-size:32px} #cap span{font-size:13px}
 }
 </style>
@@ -81,6 +86,7 @@ dialog li{margin-bottom:7px}
 </header>
 <nav id="menu"></nav>
 <div id="map"></div>
+<div id="loc"><div id="locMap"></div><i id="locT"></i></div>
 <div id="cap"></div>
 <dialog id="src"></dialog>
 <script>
@@ -94,11 +100,13 @@ const S={
        ['sawa.html',{ar:'سعوة',he:'סעווה',en:'Sa’wa'},{ar:'قرية معترف بها ومخطّطة، عن قرب',he:'כפר מוכר ומתוכנן, מקרוב',en:'a recognized, planned village, up close'}],
        ['atlas.html',{ar:'الأرشيف',he:'הארכיון',en:'Archive'},{ar:'الأطلس الكامل، الجولة، رصد الهدم',he:'האטלס המלא, הסיור, ניטור ההריסות',en:'the full atlas, the tour, the demolition monitor'}]],
  sources:{ar:'المصادر والطريقة',he:'מקורות ושיטה',en:'Sources and method'},
+ where:{ar:'شمال النقب',he:'צפון הנגב',en:'Northern Naqab (Negev)'},
+ fail:{ar:'تعذّر تحميل الخريطة. حدّثي الصفحة.',he:'טעינת המפה נכשלה. רעננו את הדף.',en:'The map failed to load. Reload the page.'},
 };
 let L='ar'; try{ const s=localStorage.getItem('offmap-lang'); if(['ar','he','en'].includes(s)) L=s; }catch(e){}
 const T=o=>o[L]||o.en, f0=n=>(+n).toLocaleString('en-US');
 let stop=0, scan=false, map=null, META=null;
-const ROADS=['rd-minor','rd-mid','rd-major','rail'], B45=['b45-c','b45-v','b45-wc','b45-w','b45-hc','b45-h','b45-pc','b45-p'], HIT=['b45-w','b45-h','b45-p','b45-wc','b45-hc','b45-pc'];
+const ROADS=['rd-minor','rd-mid','rd-major','rail','rd-ref'], B45=['b45-c','b45-v','b45-wc','b45-w','b45-hc','b45-h','b45-pc','b45-p'], HIT=['b45-w','b45-h','b45-p','b45-wc','b45-hc','b45-pc'];
 
 function caption(){ if(!META) return ''; const m=META, out=m.names-m.inside;
   return [
@@ -112,7 +120,7 @@ function caption(){ if(!META) return ''; const m=META, out=m.names-m.inside;
         he:`מבנים מחוץ לכל גבול מוכר. שמותיהם של ${m.attested} מהכפרים מודפסים במפת שנות ה-40.`,
         en:`buildings outside every recognized limit. The names of ${m.attested} of their villages are printed on the 1940s map.`}}][stop]; }
 function render(){
-  document.documentElement.lang=L; document.documentElement.dir=L==='en'?'ltr':'rtl';
+  document.documentElement.lang=L; document.documentElement.dir=L==='en'?'ltr':'rtl'; locT.textContent=T(S.where);
   stops.innerHTML=S.stops.map((s,i)=>`<button class="${i===stop?'on':''}" data-i="${i}"><span class="no">0${i+1}</span><span><b>${T(s.t)}</b><small>${T(s.s)}</small></span></button>`).join('');
   stops.querySelectorAll('button').forEach(b=>b.onclick=()=>setStop(+b.dataset.i));
   document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
@@ -154,16 +162,24 @@ function style(){ return {version:8,glyphs:'https://tiles.openfreemap.org/fonts/
    {id:'rd-mid',type:'line',source:'omt','source-layer':'transportation',filter:['in',['get','class'],['literal',['secondary','tertiary']]],paint:{'line-color':'#4a4a47','line-width':['interpolate',['linear'],['zoom'],8,.4,16,4]}},
    {id:'rd-major',type:'line',source:'omt','source-layer':'transportation',filter:['in',['get','class'],['literal',['motorway','trunk','primary']]],paint:{'line-color':'#6d6d68','line-width':['interpolate',['linear'],['zoom'],7,.6,16,6]}},
    {id:'rail',type:'line',source:'omt','source-layer':'transportation',filter:['==',['get','class'],'rail'],paint:{'line-color':'#6d6d68','line-width':1,'line-dasharray':[3,2]}},
+   {id:'rd-ref',type:'symbol',source:'omt','source-layer':'transportation_name',minzoom:8.5,filter:['all',['has','ref'],['in',['get','class'],['literal',['motorway','trunk','primary']]]],
+    layout:{'symbol-placement':'line','symbol-spacing':480,'text-field':['get','ref'],'text-font':['Noto Sans Bold'],'text-size':10,'text-rotation-alignment':'viewport','text-pitch-alignment':'viewport'},
+    paint:{'text-color':'#0d0d0d','text-halo-color':'#8a8a86','text-halo-width':3.5}},
    {id:'scan',type:'raster',source:'scan',layout:{visibility:'none'},paint:{'raster-opacity':.92,'raster-fade-duration':150}}]}; }
 async function init(){
   render();
   maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js', true);
   map=new maplibregl.Map({container:'map',style:style(),center:[34.93,31.225],zoom:10.15,minZoom:8,maxPitch:0,attributionControl:{compact:true}});
-  map.addControl(new maplibregl.NavigationControl({showCompass:false}), L==='en'?'top-left':'top-right');
+  // Registered before anything asynchronous. 'style.load' fires once only, and isStyleLoaded() stays false for as long as tiles
+  // are still coming in, so asking it after the data arrives can wait for ever on a slow connection: no layers, no names.
+  const styleReady=new Promise(r=>{ map.once('style.load',r); const t=setInterval(()=>{ if(map.style&&map.style._loaded){ clearInterval(t); r(); } },250); });
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+  map.addControl(new maplibregl.ScaleControl({maxWidth:110,unit:'metric'}),'bottom-right');
+  locator();
   const get=f=>fetch('data/'+f).then(r=>r.json());
   const [meta,names,off,pts,wadis]=await Promise.all([get('b1945_meta.json'),get('b1945.geojson'),get('official.geojson'),get('offmap_pts.json'),get('wadis.geojson')]);
   META=meta; render();
-  await new Promise(r=>{ if(map.isStyleLoaded()) r(); else map.once('style.load',r); });
+  await styleReady;
   const F=(a)=>({type:'FeatureCollection',features:a});
   map.addSource('wadis',{type:'geojson',data:wadis});
   // only the named wadis: the main valleys, not every gully
@@ -197,7 +213,20 @@ async function init(){
     map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer'); map.on('mouseleave',id,()=>map.getCanvas().style.cursor=''); });
   labels(); apply();
 }
-init();
+// Where on earth this is: the coast and the lakes of the country, and a red frame for what the big map shows.
+function locator(){
+  const loc=new maplibregl.Map({container:'locMap',interactive:false,attributionControl:false,bounds:[[34.15,29.4],[35.95,33.4]],fitBoundsOptions:{padding:2},
+    style:{version:8,sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},box:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
+      layers:[{id:'bg',type:'background',paint:{'background-color':'#33332f'}},{id:'water',type:'fill',source:'omt','source-layer':'water',paint:{'fill-color':'#000'}},
+        {id:'box-f',type:'fill',source:'box',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':'#e8452c','fill-opacity':.5}},
+        {id:'box-l',type:'line',source:'box',filter:['==',['geometry-type'],'Polygon'],paint:{'line-color':'#e8452c','line-width':1.5}},
+        {id:'box-c',type:'circle',source:'box',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':2.5,'circle-color':'#e8452c'}}]}});
+  const box=()=>{ const s=loc.getSource('box'); if(!s) return; const b=map.getBounds(), w=b.getWest(), e=b.getEast(), so=b.getSouth(), n=b.getNorth(), c=map.getCenter();
+    s.setData({type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[[w,so],[e,so],[e,n],[w,n],[w,so]]]}},
+      {type:'Feature',properties:{},geometry:{type:'Point',coordinates:[c.lng,c.lat]}}]}); };
+  loc.once('style.load',box); map.on('move',box);
+}
+init().catch(e=>{ console.error(e); cap.innerHTML=`<span>${T(S.fail)}</span>`; });
 </script>
 </body>
 </html>

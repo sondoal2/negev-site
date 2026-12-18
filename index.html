@@ -10,7 +10,7 @@
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
-/* OFF—MAP front page: the map and one strip. Three scales; everything else waits behind "+". */
+/* OFF—MAP front page: the map and a few slips in its corner. Three scales, the same layers in each; everything else waits behind "more". */
 :root{--ink:#0d0d0d;--concrete:#8a8a86;--bone:#e9e6df;--line:#3a3a38;--red:#e8452c;--red-deep:#b8301c;
   --t1:11px;--t2:13px;--t3:15px;--t4:19px;--t5:28px;   /* the whole type scale: five sizes */
   --font:"Jost","Rubik","Alexandria",system-ui,sans-serif}
@@ -21,40 +21,47 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--bone);font-fami
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 .grain{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.16;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-/* one narrow strip on the left carries everything: the name, the three scales, and the rest behind its last word.
+/* The map fills the page. In its top corner hang a few upright slips: the name, the three scales, and "more".
+   The open slip unrolls and shows its layers, each beside the mark it has on the map, so the slip is the legend too.
    The words stay level: Arabic joins its letters, so it is neither stacked letter by letter nor turned on its side. */
-#strip{position:fixed;inset:0 auto 0 0;width:72px;z-index:20;background:#000;border-right:1px solid var(--line);display:flex;flex-direction:column}
-#strip .brand{padding:16px 0 14px;text-align:center;direction:ltr;font-family:"Jost",sans-serif;font-weight:800;font-size:var(--t4);line-height:1.05}
-#strip .brand b{display:block;color:var(--red);line-height:.6}
-#strip button{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 5px;border-top:1px solid var(--line);color:var(--concrete)}
-#strip button i{font-style:normal;font-family:"Jost",sans-serif;font-weight:800;font-size:var(--t2)}
-#strip button span{font-size:var(--t3);font-weight:700;line-height:1.4;text-align:center;overflow-wrap:anywhere}
-html[lang=en] #strip button span{font-size:var(--t2)}
-#strip button:hover{color:var(--bone)}
-#strip button.on{background:var(--bone);color:#000}
-#strip #moreBtn{flex:0 0 auto}
-/* the open scale hangs its layers beside it, as small slips */
-#sub{position:fixed;left:72px;z-index:19;display:grid}
-#sub button{padding:8px 11px;margin-top:-1px;background:#000;border:1px solid var(--line);border-left:0;color:var(--concrete);font-size:var(--t2);font-weight:600;white-space:nowrap;text-align:center}
-#sub button:hover{color:var(--bone)}
-#sub button.on{background:var(--bone);color:#000;border-color:var(--bone)}
-#menu{position:fixed;left:72px;bottom:0;z-index:21;background:#000;border:1px solid var(--line);display:none;flex-direction:column;width:min(310px,calc(100% - 72px));max-height:100%;overflow:auto}
-#menu.open{display:flex}
-#menu p{margin:0;padding:13px 16px;font-size:var(--t2);line-height:1.6}
-#menu p b{display:block;font-family:"Jost",sans-serif;font-weight:800;font-size:var(--t5);line-height:1.1;color:var(--red)}
-#menu a,#menu>button{padding:12px 16px;border-top:1px solid var(--line);text-align:start;text-decoration:none;color:var(--bone);font-size:var(--t3);font-weight:600}
-#menu a:hover,#menu>button:hover{background:var(--bone);color:#000}
-#menu small{display:block;font-weight:400;font-size:var(--t1);color:var(--concrete)}
-.langs{display:flex;align-self:flex-start;margin:12px 16px;border:1px solid var(--bone)}
+#slips{position:fixed;top:14px;right:14px;z-index:20;display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;max-width:calc(100% - 28px)}
+html[dir=ltr] #slips{flex-direction:row-reverse}
+.brand,.slip{background:#000;border:1px solid var(--line);min-height:132px}
+.brand{width:38px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;direction:ltr;font-family:"Jost",sans-serif;font-weight:800;font-size:var(--t4);white-space:nowrap}
+.brand b{color:var(--red)}
+.slip{width:72px;display:flex;flex-direction:column;color:var(--concrete)}
+.slip:hover{color:var(--bone)}
+.slip .nm{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px}
+.slip .nm i{font-style:normal;font-family:"Jost",sans-serif;font-weight:800;font-size:var(--t1)}
+.slip .nm span{max-width:64px;font-size:var(--t3);font-weight:700;line-height:1.4;text-align:center}
+html[lang=en] .slip .nm span{font-size:var(--t2)}
+.slip.on{width:auto;min-width:72px;background:var(--bone);border-color:var(--bone);color:#000}
+.slip.on .nm{flex:0 0 auto}
+/* the layers of the open scale, strongest gap first */
+.ly{display:flex;flex-direction:column;padding:4px;border-top:1px solid #000}
+.ly button{display:flex;align-items:center;gap:7px;padding:6px 7px;font-size:var(--t2);font-weight:600;white-space:nowrap}
+.ly button.on{background:#000;color:var(--bone)}
+/* the marks: a circle is a bus stop, a square a school, a triangle the police, a green dot a park, a patch an industrial zone */
+.mk{flex:0 0 auto;width:9px;height:9px;background:currentColor}
+.mk0{border-radius:50%} .mk2{clip-path:polygon(50% 0,100% 100%,0 100%)} .mk3{border-radius:50%;background:#3d8a55} .mk4{width:12px;height:7px}
+/* "more" is a slip like the others: it opens on everything that is not the map */
+.slip.more{min-height:0} .slip.more.on{width:min(300px,100vw - 28px)}
+#menu{display:flex;flex-direction:column;max-height:calc(100vh - 90px);overflow:auto;border-top:1px solid #000}
+#menu p{margin:0;padding:11px 14px;font-size:var(--t2);line-height:1.6}
+#menu p b{display:block;font-family:"Jost",sans-serif;font-weight:800;font-size:var(--t5);line-height:1.1;color:var(--red-deep)}
+#menu a,#menu>button{padding:10px 14px;border-top:1px solid #c9c7c1;text-align:start;text-decoration:none;color:#000;font-size:var(--t3);font-weight:600}
+#menu a:hover,#menu>button:hover{background:#000;color:var(--bone)}
+#menu small{display:block;font-weight:400;font-size:var(--t1);color:#5c5a54}
+#menu a:hover small,#menu>button:hover small{color:inherit}
+.langs{display:flex;align-self:flex-start;margin:10px 14px;border:1px solid #000}
 .langs button{width:30px;height:30px;font-size:var(--t2);font-weight:800}
-.langs button.on{background:var(--bone);color:#000}
-#map{position:fixed;inset:0 0 0 72px}
+.langs button.on{background:#000;color:var(--bone)}
+#map{position:fixed;inset:0}
 /* only a failure to load is ever written here */
-#cap{position:fixed;left:84px;bottom:20px;z-index:10;background:#000;border:1px solid var(--line);padding:12px 16px;font-size:var(--t2)} #cap:empty{display:none}
+#cap{position:fixed;left:14px;bottom:14px;z-index:10;background:#000;border:1px solid var(--line);padding:12px 16px;font-size:var(--t2)} #cap:empty{display:none}
 .maplibregl-ctrl-scale{background:rgba(0,0,0,.65)!important;color:var(--bone)!important;border-color:var(--bone)!important;font-family:"Jost",sans-serif;font-size:var(--t1)}
 .maplibregl-popup-content{background:var(--bone);color:#000;border-radius:0;padding:0;font-family:var(--font);box-shadow:0 8px 0 rgba(0,0,0,.6)}
 .maplibregl-popup-tip{display:none}
-.pp img{display:block;width:300px;max-width:100%;height:auto}
 .pp .bd{padding:9px 12px 11px;font-size:var(--t2);line-height:1.5}
 .pp .bd b{display:block;font-size:var(--t4);font-weight:800;line-height:1.2;margin-bottom:6px}
 .pp .bd p{margin:0;padding:4px 0;border-top:1px solid #cfccc4;display:flex;gap:10px;justify-content:space-between;align-items:baseline}
@@ -74,29 +81,37 @@ dialog.wide{max-width:1040px} dialog.wide .in{max-height:86vh}
 .gn{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:12px;direction:ltr}
 .gn button{width:30px;height:30px;border:1px solid #000;font-size:var(--t2);font-weight:700}
 .gn button.on{background:#000;color:var(--bone)}
-@media (max-width:820px){ #strip{width:56px} #strip .brand{font-size:var(--t3)} #strip button span{font-size:var(--t2)} #map{inset:0 0 0 56px} #sub,#menu{left:56px} #cap{left:66px} }
+@media (max-width:820px){ #slips{top:8px;right:8px;max-width:calc(100% - 16px)} .brand{width:30px;font-size:var(--t3)} .slip{width:60px} .slip .nm span{max-width:54px;font-size:var(--t2)} .slip.on{min-width:60px} .slip.more.on{width:calc(100vw - 16px)} }
 </style>
 </head>
 <body>
 <div class="grain"></div>
-<nav id="strip" aria-label="scales"></nav>
-<nav id="sub"></nav>
-<nav id="menu"></nav>
+<nav id="slips" aria-label="scales"></nav>
 <div id="map"></div>
 <div id="cap"></div>
 <dialog id="src"></dialog>
 <script>
 const S={
- lv:[{ar:'النقب',he:'הנגב',en:'Naqab'},{ar:'بين السبع وعراد',he:'בין באר שבע לערד',en:'Beer\u00ADsheba to Arad'},{ar:'سعوة',he:'סעווה',en:'Sa’wa'}],
- ng:[{ar:'الصناعة',he:'תעשייה',en:'Industry'},{ar:'الحدائق',he:'גנים',en:'Parks'},{ar:'الشرطة',he:'משטרה',en:'Police'}], more:{ar:'المزيد',he:'עוד',en:'More'}, gif:{ar:'الخرائط المتحركة',he:'המפות המונפשות',en:'the animated maps'},
- ngSrc:{ar:'<li><b>النقب (01):</b> المناطق الصناعية من طبقات الفريق (ArcGIS). الحدائق القائمة من OpenStreetMap (11/2026)، وقد تكون ناقصة في البلدات العربية. محطات ونقاط الشرطة من حزمة الفريق.</li>',
-   he:'<li><b>הנגב (01):</b> אזורי התעשייה משכבות הצוות (ArcGIS). הגנים הקיימים מ-OpenStreetMap (11/2026), וייתכן שהם חסרים ביישובים הערביים. תחנות ונקודות המשטרה מחבילת הצוות.</li>',
-   en:'<li><b>The Naqab (01):</b> industrial zones from the team’s ArcGIS layers. Existing parks from OpenStreetMap (11/2026); they may be incomplete in Arab towns. Police stations and posts from the team’s package.</li>'},
- stops:[{t:{ar:'الأربعينات',he:'שנות ה-40',en:'The 1940s'},s:{ar:'كما سجّلتها الخريطة البريطانية',he:'כפי שנרשמו במפה הבריטית',en:'as the British survey recorded them'}},
-        {t:{ar:'اليوم',he:'היום',en:'Today'},s:{ar:'كما تكتبها الخرائط',he:'כפי שהמפות כותבות אותם',en:'as the maps write them'}},
-        {t:{ar:'خريطتنا',he:'המפה שלנו',en:'Our map'},s:{ar:'الاسم المُدقَّق، وكل بيت',he:'השם הנבדק, וכל בית',en:'the checked name, and every home'}},
-        {t:{ar:'سعوة',he:'סעווה',en:'Sa’wa'},s:{ar:'الاسم، البيت، والمسافة',he:'השם, הבית והמרחק',en:'the name, the home, the distance'}}],
- orig:{ar:'الأصل',he:'המקור',en:'Original'}, hide:{ar:'إخفاء الأصل',he:'הסתרת המקור',en:'Hide original'},
+ lv:[{ar:'النقب',he:'הנגב',en:'Naqab'},{ar:'القرى غير المعترف فيها',he:'הכפרים הלא מוכרים',en:'Unrec­og­nized villages'},{ar:'سعوة',he:'סעווה',en:'Sa’wa'}],
+ // the layers, strongest gap first
+ ly:[{ar:'المواصلات',he:'תחבורה',en:'Transit'},{ar:'المدارس',he:'בתי ספר',en:'Schools'},{ar:'الشرطة',he:'משטרה',en:'Police'},{ar:'الحدائق',he:'גנים',en:'Parks'},{ar:'الصناعة',he:'תעשייה',en:'Industry'}],
+ more:{ar:'المزيد',he:'עוד',en:'More'}, gif:{ar:'الخرائط المتحركة',he:'המפות המונפשות',en:'the animated maps'},
+ // the sentence under the number of a layer: b = the same share in the seven recognized Bedouin towns, n = the buildings counted
+ cap:[(b,n)=>({ar:`من ${n} مبنى في القرى غير المعترف فيها ضمن 400 م من محطة باص فيها رحلة باليوم على الأقل، بخط مستقيم. في البلدات البدوية السبع المعترف فيها: ${b}%. كل دائرة محطة، وتكبر مع عدد الرحلات باليوم.`,
+         he:`מתוך ${n} מבנים בכפרים הלא מוכרים נמצאים עד 400 מ׳ מתחנת אוטובוס שיש בה לפחות נסיעה אחת ביום, בקו אווירי. בשבע העיירות הבדואיות המוכרות: ${b}%. כל עיגול הוא תחנה, וגודלו לפי מספר הנסיעות ביום.`,
+         en:`of ${n} buildings in the unrecognized villages are within 400 m of a bus stop with at least one trip a day, in a straight line. In the seven recognized Bedouin towns: ${b}%. Each circle is a stop, larger with more trips a day.`}),
+      (b,n)=>({ar:`من ${n} مبنى في القرى غير المعترف فيها ضمن 1 كم من مدرسة ابتدائية، بخط مستقيم. في البلدات البدوية السبع المعترف فيها: ${b}%. كل مربع مدرسة ابتدائية.`,
+         he:`מתוך ${n} מבנים בכפרים הלא מוכרים נמצאים עד 1 ק״מ מבית ספר יסודי, בקו אווירי. בשבע העיירות הבדואיות המוכרות: ${b}%. כל ריבוע הוא בית ספר יסודי.`,
+         en:`of ${n} buildings in the unrecognized villages are within 1 km of an elementary school, in a straight line. In the seven recognized Bedouin towns: ${b}%. Each square is an elementary school.`}),
+      (b,n)=>({ar:`من ${n} مبنى في القرى غير المعترف فيها ضمن 2 كم من محطة شرطة. في البلدات البدوية السبع المعترف فيها: ${b}%. المثلث الكبير محطة، والصغير نقطة شرطة.`,
+         he:`מתוך ${n} מבנים בכפרים הלא מוכרים נמצאים עד 2 ק״מ מתחנת משטרה. בשבע העיירות הבדואיות המוכרות: ${b}%. משולש גדול הוא תחנה, קטן הוא נקודת משטרה.`,
+         en:`of ${n} buildings in the unrecognized villages are within 2 km of a police station. In the seven recognized Bedouin towns: ${b}%. A large triangle is a station, a small one a police post.`}),
+      (b,n)=>({ar:`من ${n} مبنى في القرى غير المعترف فيها ضمن 500 م من حديقة قائمة، بخط مستقيم. في البلدات البدوية السبع المعترف فيها: ${b}%. الحدائق من OpenStreetMap، وقد تكون ناقصة في البلدات العربية.`,
+         he:`מתוך ${n} מבנים בכפרים הלא מוכרים נמצאים עד 500 מ׳ מגן קיים, בקו אווירי. בשבע העיירות הבדואיות המוכרות: ${b}%. הגנים מ-OpenStreetMap, וייתכן שהם חסרים ביישובים הערביים.`,
+         en:`of ${n} buildings in the unrecognized villages are within 500 m of an existing park, in a straight line. In the seven recognized Bedouin towns: ${b}%. Parks come from OpenStreetMap and may be incomplete in Arab towns.`})],
+ lySrc:{ar:'<li><b>الطبقات (النقب والقرى):</b> محطات الباص وعدد الرحلات باليوم: GTFS وزارة المواصلات (17.11.2026). المدارس الابتدائية: مؤسسات وزارة التربية (data.gov.il). محطات ونقاط الشرطة: حزمة الفريق (20.11.2026). الحدائق القائمة: OpenStreetMap (11/2026)، وقد تكون ناقصة في البلدات العربية. المناطق الصناعية: طبقات الفريق (ArcGIS). الأرقام: حصة المباني (Microsoft 5/2024) ضمن 400 م من محطة باص، 1 كم من مدرسة ابتدائية، 500 م من حديقة و2 كم من محطة شرطة. مسافات الباص والمدرسة والحديقة بخط مستقيم، فالطريق الفعلي أطول.</li>',
+   he:'<li><b>השכבות (הנגב והכפרים):</b> תחנות האוטובוס ומספר הנסיעות ביום: GTFS משרד התחבורה (17.11.2026). בתי הספר היסודיים: מוסדות משרד החינוך (data.gov.il). תחנות ונקודות המשטרה: חבילת הצוות (20.11.2026). הגנים הקיימים: OpenStreetMap (11/2026), וייתכן שהם חסרים ביישובים הערביים. אזורי התעשייה: שכבות הצוות (ArcGIS). המספרים: שיעור המבנים (Microsoft 5/2024) עד 400 מ׳ מתחנת אוטובוס, 1 ק״מ מבית ספר יסודי, 500 מ׳ מגן ו-2 ק״מ מתחנת משטרה. מרחקי האוטובוס, בית הספר והגן בקו אווירי, כך שהדרך בפועל ארוכה יותר.</li>',
+   en:'<li><b>The layers (the Naqab and the villages):</b> bus stops and trips a day: Ministry of Transport GTFS (17.11.2026). Elementary schools: Ministry of Education institutions (data.gov.il). Police stations and posts: the team’s package (20.11.2026). Existing parks: OpenStreetMap (11/2026); they may be incomplete in Arab towns. Industrial zones: the team’s ArcGIS layers. The numbers: the share of buildings (Microsoft 5/2024) within 400 m of a bus stop, 1 km of an elementary school, 500 m of a park and 2 km of a police station. Bus, school and park distances are straight lines, so the real way is longer.</li>'},
  printed:{ar:'كما طُبع في الأربعينات',he:'כפי שנדפס בשנות ה-40',en:'As printed in the 1940s'}, today:{ar:'على خرائط اليوم',he:'במפות היום',en:'On today’s maps'},
  other:{ar:'بصيغة أخرى',he:'בצורה אחרת',en:'another form'}, nonow:{ar:'لم نجد مقابلاً',he:'לא נמצאה מקבילה',en:'no counterpart found'}, check:{ar:'التدقيق',he:'הבדיקה',en:'The check'},
  st:[{ar:'الكتابة غير مؤكدة بعد',he:'הכתיב עדיין אינו ודאי',en:'spelling not certain yet'},
@@ -106,93 +121,79 @@ const S={
        ['dashboard.html',{ar:'لوحة الوصول',he:'דשבורד נגישות',en:'Access dashboard'},{ar:'كم يبعد كل مبنى عن الباص والمدرسة والحديقة',he:'כמה רחוק כל מבנה מאוטובוס, בית ספר וגן',en:'how far each building is from a bus stop, a school, a park'}],
        ['sawa.html',{ar:'سعوة',he:'סעווה',en:'Sa’wa'},{ar:'قرية معترف بها ومخطّطة، عن قرب',he:'כפר מוכר ומתוכנן, מקרוב',en:'a recognized, planned village, up close'}],
        ['atlas.html',{ar:'الأرشيف',he:'הארכיון',en:'Archive'},{ar:'الأطلس الكامل، الجولة، رصد الهدم',he:'האטלס המלא, הסיור, ניטור ההריסות',en:'the full atlas, the tour, the demolition monitor'}]],
- sources:{ar:'المصادر والطريقة',he:'מקורות ושיטה',en:'Sources and method'}, dash:{ar:'لوحة الوصول',he:'דשבורד',en:'Dashboard'},
+ sources:{ar:'المصادر والطريقة',he:'מקורות ושיטה',en:'Sources and method'},
  fail:{ar:'تعذّر تحميل الخريطة. حدّثوا الصفحة.',he:'טעינת המפה נכשלה. רעננו את הדף.',en:'The map failed to load. Reload the page.'},
- ms:[{ar:'باص',he:'אוטובוס',en:'Bus'},{ar:'مدرسة',he:'בית ספר',en:'School'},{ar:'حديقة',he:'גן',en:'Park'}],
  sw:{name:{ar:'سعوة',he:'סעווה',en:'Sa’wa'}, school:{ar:'مدرسة',he:'בית ספר',en:'school'}, park:{ar:'حديقة قائمة (OSM)',he:'גן קיים (OSM)',en:'existing park (OSM)'},
      plot:[null,{ar:'مبنى عام · على الورق',he:'מבנה ציבור · על הנייר',en:'public building · on paper'},{ar:'مساحة مفتوحة · على الورق',he:'שצ״פ · על הנייר',en:'open space · on paper'}],
      thr:[{ar:'400 م',he:'400 מ׳',en:'400 m'},{ar:'1 كم',he:'1 ק״מ',en:'1 km'},{ar:'500 م',he:'500 מ׳',en:'500 m'}], km:{ar:' كم',he:' ק״מ',en:' km'}, m:{ar:' م',he:' מ׳',en:' m'}},
- swSrc:{ar:'<li><b>سعوة (04، نموذج):</b> كل مبنى داخل حدّ سعوة (Microsoft 5/2024، صور 2014–2023)، وخط مستقيم إلى أقرب محطة باص فيها رحلة باليوم على الأقل (GTFS وزارة المواصلات، 17.11.2026)، وإلى أقرب مدرسة (وزارة التربية)، وإلى أقرب حديقة مساحتها 500 م² أو أكثر (OSM، 11/2026؛ لم تُفحص على صور جوية). الخط المستقيم أقصر من طريق المشي، فالمسافة الحقيقية أطول. القطع «على الورق» من مخططات الأحياء المصدّقة (Xplan، 19.11.2026). الاسم الرسمي «סעווה (מולדה)» كما على govmap (12/2026).</li>',
-   he:'<li><b>סעווה (04, אב-טיפוס):</b> כל מבנה בתוך גבול סעווה (Microsoft 5/2024, תצלומים 2014–2023), וקו אווירי לתחנת האוטובוס הקרובה שיש בה לפחות נסיעה אחת ביום (GTFS משרד התחבורה, 17.11.2026), לבית הספר הקרוב (משרד החינוך) ולגן הקרוב ששטחו 500 מ״ר ומעלה (OSM, 11/2026; לא נבדק בתצלומי אוויר). קו אווירי קצר מדרך ההליכה, כך שהמרחק בפועל ארוך יותר. המגרשים "על הנייר" מתכניות השכונות המאושרות (Xplan, 19.11.2026). השם הרשמי "סעווה (מולדה)" כפי שהוא ב-govmap (12/2026).</li>',
-   en:'<li><b>Sa’wa (04, prototype):</b> every building inside the Sa’wa limit (Microsoft 5/2024, imagery 2014–2023), with a straight line to the nearest bus stop that has at least one trip a day (Ministry of Transport GTFS, 17.11.2026), to the nearest school (Ministry of Education) and to the nearest park of 500 m² or more (OSM, 11/2026; not checked on aerial photos). A straight line is shorter than the walk, so the real distance is longer. The plots “on paper” come from the approved neighbourhood plans (Xplan, 19.11.2026). The official name “<bdi>סעווה (מולדה)</bdi>” as on govmap (12/2026).</li>'},
+ swSrc:{ar:'<li><b>سعوة (3):</b> كل مبنى داخل حدّ سعوة (Microsoft 5/2024، صور 2014–2023)، وخط مستقيم إلى أقرب محطة باص فيها رحلة باليوم على الأقل (GTFS وزارة المواصلات، 17.11.2026)، وإلى أقرب مدرسة (وزارة التربية)، وإلى أقرب حديقة مساحتها 500 م² أو أكثر (OSM، 11/2026؛ لم تُفحص على صور جوية). الخط المستقيم أقصر من طريق المشي، فالمسافة الحقيقية أطول. القطع «على الورق» من مخططات الأحياء المصدّقة (Xplan، 19.11.2026). الاسم الرسمي «סעווה (מולדה)» كما على govmap (12/2026).</li>',
+   he:'<li><b>סעווה (3):</b> כל מבנה בתוך גבול סעווה (Microsoft 5/2024, תצלומים 2014–2023), וקו אווירי לתחנת האוטובוס הקרובה שיש בה לפחות נסיעה אחת ביום (GTFS משרד התחבורה, 17.11.2026), לבית הספר הקרוב (משרד החינוך) ולגן הקרוב ששטחו 500 מ״ר ומעלה (OSM, 11/2026; לא נבדק בתצלומי אוויר). קו אווירי קצר מדרך ההליכה, כך שהמרחק בפועל ארוך יותר. המגרשים "על הנייר" מתכניות השכונות המאושרות (Xplan, 19.11.2026). השם הרשמי "סעווה (מולדה)" כפי שהוא ב-govmap (12/2026).</li>',
+   en:'<li><b>Sa’wa (3):</b> every building inside the Sa’wa limit (Microsoft 5/2024, imagery 2014–2023), with a straight line to the nearest bus stop that has at least one trip a day (Ministry of Transport GTFS, 17.11.2026), to the nearest school (Ministry of Education) and to the nearest park of 500 m² or more (OSM, 11/2026; not checked on aerial photos). A straight line is shorter than the walk, so the real distance is longer. The plots “on paper” come from the approved neighbourhood plans (Xplan, 19.11.2026). The official name “<bdi>סעווה (מולדה)</bdi>” as on govmap (12/2026).</li>'},
 };
 let L='ar'; try{ const s=localStorage.getItem('offmap-lang'); if(['ar','he','en'].includes(s)) L=s; }catch(e){}
 const T=o=>o[L]||o.en, f0=n=>(+n).toLocaleString('en-US');
-let stop=-1, scan=false, map=null, META=null;
-const ROADS=['rd-minor','rd-mid','rd-major','rail','rd-ref'], B45=['b45-c','b45-v','b45-wc','b45-w','b45-hc','b45-h','b45-pc','b45-p'], NOWL=['now-ring','now-dot','now-lbl'],
-      HIT=['b45-v','b45-w','b45-h','b45-p','b45-wc','b45-hc','b45-pc','now-ring','now-dot','now-lbl'], ZMIN={'b45-c':11.2,'b45-w':9.4,'b45-h':9.4},
-      TXT=['b45-c','b45-v','b45-w','b45-h','b45-p'],   // the names we wrote: off while the original is shown, so the print can be read
-      SAWA=['literal',["Kh. Sa'wa","Tell Sa'wa"]],     // the two examples the captions quote: placed first
-      DUP=['Beersheba','Hura','Lakiya','Kuseife'];   // towns that stop 02 already names at the old spot
+let lv=0, ly=0, more=false, map=null, META=null, DASH=null;   // lv: 0 the Naqab · 1 the unrecognized villages · 2 Sa'wa.  ly: the open layer, an index into S.ly
+// the layers each scale has: 0 transit · 1 schools · 2 police · 3 parks · 4 industry. Sa'wa measures three of them itself (SM).
+const LVL=[[0,1,2,3,4],[0,1,2,3],[0,1,3]], SM={0:0,1:1,3:2}, LYL=[['ly-bus'],['ly-sch'],['ly-pol'],['ly-park','ly-park-d'],['ly-ind','ly-ind-d']];
+const ROADS=['rd-minor','rd-mid','rd-major','rail','rd-ref'], B45=['b45-v','b45-wc','b45-w','b45-hc','b45-h','b45-pc','b45-p'], NOWL=['now-dot','now-lbl'],
+      HIT=['b45-v','b45-w','b45-h','b45-p','b45-wc','b45-hc','b45-pc','now-dot','now-lbl'], ZMIN={'b45-w':9.4,'b45-h':9.4},
+      SAWA=['literal',["Kh. Sa'wa","Tell Sa'wa"]];     // the two names that Sa'wa also shows in the form today's maps give them
 // ?sawa opens the page on Sa'wa, the third scale
-const SAW=new URLSearchParams(location.search).has('sawa'), THRS=[400,1000,500], HOME={center:[34.93,31.225],zoom:10.15}, HAS=['!=',['get','now'],''],
+const SAW=new URLSearchParams(location.search).has('sawa'), THRS=[400,1000,500], HOME={center:[34.96,31.225],zoom:10.15}, HAS=['!=',['get','now'],''], NB=[[34.2,29.45],[35.5,31.6]],
       SWL=['sw-plot','sw-plot-l','sw-ring','sw-park','sw-park-l','sw-ray-0','sw-ray-1','sw-ray-2','sw-bld-0','sw-bld-1','sw-bld-2','sw-fp-0','sw-fp-1','sw-fp-2',
            'sw-svc','sw-ring-l','sw-ray-l','sw-plot-t','sw-park-t','sw-svc-l','sw-name'];
-const NB=[[34.2,29.45],[35.5,31.6]], NP={top:30,bottom:30,left:110,right:30}, NGL=['ng-ind','ng-ind-d','ng-park','ng-park-d','ng-pol']; let ns=0, NG=null, ngLoad=null;   // ns: 0 industry · 1 parks · 2 police
-let sm=0, SW=null, swLoad=null; if(SAW) stop=3;   // sm: 0 bus · 1 school · 2 park
+let sm=0, SW=null, swLoad=null, LY=null, lyLoad=null; if(SAW) lv=2;   // sm: Sa'wa's own measure, 0 bus · 1 school · 2 park
+// room for the slips: beside the map on a wide screen, above it on a phone
+const pad=r=>innerWidth<820?{top:235,bottom:30,left:16,right:16}:{top:40,bottom:40,left:40,right:r};
 
-// One line per stop, on the map, with one number.
-function caption(){ if(stop===3) return sawaCap(); if(stop<0) return ''; if(!META) return ''; const m=META, n=m.now;
-  return [
-   {n:m.names, t:{ar:'اسماً على خريطة «مسح فلسطين» البريطانية: خِرَب وآبار وتلال ووديان. كتبناها بالعربية وراجعناها اسماً اسماً مقابل الأصل؛ «؟» = حرف لم نتأكد منه بعد. اضغطوا على أي اسم لتروا الأصل.',
-        he:'שמות במפת "Survey of Palestine" הבריטית: חורבות, בארות, תלים וואדיות. כתבנו אותם בערבית ובדקנו כל שם מול המקור; "?" = אות שעדיין לא אומתה. לחיצה על שם מציגה את המקור.',
-        en:'names on the British Survey of Palestine map: ruins, wells, mounds and wadis, each checked against the original. Click a name to see the print.'}},
-   {n:n.b, t:{ar:`من الـ${m.names} اسماً تكتبها خرائط اليوم بصيغة أخرى (بالأحمر): خربة سعوة ← «חרבת סועה»، تل سعوة ← «תל ישוע». ${n.a} كما هي، و${n.none} بلا مقابل (دائرة فارغة).`,
-        he:`מתוך ${m.names} השמות נכתבים במפות היום בצורה אחרת (באדום): ח'רבת סעווה ← "חרבת סועה", תל סעווה ← "תל ישוע". ${n.a} כפי שהם, ול-${n.none} לא נמצאה מקבילה (עיגול ריק).`,
-        en:`of the ${m.names} names are written in another form on today’s maps (red): Kh. Sa'wa → “Hurvat Soa”, Tell Sa'wa → “Tel Yeshua”. ${n.a} as they were; ${n.none} with no counterpart found (empty ring).`}},
-   {n:f0(m.homes), t:{ar:`مبنى خارج كل الحدود المعترف بها، وعليها أسماء القرى: أسماء أماكن، لا أسماء عائلات. ${m.attested} منها مطبوعة على خريطة الأربعينات (1940s). قرّبوا لتروا أسماء المواقع.`,
-        he:`מבנים מחוץ לכל גבול מוכר, ועליהם שמות הכפרים: שמות מקום, לא שמות משפחה. ${m.attested} מהשמות מודפסים במפת שנות ה-40 (1940s). התקרבו כדי לראות את שמות האתרים.`,
-        en:`buildings outside every recognized limit, with their villages’ names: place names, not family names. ${m.attested} of these names are printed on the 1940s map (1940s). Zoom in for the site names.`}}][stop]; }
+// One number and one sentence for the open layer; they wait behind "more". The same measure for every layer:
+// the share of buildings in the unrecognized villages within reach of the service, beside the seven recognized Bedouin towns.
+function caption(){ if(lv===2) return sawaCap(); if(!DASH||ly>3) return ''; const k=['bus','school',null,'park'][ly], d=DASH.d.groups, s=DASH.s.groups,
+    a=k?d.V_u.at[k]:s.unrecognized.station_pct_le2km, b=k?d.B.at[k]:s.arab_town.station_pct_le2km;
+  return {n:a+'%', t:S.cap[ly](b,f0(d.V_u.n))}; }
 function render(){
   document.documentElement.lang=L; document.documentElement.dir=L==='en'?'ltr':'rtl';
-  const lv=stop<0?0:stop===3?2:1, subs=[S.ng,S.stops.slice(0,3).map(s=>s.t),S.ms][lv], cur=[ns,stop,sm][lv];
-  strip.innerHTML=`<div class="brand">OFF<b>—</b>MAP</div>`+S.lv.map((t,i)=>`<button class="${i===lv?'on':''}" data-i="${i}"><i>0${i+1}</i><span>${T(t)}</span></button>`).join('')+`<button id="moreBtn"><span>${T(S.more)}</span></button>`;
-  strip.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>setLevel(+b.dataset.i));
-  document.getElementById('moreBtn').onclick=()=>menu.classList.toggle('open');
-  sub.innerHTML=subs.map((t,i)=>`<button class="${i===cur?'on':''}" data-i="${i}">${T(t)}</button>`).join('')+
-    (stop===0?`<button id="scanBtn" class="${scan?'on':''}">${T(scan?S.hide:S.orig)}</button>`:'');
-  sub.style.top=strip.querySelector('button.on').offsetTop+'px';
-  sub.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>setSub(+b.dataset.i));
-  const sb=document.getElementById('scanBtn'); if(sb) sb.onclick=()=>{ scan=!scan; apply(); render(); };
-  // everything that is not the map waits behind "+": the number and its sentence, the other pages, the sources, the languages
-  const c=caption();
-  menu.innerHTML=(c?`<p><b>${c.n}</b>${T(c.t)}</p>`:'')+S.menu.map(([h,t,d])=>`<a href="${h}">${T(t)}<small>${T(d)}</small></a>`).join('')+`<button id="gifBtn">GIF<small>${T(S.gif)}</small></button><button id="srcBtn">${T(S.sources)}</button>`+
-    `<div class="langs">${['ar','he','en'].map(l=>`<button data-l="${l}" class="${l===L?'on':''}">${{ar:'ع',he:'ע',en:'E'}[l]}</button>`).join('')}</div>`;
-  menu.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
-  document.getElementById('srcBtn').onclick=()=>{ menu.classList.remove('open'); sources(); };
-  document.getElementById('gifBtn').onclick=()=>{ menu.classList.remove('open'); gifs(); };
+  const c=caption(), lang={ar:'ع',he:'ע',en:'E'};
+  slips.innerHTML=`<div class="brand">OFF<b>—</b>MAP</div>`+
+    S.lv.map((t,i)=>`<div class="slip${i===lv?' on':''}"><button class="nm" data-i="${i}"><i>${i+1}</i><span>${T(t)}</span></button>`+
+      (i===lv?`<div class="ly">${LVL[lv].map(k=>`<button class="${k===ly?'on':''}" data-k="${k}"><i class="mk mk${k}"></i>${T(S.ly[k])}</button>`).join('')}</div>`:'')+`</div>`).join('')+
+    // everything that is not the map waits behind "more": the number and its sentence, the other pages, the GIFs, the sources, the languages
+    `<div class="slip more${more?' on':''}"><button class="nm" id="moreBtn"><span>${T(S.more)}</span></button>`+(more?`<div id="menu">`+(c?`<p><b>${c.n}</b>${T(c.t)}</p>`:'')+
+      S.menu.map(([h,t,d])=>`<a href="${h}">${T(t)}<small>${T(d)}</small></a>`).join('')+`<button id="gifBtn">GIF<small>${T(S.gif)}</small></button><button id="srcBtn">${T(S.sources)}</button>`+
+      `<div class="langs">${['ar','he','en'].map(l=>`<button data-l="${l}" class="${l===L?'on':''}">${lang[l]}</button>`).join('')}</div></div>`:'')+`</div>`;
+  slips.querySelectorAll('.nm[data-i]').forEach(b=>b.onclick=()=>setLevel(+b.dataset.i));
+  slips.querySelectorAll('.ly button').forEach(b=>b.onclick=()=>setLayer(+b.dataset.k));
+  document.getElementById('moreBtn').onclick=()=>{ more=!more; render(); };
+  if(!more) return;
+  slips.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+  document.getElementById('gifBtn').onclick=()=>{ more=false; render(); gifs(); };
+  document.getElementById('srcBtn').onclick=()=>{ more=false; render(); sources(); };
 }
 function setLang(l){ L=l; try{localStorage.setItem('offmap-lang',l);}catch(e){} render(); labels(); }
-function setStop(i){ const was=stop; stop=i; if(i!==0) scan=false; render(); apply(); if(i===3) sawaView(); else if(i<0) negevView(); else if((was===3||was<0)&&map) map.flyTo({...HOME,duration:1200}); }
-// the strip: 0 the Naqab · 1 between Beersheba and Arad (it opens on our map) · 2 Sa'wa. The small strips are the layers of the open scale.
-function setLevel(i){ menu.classList.remove('open'); setStop(i===0?-1:i===2?3:(stop>=0&&stop<3?stop:2)); }
-function setSub(i){ if(stop<0){ ns=i; render(); apply(); } else if(stop===3) setMeasure(i); else setStop(i); }
-function setMeasure(m){ sm=m; render(); apply(); sawaView(); }
+// A scale keeps the open layer if it has it, so the same question can be followed from the whole Naqab down to one village.
+function setLevel(i){ lv=i; more=false; if(!LVL[lv].includes(ly)) ly=LVL[lv][0]; if(ly in SM) sm=SM[ly]; render(); apply(); view(); }
+function setLayer(k){ ly=k; if(k in SM) sm=SM[k]; render(); apply(); if(lv===2) view(); }
+// each scale has its own frame
+function view(){ if(!map) return;
+  if(lv===0) map.fitBounds(NB,{padding:pad(200),duration:1100});
+  else if(lv===1) map.flyTo({...HOME,duration:1200});
+  else if(SW) map.fitBounds(sm===2?SW.bbP:SW.bb,{padding:pad(390),duration:1100,maxZoom:15}); }
 // Names in the language of the page. A name whose Arabic spelling is still in doubt carries its question mark on the map.
 function labels(){ if(!map||!map.getLayer('vil')) return; const q=L==='en'?'':(L==='ar'?' ؟':' ?'), nm=['concat',['get',L],['case',['==',['get','ok'],0],q,'']];
-  ['b45-v','b45-w','b45-h','b45-p'].forEach(id=>map.setLayoutProperty(id,'text-field',nm)); ['b45-c','towns'].forEach(id=>map.setLayoutProperty(id,'text-field',['get',L]));
-  // stop 02 shows today's name as today's map writes it, in every language (its transliteration only in the popup)
-  map.setLayoutProperty('vil','text-field',['format',['get',L],{},['case',['==',['get','att'],1],'  1940s',''],{'text-color':'#e8452c','font-scale':.72}]); swText(); }
-// 01 the 1940s names on bare ground · 02 the same spots as today's maps write them · 03 every home, village names, and (zoomed in) the sites
+  ['b45-v','b45-w','b45-h','b45-p'].forEach(id=>map.setLayoutProperty(id,'text-field',nm)); map.setLayoutProperty('towns','text-field',['get',L]);
+  map.setLayoutProperty('vil','text-field',['get',L]); swText(); }
+// 1 the Naqab: the open layer over the recognized limits · 2 the villages: the same layer, every home off the map and the villages' names · 3 Sa'wa up close
 function apply(){ if(!map||!map.getLayer('vil')) return; const v=(ids,on)=>ids.forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none'));
-  const orig=stop===0&&scan, st=stop===3, ng=stop<0;
-  v(B45.filter(id=>!TXT.includes(id)),stop!==1); v(TXT,stop!==1&&!orig); v(['b45-c'],stop===0&&!orig); v(['scan'],orig); v(ROADS,stop!==0);
-  map.setPaintProperty('b45-pc','circle-color',orig?'#e8452c':'#e9e6df'); map.setPaintProperty('b45-pc','circle-radius',orig?3.6:2.2);
-  map.setPaintProperty('b45-pc','circle-stroke-width',orig?1.2:0);
-  B45.forEach(id=>map.setLayerZoomRange(id,stop===2?11:(ZMIN[id]||0),24));
-  v(NOWL,stop===1||st); v(['now-ring'],stop===1);
-  // 04 keeps today's form only for the two Sa'wa names, beside the name as the 1940s map printed it
-  ['now-dot','now-lbl'].forEach(id=>map.setFilter(id,st?['all',HAS,['in',['get','en'],SAWA]]:HAS));
-  v(['off-fill'],stop===1); v(['off-line','towns'],stop>=1); v(['homes','vil'],stop===2);
-  map.setFilter('towns',stop===1?['!',['in',['get','en'],['literal',DUP]]]:null);
-  map.setPaintProperty('off-line','line-opacity',ng?.3:stop===2?.35:.7);
-  map.setPaintProperty('hill','hillshade-exaggeration',stop===0&&!scan?.7:.4);
-  // 01 the Naqab: the limits and the towns as quiet ground, and one of the team's layers on top
-  if(ng){ v([...B45,...NOWL,'homes','vil','off-fill','scan'],false); v(['off-line','towns'],true); v(ROADS.filter(id=>id!=='rd-major'),false); map.setFilter('towns',null); }
-  map.setPaintProperty('rd-major','line-opacity',ng?.3:1);   // far out the roads only whisper, so the layer is the one thing that stands out
-  if(ng&&!NG) loadNegev().then(()=>apply()).catch(e=>console.error(e));
-  if(NG){ v(NGL,false); if(ng) v([['ng-ind','ng-ind-d'],['ng-park','ng-park-d'],['ng-pol']][ns],true); }
-  if(st&&!SW) loadSawa().then(()=>{ render(); apply(); sawaView(); }).catch(e=>{ console.error(e); cap.innerHTML=`<span>${T(S.fail)}</span>`; });
+  const ng=lv===0, vl=lv===1, st=lv===2;
+  // the checked names of the places: on the villages map they wait until the map is close, around Sa'wa they are all there
+  v(B45,!ng); B45.forEach(id=>map.setLayerZoomRange(id,vl?11:(ZMIN[id]||0),24));
+  v(NOWL,st); v(['homes','vil'],vl);
+  // far out the roads only whisper, so the layer is the one thing that stands out
+  v(ROADS.filter(id=>id!=='rd-major'),!ng); map.setPaintProperty('rd-major','line-opacity',ng?.3:1);
+  map.setPaintProperty('off-line','line-opacity',ng?.3:vl?.35:.7);
+  if(!st&&!LY) loadLayers().then(()=>apply()).catch(e=>console.error(e));
+  if(LY){ v(LYL.flat(),false); if(!st) v(LYL[ly],true); }
+  if(st&&!SW) loadSawa().then(()=>{ render(); apply(); view(); }).catch(e=>{ console.error(e); cap.innerHTML=`<span>${T(S.fail)}</span>`; });
   if(!SW) return;
   v(SWL,st); if(!st) return;
   // one measure at a time: its services and their reach, a line from every building, and what the plan holds for it on paper
@@ -202,42 +203,37 @@ function apply(){ if(!map||!map.getLayer('vil')) return; const v=(ids,on)=>ids.f
   v(['sw-park','sw-park-l','sw-park-t'],sm===2);
   [0,1,2].forEach(m=>{ const on=m===sm?1:0; map.setPaintProperty('sw-ray-'+m,'line-opacity',on); map.setPaintProperty('sw-bld-'+m,'circle-opacity',on); map.setPaintProperty('sw-fp-'+m,'fill-opacity',on); });
   swText(); }
-// A name, on demand: the print, how today's map writes it, and how far our spelling is checked.
+// A name, on demand: how the 1940s sheet printed it, how today's map writes it, and how far our spelling is checked. The sheet itself was our reference; it is not shown.
 function popup(f){ const p=f.properties, ok=+p.ok, q=ok||L==='en'?'':(L==='ar'?' ؟':' ?'), note=L==='ar'?p.note:p['note_'+L];
   const alt=[p.nc==='b'?T(S.other):'', p.now_ar&&p.now_ar!==p.now&&p.now_ar!==p.ar?p.now_ar:'', p.now_en].filter(Boolean).join(' · ');
-  const pu=new maplibregl.Popup({maxWidth:'320px'}).setLngLat(f.geometry.coordinates).setHTML(`<div class="pp"><img src="data/b1945/${p.id}.jpg" alt="" width="360" height="200"><div class="bd"><b>${p[L]||p.ar}${q}</b>`+
+  new maplibregl.Popup({maxWidth:'320px'}).setLngLat(f.geometry.coordinates).setHTML(`<div class="pp"><div class="bd"><b>${p[L]||p.ar}${q}</b>`+
     `<p><i>${T(S.printed)}</i><span dir="ltr">${p.en}</span></p>`+
     `<p class="${p.nc==='b'?'nb':''}"><i>${T(S.today)}</i><span>${p.now?`${p.now}<small>${alt}</small>`:T(S.nonow)}</span></p>`+
-    `<p class="s${ok}"><i>${T(S.check)}</i><span>${T(S.st[ok])}${note?`<small>${note}</small>`:''}</span></p></div></div>`).addTo(map);
-  // the caption sits over the bottom of the map: lift the map until the whole popup clears it
-  requestAnimationFrame(()=>{ const a=pu.getElement().getBoundingClientRect(), c=cap.getBoundingClientRect(), dy=Math.round(a.bottom-c.top+12);
-    if(c.height&&dy>0&&a.left<c.right&&a.right>c.left) map.panBy([0,Math.min(dy,Math.max(0,a.top-80))],{duration:350}); }); }
+    `<p class="s${ok}"><i>${T(S.check)}</i><span>${T(S.st[ok])}${note?`<small>${note}</small>`:''}</span></p></div></div>`).addTo(map); }
 function sources(){ const m=META||{now:{}}, n=m.now, rest=m.names-m.ver-m.q;
   src.className=''; src.innerHTML=`<h2>${T(S.sources)}<button onclick="src.close()" style="color:var(--bone);font-size:var(--t4);line-height:1">×</button></h2><div class="in">`+T({
    ar:`<ul><li><b>خريطة الأربعينات:</b> Survey of Palestine، سلسلة 1:100,000 (حكومة الانتداب؛ النسخة المعروضة فيها إضافات إسرائيلية بالبنفسجي من الخمسينات). ملك عام. البلاطات: Palestine Open Maps.</li><li><b>الأسماء:</b> قرأنا ${m.names} اسماً عن اللوحات وراجعنا كل اسم مرتين مقابل قصاصة من الأصل. الخريطة تكتب بالحرف اللاتيني بلا تشكيل، فلا تفرّق بين س/ص، ت/ط، د/ض، هـ/ح. لذلك: ${m.ver} اسماً تطابق كتابتها العربية المتداولة اليوم، ${rest} مقروءة عن الأصل وبانتظار تأكيد أهل المكان، و${m.q} عليها «؟». الموقع بدقة 500 م تقريباً. تركنا أسماء الأشخاص والعائلات والعشائر وأسماء القمم عن قصد. <a href="names.html">الجدول الكامل</a>.</li><li><b>خرائط اليوم:</b> الاسم الذي يعطيه OpenStreetMap (12/2026) للمَعلَم نفسه، مطابَقاً يدوياً. «بصيغة أخرى» (${n.b}) = تغيّر الجزء الخاص من الاسم أو تحرّف أو استُبدل: خربة سعوة ← חרבת סועה، تل سعوة ← תל ישוע. فحصنا المثالين على الخريطة الرسمية أيضاً (govmap، 12/2026): «חורבת סועה» و«תל ישוע»، أما القرية المعترف بها فمكتوبة «סעווה (מולדה)». «كما هي» (${n.a}) = الاسم نفسه، بالعربية أو بحروف عبرية أو بصيغته العبرية: خربة حورة ← חורה، بئر السبع ← באר שבע، تل عراد ← תל ערד. «بلا مقابل» (${n.none}) لا يعني أن المكان بلا اسم على كل الخرائط.</li><li><b>الحدود:</b> البلدات واللجان المحلية المعترف بها، מנהל התכנון (iplan).</li><li><b>البيوت:</b> Microsoft Building Footprints (5/2024): كل مبنى خارج كل حدّ معترف به.</li><li><b>أسماء القرى اليوم:</b> أسماء الأماكن فقط، لا أسماء العائلات.</li><li><b>أعمال سابقة:</b> خريطة منتدى التعايش (Dukium، 2014)، NegevPulse (SCE، 2025)، «Off the Map» (HRW، 2008)، Emptied Lands (2018).</li><li>التضاريس: Mapterhorn · الوديان والطرق: OpenStreetMap.</li></ul>`,
    he:`<ul><li><b>מפת שנות ה-40:</b> Survey of Palestine, סדרת 1:100,000 (ממשלת המנדט; במהדורה המוצגת תוספות ישראליות בסגול משנות ה-50). נחלת הכלל. אריחים: Palestine Open Maps.</li><li><b>השמות:</b> קראנו ${m.names} שמות מהגיליונות ובדקנו כל שם פעמיים מול גזיר מהמקור. המפה כותבת באותיות לטיניות בלי סימני הבחנה, ולכן אינה מבדילה בין س/ص, ت/ط, د/ض, ه/ح. לכן: ${m.ver} שמות תואמים את הכתיב הערבי הנהוג היום, ${rest} נקראו מהמקור וממתינים לאישור מקומי, ועל ${m.q} יש "?". דיוק המיקום כ-500 מ׳. שמות אנשים, משפחות ושבטים ושמות פסגות הושמטו בכוונה. <a href="names.html">הטבלה המלאה</a>.</li><li><b>מפות היום:</b> השם ש-OpenStreetMap (12/2026) נותן לאותו אתר, בהתאמה ידנית. "בצורה אחרת" (${n.b}) = החלק הייחודי של השם שונה, שובש או הוחלף: ח'רבת סעווה ← חרבת סועה, תל סעווה ← תל ישוע. את שתי הדוגמאות בדקנו גם במפה הרשמית (govmap, 12/2026): "חורבת סועה" ו"תל ישוע", ואילו הכפר המוכר כתוב "סעווה (מולדה)". "כפי שהם" (${n.a}) = אותו שם, בערבית, באותיות עבריות או בצורתו העברית: ח'רבת חורה ← חורה, ביר א-סבע ← באר שבע, תל עראד ← תל ערד. "לא נמצאה מקבילה" (${n.none}) אינו אומר שלמקום אין שם באף מפה.</li><li><b>הגבולות:</b> יישובים וועדים מקומיים מוכרים, מנהל התכנון (iplan).</li><li><b>הבתים:</b> Microsoft Building Footprints (5/2024): כל מבנה מחוץ לכל גבול מוכר.</li><li><b>שמות הכפרים היום:</b> שמות מקום בלבד, לא שמות משפחה.</li><li><b>עבודות קודמות:</b> מפת פורום דו-קיום (2014), NegevPulse (SCE, 2025), "Off the Map" (HRW, 2008), Emptied Lands (2018).</li><li>טופוגרפיה: Mapterhorn · ואדיות ודרכים: OpenStreetMap.</li></ul>`,
-   en:`<ul><li><b>The 1940s map:</b> Survey of Palestine, 1:100,000 series (Mandate government; the edition shown carries Israeli additions in purple from the 1950s). Public domain. Tiles: Palestine Open Maps.</li><li><b>The names:</b> we read ${m.names} names off the sheets and checked each one twice against a crop of the original. The map writes in Latin letters without diacritics, so it cannot tell س from ص, ت from ط, د from ض or ه from ح. So: ${m.ver} names match the Arabic spelling in use today, ${rest} are read off the original and wait for a local reader, and ${m.q} carry a question mark. Positions are good to about 500 m. Names of persons, families and tribes, and peak names, were left out on purpose. <a href="names.html">The full table</a>.</li><li><b>Today’s maps:</b> the name OpenStreetMap (12/2026) gives the same feature, paired by hand. “Another form” (${n.b}) = the specific part of the name was changed, distorted or replaced: Kh. Sa'wa → Hurvat Soa, Tell Sa'wa → Tel Yeshua. We checked both on the official map too (govmap, 12/2026): “<bdi>חורבת סועה</bdi>” and “<bdi>תל ישוע</bdi>”, while the recognized village is written “<bdi>סעווה (מולדה)</bdi>”. “As they were” (${n.a}) = the same name, in Arabic, in Hebrew letters or in its Hebrew form: Kh. Hura → Hura, Beersheba → Be'er Sheva, Tell 'Urad → Tel Arad. “No counterpart found” (${n.none}) does not mean the place is nameless on every map.</li><li><b>The limits:</b> recognized localities and local committees, Israel Planning Administration (iplan).</li><li><b>The homes:</b> Microsoft Building Footprints (5/2024): every building outside every recognized limit.</li><li><b>Village names today:</b> place names only, never family names.</li><li><b>Earlier work:</b> the Negev Coexistence Forum map (2014), NegevPulse (SCE, 2025), “Off the Map” (HRW, 2008), Emptied Lands (2018).</li><li>Terrain: Mapterhorn · wadis and roads: OpenStreetMap.</li></ul>`}).replace('</ul>',(T(S.ngSrc)+T(S.swSrc))+'</ul>')+`</div>`;
+   en:`<ul><li><b>The 1940s map:</b> Survey of Palestine, 1:100,000 series (Mandate government; the edition shown carries Israeli additions in purple from the 1950s). Public domain. Tiles: Palestine Open Maps.</li><li><b>The names:</b> we read ${m.names} names off the sheets and checked each one twice against a crop of the original. The map writes in Latin letters without diacritics, so it cannot tell س from ص, ت from ط, د from ض or ه from ح. So: ${m.ver} names match the Arabic spelling in use today, ${rest} are read off the original and wait for a local reader, and ${m.q} carry a question mark. Positions are good to about 500 m. Names of persons, families and tribes, and peak names, were left out on purpose. <a href="names.html">The full table</a>.</li><li><b>Today’s maps:</b> the name OpenStreetMap (12/2026) gives the same feature, paired by hand. “Another form” (${n.b}) = the specific part of the name was changed, distorted or replaced: Kh. Sa'wa → Hurvat Soa, Tell Sa'wa → Tel Yeshua. We checked both on the official map too (govmap, 12/2026): “<bdi>חורבת סועה</bdi>” and “<bdi>תל ישוע</bdi>”, while the recognized village is written “<bdi>סעווה (מולדה)</bdi>”. “As they were” (${n.a}) = the same name, in Arabic, in Hebrew letters or in its Hebrew form: Kh. Hura → Hura, Beersheba → Be'er Sheva, Tell 'Urad → Tel Arad. “No counterpart found” (${n.none}) does not mean the place is nameless on every map.</li><li><b>The limits:</b> recognized localities and local committees, Israel Planning Administration (iplan).</li><li><b>The homes:</b> Microsoft Building Footprints (5/2024): every building outside every recognized limit.</li><li><b>Village names today:</b> place names only, never family names.</li><li><b>Earlier work:</b> the Negev Coexistence Forum map (2014), NegevPulse (SCE, 2025), “Off the Map” (HRW, 2008), Emptied Lands (2018).</li><li>Terrain: Mapterhorn · wadis and roads: OpenStreetMap.</li></ul>`}).replace('</ul>',(T(S.lySrc)+T(S.swSrc))+'</ul>')+`</div>`;
   src.showModal(); }
 
 function style(){ return {version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
-    dem:{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],encoding:'terrarium',tileSize:512,maxzoom:12,attribution:'Terrain © Mapterhorn'},
-    scan:{type:'raster',tiles:['https://palopenmaps.org/tiles/pal100k-1950s/{z}/{x}/{y}.jpg'],tileSize:256,maxzoom:14,attribution:'Survey of Palestine 1:100,000 · Palestine Open Maps'}},
+    dem:{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],encoding:'terrarium',tileSize:512,maxzoom:12,attribution:'Terrain © Mapterhorn'}},
   layers:[{id:'bg',type:'background',paint:{'background-color':'#151514'}},
    {id:'water',type:'fill',source:'omt','source-layer':'water',paint:{'fill-color':'#070707'}},
-   {id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-shadow-color':'#000000','hillshade-highlight-color':'#45453f','hillshade-accent-color':'#262624','hillshade-exaggeration':.7}},
+   {id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-shadow-color':'#000000','hillshade-highlight-color':'#45453f','hillshade-accent-color':'#262624','hillshade-exaggeration':.4}},
    {id:'rd-minor',type:'line',source:'omt','source-layer':'transportation',minzoom:11,filter:['in',['get','class'],['literal',['minor','service','track']]],paint:{'line-color':'#2e2e2c','line-width':['interpolate',['linear'],['zoom'],11,.3,16,2.2]}},
    {id:'rd-mid',type:'line',source:'omt','source-layer':'transportation',filter:['in',['get','class'],['literal',['secondary','tertiary']]],paint:{'line-color':'#4a4a47','line-width':['interpolate',['linear'],['zoom'],8,.4,16,4]}},
    {id:'rd-major',type:'line',source:'omt','source-layer':'transportation',filter:['in',['get','class'],['literal',['motorway','trunk','primary']]],paint:{'line-color':'#6d6d68','line-width':['interpolate',['linear'],['zoom'],7,.6,16,6]}},
    {id:'rail',type:'line',source:'omt','source-layer':'transportation',filter:['==',['get','class'],'rail'],paint:{'line-color':'#6d6d68','line-width':1,'line-dasharray':[3,2]}},
    {id:'rd-ref',type:'symbol',source:'omt','source-layer':'transportation_name',minzoom:8.5,filter:['all',['has','ref'],['in',['get','class'],['literal',['motorway','trunk','primary']]]],
     layout:{'symbol-placement':'line','symbol-spacing':480,'text-field':['get','ref'],'text-font':['Noto Sans Bold'],'text-size':10,'text-rotation-alignment':'viewport','text-pitch-alignment':'viewport'},
-    paint:{'text-color':'#0d0d0d','text-halo-color':'#8a8a86','text-halo-width':3.5}},
-   {id:'scan',type:'raster',source:'scan',layout:{visibility:'none'},paint:{'raster-opacity':.92,'raster-fade-duration':150}}]}; }
+    paint:{'text-color':'#0d0d0d','text-halo-color':'#8a8a86','text-halo-width':3.5}}]}; }
 async function init(){
   render();
   maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js', true);
-  map=new maplibregl.Map({container:'map',style:style(),...(stop<0?{bounds:NB,fitBoundsOptions:{padding:NP}}:HOME),minZoom:6.5,maxPitch:0,attributionControl:{compact:true}});
+  map=new maplibregl.Map({container:'map',style:style(),...(lv===0?{bounds:NB,fitBoundsOptions:{padding:pad(200)}}:HOME),minZoom:6.5,maxPitch:0,attributionControl:{compact:true}});
   // Registered before anything asynchronous. 'style.load' fires once only, and isStyleLoaded() stays false for as long as tiles
   // are still coming in, so asking it after the data arrives can wait for ever on a slow connection: no layers, no names.
   const styleReady=new Promise(r=>{ map.once('style.load',r); const t=setInterval(()=>{ if(map.style&&map.style._loaded){ clearInterval(t); r(); } },250); });
@@ -245,34 +241,33 @@ async function init(){
   const get=f=>fetch('data/'+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
   const [meta,names,off,pts,wadis]=await Promise.all([get('b1945_meta.json'),get('b1945.geojson'),get('official.geojson'),get('offmap_pts.json'),get('wadis.geojson')]);
   META=meta; render();
+  // the numbers behind "more" come from the dashboard's own files, so the two pages cannot disagree
+  Promise.all([get('dash.json'),get('safety_stats.json')]).then(([d,s])=>{ DASH={d,s}; render(); }).catch(e=>console.error(e));
   await styleReady;
   const F=a=>({type:'FeatureCollection',features:a}), P=(c,p)=>({type:'Feature',geometry:{type:'Point',coordinates:c},properties:p});
   const halo={'text-halo-color':'#000','text-halo-width':1.6}, is=t=>['==',['get','t'],t];
   // ground: only the named wadis, the main valleys, not every gully
   map.addSource('wadis',{type:'geojson',data:wadis});
-  map.addLayer({id:'wadis',type:'line',source:'wadis',filter:['!=',['get','nm'],''],paint:{'line-color':'#7fc3ec','line-width':['interpolate',['linear'],['zoom'],8,.6,14,2.2],'line-opacity':.32}},'scan');
+  map.addLayer({id:'wadis',type:'line',source:'wadis',filter:['!=',['get','nm'],''],paint:{'line-color':'#7fc3ec','line-width':['interpolate',['linear'],['zoom'],8,.6,14,2.2],'line-opacity':.32}});
   // recognized limits, and the towns as quiet anchors (placed last when labels collide)
   map.addSource('off',{type:'geojson',data:off});
-  map.addLayer({id:'off-fill',type:'fill',source:'off',layout:{visibility:'none'},paint:{'fill-color':'#e9e6df','fill-opacity':.1}});
-  map.addLayer({id:'off-line',type:'line',source:'off',layout:{visibility:'none'},paint:{'line-color':'#e9e6df','line-width':1.1}});
+  map.addLayer({id:'off-line',type:'line',source:'off',paint:{'line-color':'#e9e6df','line-width':1.1}});
   map.addSource('towns',{type:'geojson',data:F(meta.towns.map(t=>P(t.c,{ar:t.ar,he:t.he,en:t.en})))});
-  map.addLayer({id:'towns',type:'symbol',source:'towns',layout:{visibility:'none','text-field':['get','ar'],'text-font':['Noto Sans Regular'],'text-size':11.5,'text-letter-spacing':.04,'text-padding':4},
+  map.addLayer({id:'towns',type:'symbol',source:'towns',layout:{'text-field':['get','ar'],'text-font':['Noto Sans Regular'],'text-size':11.5,'text-letter-spacing':.04,'text-padding':4},
     paint:{'text-color':'#8a8a86','text-halo-color':'#0d0d0d','text-halo-width':1.5}});
-  // 03 every home outside the limits
+  // every home outside the limits
   const hf=[]; for(let i=0;i<pts.length;i+=2) hf.push(P([34+pts[i]/1e5,30+pts[i+1]/1e5],{}));
   map.addSource('homes',{type:'geojson',data:F(hf)});
   map.addLayer({id:'homes',type:'circle',source:'homes',layout:{visibility:'none'},paint:{'circle-color':'#e8452c','circle-opacity':.9,'circle-radius':['interpolate',['linear'],['zoom'],8,.55,11,1.25,14,3.2]}});
-  // 02 the same spots as today's maps write them: the same name (bone), another form (amber), nothing found (empty ring)
+  // around Sa'wa only: its two names in the form today's maps give them, beside the checked spelling
   map.addSource('b45',{type:'geojson',data:names});
-  const has=HAS, nowCol=['case',['==',['get','nc'],'b'],'#e8452c','#e9e6df'];
-  map.addLayer({id:'now-ring',type:'circle',source:'b45',filter:['all',['!=',['get','t'],'c'],['==',['get','now'],'']],layout:{visibility:'none'},paint:{'circle-radius':3.6,'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#8a8a86','circle-stroke-width':1.2}});
+  const has=['all',HAS,['in',['get','en'],SAWA]], nowCol=['case',['==',['get','nc'],'b'],'#e8452c','#e9e6df'];
   map.addLayer({id:'now-dot',type:'circle',source:'b45',filter:has,layout:{visibility:'none'},paint:{'circle-radius':2.6,'circle-color':nowCol}});
   // a label that does not fit below its point tries above, then beside it, before it is dropped
   const VA=['top','bottom','right','left'];
   map.addLayer({id:'now-lbl',type:'symbol',source:'b45',filter:has,layout:{visibility:'none','text-field':['get','now'],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],9,11.5,12,14.5],'text-variable-anchor':VA,'text-radial-offset':.55,'text-padding':3,
     'symbol-sort-key':['case',['in',['get','en'],SAWA],-1,['==',['get','nc'],'b'],0,1]},paint:{'text-color':nowCol,'text-halo-color':'#000','text-halo-width':1.8}});
-  // 01 the 1940s names
-  map.addLayer({id:'b45-c',type:'symbol',source:'b45',filter:is('c'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Italic'],'text-size':10.5,'text-letter-spacing':.12},paint:{'text-color':'#8a8a86','text-halo-color':'#151514','text-halo-width':1}});
+  // the place names, read off the 1940s sheets and checked one by one
   map.addLayer({id:'b45-v',type:'symbol',source:'b45',filter:is('v'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Italic'],'text-size':12,'text-letter-spacing':.08,'text-variable-anchor':['center','top','bottom'],'text-radial-offset':.8},paint:{'text-color':'#7fc3ec','text-halo-color':'#000','text-halo-width':1.4}});
   map.addLayer({id:'b45-wc',type:'circle',source:'b45',filter:is('w'),paint:{'circle-radius':3.6,'circle-color':'#151514','circle-stroke-color':'#7fc3ec','circle-stroke-width':1.6}});
   map.addLayer({id:'b45-w',type:'symbol',source:'b45',filter:is('w'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Regular'],'text-size':11.5,'text-variable-anchor':VA,'text-radial-offset':.9,'symbol-sort-key':['get','pr']},paint:{'text-color':'#7fc3ec',...halo}});
@@ -307,8 +302,6 @@ function swText(){ if(!SW||!map||!map.getLayer('sw-name')) return; const set=(id
   set('sw-name',['format',T(S.sw.name),{},'\n',{},'סעווה (מולדה)',{'font-scale':.42,'text-color':'#e8452c'}]);
   set('sw-svc-l',['get','l'+L]); set('sw-ring-l',T(S.sw.thr[sm])); set('sw-park-t',T(S.sw.park)); set('sw-plot-t',S.sw.plot[sm]?T(S.sw.plot[sm]):'');
   set('sw-ray-l',['case',['>=',['get','d'],1000],['concat',['get','km'],T(S.sw.km)],['concat',['to-string',['*',['round',['/',['get','d'],10]],10]],T(S.sw.m)]]); }
-function sawaView(){ if(!SW||!map||stop!==3) return;
-  map.fitBounds(sm===2?SW.bbP:SW.bb,{padding:innerWidth<820?{top:40,bottom:170,left:20,right:20}:{top:90,bottom:150,left:150,right:80},duration:1100,maxZoom:15}); }
 const circle=(c,r)=>{ const k=111320*Math.cos(c[1]*Math.PI/180), a=[]; for(let i=0;i<=64;i++){ const t=Math.PI*i/32; a.push([c[0]+r*Math.cos(t)/k,c[1]+r*Math.sin(t)/110540]); } return a; };
 // Every building of Sa'wa, the straight line to its nearest stop / school / park, the reach of each service, and the plan's plots on paper.
 function loadSawa(){ if(swLoad) return swLoad;
@@ -339,7 +332,7 @@ function loadSawa(){ if(swLoad) return swLoad;
     const src={swPlot:F(d.plots.map(p=>G('Polygon',[R(p.r)],{c:p.c,b:p.b}))), swPlotT:F(d.plots.map(p=>G('Point',X(...p.l),{c:p.c,a:p.a}))),
       swPark:F(d.parks.map(r=>G('Polygon',[R(r)]))), swParkT:F(parkT), swRing:F(rf), swRay:F(rays), swRayL:F(lab), swBld:F(cf), swFp:F(bf), swSvc:F(sf), swName:F([G('Point',X(...d.lbl))])};
     Object.entries(src).forEach(([k,data])=>map.addSource(k,{type:'geojson',data}));
-    const B='now-ring', hl={'text-halo-color':'#000','text-halo-width':1.6}, off={visibility:'none'};
+    const B='now-dot', hl={'text-halo-color':'#000','text-halo-width':1.6}, off={visibility:'none'};
     map.addLayer({id:'sw-plot',type:'fill',source:'swPlot',layout:off,paint:{'fill-color':'#e9e6df','fill-opacity':.08}},B);
     map.addLayer({id:'sw-plot-l',type:'line',source:'swPlot',layout:off,paint:{'line-color':'#e9e6df','line-width':.9,'line-dasharray':[2,1.5],'line-opacity':.75}},B);
     map.addLayer({id:'sw-park',type:'fill',source:'swPark',layout:off,paint:{'fill-color':'#e9e6df','fill-opacity':.55}},B);
@@ -367,30 +360,34 @@ function loadSawa(){ if(swLoad) return swLoad;
     map.addLayer({id:'sw-name',type:'symbol',source:'swName',layout:{visibility:'none','text-font':['Noto Sans Bold'],'text-size':30,'text-letter-spacing':.06,'text-allow-overlap':true,'text-field':''},
       paint:{'text-color':'#ffffff','text-halo-color':'#000','text-halo-width':2.4}});
     SW={stats:d.stats,plotstats:d.plotstats,bb,bbP,amin:[0,top('public',6),top('open',6)]}; }); }
-// Where on earth this is: the coast and the lakes of the country, and a red frame for what the big map shows.
-// 01 the Naqab: the team's three layers, one at a time, each in one flat colour.
-function loadNegev(){ if(ngLoad) return ngLoad; const g=f=>fetch('data/'+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
-  return ngLoad=Promise.all([g('arabb_industrial.geojson'),g('jewishh_industrial.geojson'),g('parks_actual.geojson'),g('safety_points.geojson')]).then(([a,j,p,s])=>{
-    const F=x=>({type:'FeatureCollection',features:x}), hid={visibility:'none'};
-    // a park or a small zone is too small to see from this far: one dot for each until the map is close enough to draw its shape
+// The layers the Naqab and the villages share, each in one flat colour and one shape:
+// a circle is a bus stop (larger with more trips a day), a square an elementary school, a triangle the police, a green dot a park, a pale patch an industrial zone.
+function loadLayers(){ if(lyLoad) return lyLoad; const g=f=>fetch('data/'+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
+  return lyLoad=Promise.all([g('transit_stops.geojson'),g('services_points.geojson'),g('safety_points.geojson'),g('parks_actual.geojson'),g('arabb_industrial.geojson'),g('jewishh_industrial.geojson')]).then(([bus,svc,saf,p,a,j])=>{
+    const F=x=>({type:'FeatureCollection',features:x}), hid={visibility:'none'}, add=l=>map.addLayer(l,'now-dot');   // under the names, over the homes
+    // a park or a small zone is too small to see from far away: one dot for each until the map is close enough to draw its shape
     const cen=f=>{ const q=f.geometry, r=q.type==='Polygon'?q.coordinates[0]:q.coordinates[0][0], n=r.length-1; let x=0,y=0; for(let i=0;i<n;i++){ x+=r[i][0]; y+=r[i][1]; }
       return {type:'Feature',geometry:{type:'Point',coordinates:[x/n,y/n]},properties:{}}; };
     const ind=[...a.features,...j.features], seen=new Set(), zone=ind.filter(f=>{ const q=f.properties, k=(q.NAME||q.NAME_1)+'|'+q.INDNETAREA; return seen.has(k)?false:seen.add(k); });
-    const c=document.createElement('canvas'); c.width=c.height=32; const k=c.getContext('2d'); k.fillStyle='#e9e6df'; k.beginPath(); k.moveTo(16,3); k.lineTo(30,28); k.lineTo(2,28); k.closePath(); k.fill();
-    map.addImage('tri',k.getImageData(0,0,32,32));
-    map.addSource('ng-ind',{type:'geojson',data:F(ind)}); map.addSource('ng-ind-d',{type:'geojson',data:F(zone.map(cen))}); map.addSource('ng-park',{type:'geojson',data:p}); map.addSource('ng-park-d',{type:'geojson',data:F(p.features.map(cen))});
-    map.addSource('ng-pol',{type:'geojson',data:F(s.features.filter(f=>f.properties.k==='st'||f.properties.k==='pt'))});
-    map.addLayer({id:'ng-ind',type:'fill',source:'ng-ind',layout:hid,paint:{'fill-color':'#e9e6df','fill-opacity':.9}});
-    map.addLayer({id:'ng-ind-d',type:'circle',source:'ng-ind-d',layout:hid,maxzoom:10,paint:{'circle-color':'#e9e6df','circle-radius':['interpolate',['linear'],['zoom'],7,2,10,3.4]}});
-    map.addLayer({id:'ng-park',type:'fill',source:'ng-park',layout:hid,minzoom:11,paint:{'fill-color':'#5aa46f'}});
-    map.addLayer({id:'ng-park-d',type:'circle',source:'ng-park-d',layout:hid,maxzoom:11,paint:{'circle-color':'#5aa46f','circle-radius':['interpolate',['linear'],['zoom'],7,1.4,11,3.2]}});
-    map.addLayer({id:'ng-pol',type:'symbol',source:'ng-pol',layout:{...hid,'icon-image':'tri','icon-size':['interpolate',['linear'],['zoom'],7,.4,12,.7],'icon-allow-overlap':true}});
-    NG=1; }); }
-function negevView(){ if(map&&stop<0) map.fitBounds(NB,{padding:NP,duration:1100}); }
+    const img=(id,draw)=>{ const c=document.createElement('canvas'); c.width=c.height=32; const k=c.getContext('2d'); k.fillStyle='#e9e6df'; k.beginPath(); draw(k); k.closePath(); k.fill(); map.addImage(id,k.getImageData(0,0,32,32)); };
+    img('tri',k=>{ k.moveTo(16,3); k.lineTo(30,28); k.lineTo(2,28); }); img('sq',k=>k.rect(6,6,20,20));
+    const src=(id,d)=>map.addSource(id,{type:'geojson',data:d}), big=['==',['get','k'],'st'];
+    src('ly-bus',bus); src('ly-sch',F(svc.features.filter(f=>f.properties.k==='e'))); src('ly-pol',F(saf.features.filter(f=>f.properties.k==='st'||f.properties.k==='pt')));
+    src('ly-park',p); src('ly-park-d',F(p.features.map(cen))); src('ly-ind',F(ind)); src('ly-ind-d',F(zone.map(cen)));
+    add({id:'ly-ind',type:'fill',source:'ly-ind',layout:hid,paint:{'fill-color':'#e9e6df','fill-opacity':.9}});
+    add({id:'ly-ind-d',type:'circle',source:'ly-ind-d',layout:hid,maxzoom:10,paint:{'circle-color':'#e9e6df','circle-radius':['interpolate',['linear'],['zoom'],7,2,10,3.4]}});
+    add({id:'ly-park',type:'fill',source:'ly-park',layout:hid,minzoom:11,paint:{'fill-color':'#3d8a55'}});
+    add({id:'ly-park-d',type:'circle',source:'ly-park-d',layout:hid,maxzoom:11,paint:{'circle-color':'#3d8a55','circle-radius':['interpolate',['linear'],['zoom'],7,1.4,11,3.2]}});
+    add({id:'ly-bus',type:'circle',source:'ly-bus',layout:hid,paint:{'circle-color':'#e9e6df','circle-opacity':.55,
+      'circle-radius':['interpolate',['linear'],['zoom'],7,['+',.6,['*',.05,['sqrt',['get','t']]]],13,['+',1.5,['*',.32,['sqrt',['get','t']]]]]}});
+    add({id:'ly-sch',type:'symbol',source:'ly-sch',layout:{...hid,'icon-image':'sq','icon-size':['interpolate',['linear'],['zoom'],7,.22,13,.6],'icon-allow-overlap':true}});
+    add({id:'ly-pol',type:'symbol',source:'ly-pol',layout:{...hid,'icon-image':'tri','icon-size':['interpolate',['linear'],['zoom'],7,['case',big,.42,.26],12,['case',big,.75,.45]],'icon-allow-overlap':true}});
+    map.moveLayer('towns','now-dot');   // the towns' names stay readable over the layer
+    LY=1; }); }
 // The GIFs the team already made, one at a time. It opens on the one that shows the layer on the map.
 const GIFS=['00-layer-on-layer','01-homes-off-the-map','02-new-localities-since-1948','03-business-tax','03-industrial-land','04-bus-stop-walking-distance','05-bagrut-university','05-elementary-school-1km',
             '05-sport-facilities-per-youth','05-sport-facility-1km','05b-parks-paper-vs-ground','06-lethal-violence','06-police-station-2km','07-no-approved-plan'];
-function gifs(i){ if(i==null) i=stop<0?[4,10,12][ns]:stop===2?1:0;
+function gifs(i){ if(i==null) i=[5,7,12,10,4][ly];
   src.className='wide'; src.innerHTML=`<h2>GIF<button onclick="src.close()" style="color:var(--bone);font-size:var(--t4);line-height:1">×</button></h2><div class="in gf"><img src="gifs/${L}/${GIFS[i]}.gif" alt="">`+
     `<div class="gn">${GIFS.map((g,k)=>`<button class="${k===i?'on':''}" data-k="${k}">${k+1}</button>`).join('')}</div></div>`;
   src.querySelectorAll('.gn button').forEach(b=>b.onclick=()=>gifs(+b.dataset.k)); if(!src.open) src.showModal(); }

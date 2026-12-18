@@ -12,8 +12,8 @@
 <style>
 /* OFF—MAP front page: the map, and in its corner three small maps for the three scales, with the same layers in each; everything else waits behind "more". */
 :root{--ink:#0d0d0d;--concrete:#8a8a86;--bone:#e9e6df;--line:#3a3a38;
-  /* the one accent is desert sandstone, in three tones: lit to a golden orange on the dark map, her swatch #b76734 for large marks on paper, and a darker ink for small words on paper */
-  --sand:#e39448;--sand-deep:#b76734;--sand-ink:#96501f;
+  /* the one accent: a burnt orange, half way between the sandstone gold it was (#e39448, too quiet) and the red before that (#e8452c, too loud); the tone is the lit roads of her reference poster */
+  --sand:#f76225;
   --t1:11px;--t2:12px;--t3:14px;--t4:17px;--t5:24px;   /* the whole type scale: five sizes */
   --font:"Jost","Heebo","Alexandria",system-ui,sans-serif}   /* Latin in Jost, Arabic in Alexandria, Hebrew in Heebo, whatever the language of the page */
 html[lang=he]{--font:"Heebo","Jost",system-ui,sans-serif}
@@ -23,16 +23,17 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--bone);font-fami
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 .grain{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.16;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-/* The map fills the page, and nothing on it sits in a card. What is always there is drawn in light on the dark ground, like the map itself:
-   the name down the edge like the spine of a book, three small maps for the three scales, and under the open one its layers, hanging by a thread.
-   Each small map is the outline of the Naqab with the part that scale shows: all of it, the frame of the villages, the point of Sa'wa.
-   The open scale is lit and its light rises and falls slowly; the others wait in grey. So each reads as another level and another scale.
-   Paper appears only when something is pulled out to be read: "more", a name on the map, the sources.
+/* The map fills the page, and nothing on it sits in a card or on paper. Everything is drawn in light on the dark ground, like the map itself:
+   the name down the edge like the spine of a book, three small drawings for the three scales, and under the open one its layers, hanging by a thread.
+   Each drawing is the thing itself, in two marks: a line is a limit someone drew, a cross-stitch is homes.
+   The Naqab is a line alone. The unrecognized villages are stitches with no line around them. Sa'wa is a line with its stitches inside, and larger, because it is closer.
+   The open scale is lit, its stitches take the accent, and its light rises and falls slowly; the others wait in grey.
    The words stay level: Arabic joins its letters, so it is neither stacked letter by letter nor turned on its side. */
 #slips{position:fixed;top:0;right:14px;z-index:20;display:grid;grid-template-columns:max-content repeat(3,68px) max-content;column-gap:8px;align-items:start;direction:rtl}
 /* the corner behind them goes dark softly, so the words read over any part of the map; it has no edge, so it is not a card */
 #slips::before,#base::before{content:"";position:fixed;top:0;z-index:-1;pointer-events:none}
 #slips::before{right:0;width:min(480px,100%);height:370px;background:radial-gradient(ellipse 100% 100% at 100% 0,rgba(13,13,13,.94) 0,rgba(13,13,13,.8) 40%,rgba(13,13,13,0) 100%)}
+#slips.open::before{width:min(640px,100%);height:560px}
 #base::before{left:0;width:170px;height:120px;background:radial-gradient(ellipse 100% 100% at 0 0,rgba(13,13,13,.94) 0,rgba(13,13,13,0) 100%)}
 #base.on::before{width:340px;height:330px;background:radial-gradient(ellipse 100% 100% at 0 0,rgba(13,13,13,.94) 0,rgba(13,13,13,.8) 40%,rgba(13,13,13,0) 100%)}
 #slips button,#base button{text-shadow:0 0 3px var(--ink),0 0 6px var(--ink)}
@@ -41,19 +42,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .brand b{color:var(--sand)}
 .nm{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;padding:10px 0 5px;color:var(--concrete);transition:color .3s}
 .nm:hover,.lv.on .nm{color:var(--bone)}
-.nm em{position:relative;display:block;font-style:normal;font-family:"Jost",sans-serif;font-weight:500;font-size:10px;line-height:1}
+.nm em{position:relative;display:grid;place-items:center;height:39px;font-style:normal;font-family:"Jost",sans-serif;font-weight:500;font-size:10px;line-height:1}
 .nm em i{position:absolute;right:calc(100% + 3px);top:0;font-style:normal;opacity:.7}
-.nm svg{display:block;width:21px;height:39px;overflow:visible}
+.nm svg{display:block;overflow:visible}   /* each drawing brings its own size */
 .nm svg *{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
-.nm svg .dot{fill:currentColor;stroke:none}
 .nm span{width:max-content;max-width:86px;font-size:var(--t1);font-weight:600;line-height:1.4;text-align:center}   /* a long name may run a little past its column on both sides */
-/* the open scale: the Naqab around it steps back, the part it shows is lit, and the light rises and falls about once in five seconds */
+/* the open scale: its drawing is lit, its stitches in the accent, and the light rises and falls about once in five seconds */
 .lv.on svg{animation:glow 4.8s ease-in-out infinite}
-.lv.on svg .ctx{opacity:.45}
-.lv.on svg .sub{animation:breathe 4.8s ease-in-out infinite}
+.lv.on svg path{animation:breathe 4.8s ease-in-out infinite}
+.lv.on svg .st{stroke:var(--sand)}
 @keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgba(233,230,223,0))}50%{filter:drop-shadow(0 0 3.5px rgba(233,230,223,.95))}}
-@keyframes breathe{0%,100%{opacity:.5}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){ .lv.on svg{animation:none;filter:drop-shadow(0 0 2.5px rgba(233,230,223,.75))} .lv.on svg .sub{animation:none} }
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){ .lv.on svg{animation:none;filter:drop-shadow(0 0 2.5px rgba(233,230,223,.75))} .lv.on svg path,#menu{animation:none} }
 /* the layers of the open scale hang under its map by a thread, widest gaps first; the open layer is tied to the thread by a short stroke */
 .ly{grid-row:2;justify-self:center;width:0;display:flex;flex-direction:column;align-items:flex-start;padding:5px 0 3px;border-inline-start:1px solid rgba(233,230,223,.3)}
 .ly button{position:relative;display:flex;align-items:center;gap:7px;padding:4px 10px;font-size:var(--t2);font-weight:400;white-space:nowrap;color:var(--concrete);transition:color .3s}
@@ -77,47 +77,49 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .bs button:hover,.bs button.on{color:var(--bone)}
 .bs button.sub{padding-left:26px}
 .bx{flex:0 0 auto;width:8px;height:8px;border:1px solid currentColor} .on>.bx{background:currentColor}
-/* "more" is the one thing that is pulled out: a sheet of paper with everything that is not the map */
-.more{position:relative} .more .nm{padding-inline:3px}
-#menu{position:absolute;top:0;right:0;width:min(264px,100vw - 72px);display:flex;flex-direction:column;max-height:calc(100vh - 16px);overflow:auto;background:var(--bone);color:#000;box-shadow:0 8px 0 rgba(0,0,0,.6)}
+/* "more": what is not the map comes out as a dark band under the small drawings and their layers, held to the edge of the page.
+   It speaks in the same hand as the row above it: a small line drawing and a word. Nothing in it is white. */
+.more .nm{padding-inline:3px} .more.on .nm{color:var(--bone)}
+#menu{position:absolute;top:100%;right:-14px;width:min(430px,100vw);margin-top:8px;padding:11px 16px 9px;
+  background:rgba(13,13,13,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid rgba(233,230,223,.3);animation:drop .28s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
 html[dir=ltr] #menu{direction:ltr}
-#menu p{margin:0;padding:2px 12px 10px;font-size:var(--t2);line-height:1.6}
-#menu p b{display:block;font-family:"Jost",sans-serif;font-weight:800;font-size:var(--t5);line-height:1.1;color:var(--sand-deep)}
-#menu a,#menu>button{padding:8px 12px;border-top:1px solid #c9c7c1;text-align:start;text-decoration:none;color:#000;font-size:var(--t2);font-weight:600;text-shadow:none}
-#menu a:hover,#menu>button:hover{background:#000;color:var(--bone)}
-#menu small{display:block;font-weight:400;font-size:var(--t1);color:#5c5a54}
-#menu a:hover small,#menu>button:hover small{color:inherit}
-#menu>button.hd{display:flex;justify-content:space-between;align-items:center;border-top:0;font-size:var(--t1);font-weight:800}
-#menu .hd i{font-style:normal;font-size:var(--t3);line-height:1}
-#menu a:focus-visible,#menu>button:focus-visible{outline:2px solid #000;outline-offset:-2px}
+#menu p{display:flex;align-items:baseline;gap:12px;margin:0 0 9px;font-size:var(--t2);line-height:1.6;color:#c9c7c1}
+#menu p b{flex:0 0 auto;font-family:"Jost",sans-serif;font-weight:800;font-size:var(--t5);line-height:1;color:var(--sand)}
+.mi{display:flex;gap:2px}
+.mi a,.mi button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 0 2px;text-decoration:none;text-align:center;color:var(--concrete);font-size:var(--t1);font-weight:600;line-height:1.35;transition:color .3s}
+.mi a:hover,.mi button:hover{color:var(--bone)}
+.mi svg{display:block;width:18px;height:18px;overflow:visible}
+.mi svg *{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.mi a:focus-visible{outline:1px solid var(--bone);outline-offset:1px}
 #map{position:fixed;inset:0}
 /* only a failure to load is ever written here */
 #cap{position:fixed;left:14px;bottom:14px;z-index:10;background:#000;border:1px solid var(--line);padding:12px 16px;font-size:var(--t2)} #cap:empty{display:none}
 .maplibregl-ctrl-scale{background:rgba(0,0,0,.65)!important;color:var(--bone)!important;border-color:var(--bone)!important;font-family:"Jost",sans-serif;font-size:var(--t1)}
-.maplibregl-popup-content{background:var(--bone);color:#000;border-radius:0;padding:0;font-family:var(--font);box-shadow:0 8px 0 rgba(0,0,0,.6)}
+.maplibregl-popup-content{background:rgba(13,13,13,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--bone);border-radius:0;border-top:1px solid rgba(233,230,223,.3);padding:0;font-family:var(--font);box-shadow:none}
 .maplibregl-popup-tip{display:none}
 .pp .bd{padding:9px 12px 11px;font-size:var(--t2);line-height:1.5}
 .pp .bd b{display:block;font-size:var(--t4);font-weight:800;line-height:1.2;margin-bottom:6px}
-.pp .bd p{margin:0;padding:4px 0;border-top:1px solid #cfccc4;display:flex;gap:10px;justify-content:space-between;align-items:baseline}
-.pp .bd p i{font-style:normal;color:#6b6861;white-space:nowrap;font-size:var(--t1)}
+.pp .bd p{margin:0;padding:4px 0;border-top:1px solid rgba(233,230,223,.16);display:flex;gap:10px;justify-content:space-between;align-items:baseline}
+.pp .bd p i{font-style:normal;color:var(--concrete);white-space:nowrap;font-size:var(--t1)}
 .pp .bd p span{text-align:end;font-weight:600}
-.pp .bd p small{display:block;font-weight:400;font-size:var(--t1);color:#6b6861}
-.pp .nb span,.pp .s0 span{color:var(--sand-ink)}
+.pp .bd p small{display:block;font-weight:400;font-size:var(--t1);color:var(--concrete)}
+.pp .nb span,.pp .s0 span{color:var(--sand)}
 .maplibregl-ctrl-group{background:#000!important;border-radius:0!important} .maplibregl-ctrl-group button span{filter:invert(1)}
-dialog{border:3px solid #000;padding:0;max-width:720px;width:calc(100% - 40px);background:var(--bone);color:#000}
-dialog::backdrop{background:rgba(0,0,0,.6)}
-dialog h2{margin:0;background:#000;color:var(--bone);padding:13px 20px;font-size:var(--t4);display:flex;justify-content:space-between}
+dialog{border:0;border-top:1px solid rgba(233,230,223,.3);padding:0;max-width:720px;width:calc(100% - 40px);background:#121211;color:var(--bone)}
+dialog::backdrop{background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog h2{margin:0;padding:13px 20px 0;font-size:var(--t4);display:flex;justify-content:space-between}
 dialog .in{padding:14px 20px 20px;font-size:var(--t2);line-height:1.65;max-height:72vh;overflow:auto}
 dialog li{margin-bottom:7px}
-dialog a{color:#000;font-weight:700}
+dialog a{color:var(--bone);font-weight:700}
 dialog.wide{max-width:1040px} dialog.wide .in{max-height:86vh}
 .gf img{display:block;max-width:100%;max-height:66vh;width:auto;height:auto;margin:0 auto}
 .gn{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:12px;direction:ltr}
-.gn button{width:30px;height:30px;border:1px solid #000;font-size:var(--t2);font-weight:700}
-.gn button.on{background:#000;color:var(--bone)}
-/* a phone: narrower columns, and "more" comes up from the bottom of the screen */
+.gn button{width:30px;height:30px;border:1px solid var(--line);color:var(--concrete);font-size:var(--t2);font-weight:700}
+.gn button:hover{color:var(--bone)} .gn button.on{background:var(--bone);border-color:var(--bone);color:var(--ink)}
+/* a phone: narrower columns, and the band of "more" runs the width of the screen */
 @media (max-width:820px){ #slips{right:8px;grid-template-columns:max-content repeat(3,58px) max-content;column-gap:5px} #base{left:6px}
-  #menu{position:fixed;inset:auto 8px 8px 8px;width:auto;max-height:60vh}
+  #menu{right:-8px;padding-inline:10px}
   .bs{padding-top:64px} }   /* the ground's switches start below the row of small maps; their thread still runs up to the icon */
 </style>
 </head>
@@ -159,7 +161,7 @@ const S={
      {ar:'يطابق الكتابة العربية المتداولة اليوم',he:'תואם את הכתיב הערבי הנהוג היום',en:'matches the Arabic spelling in use today'}],
  menu:[['names.html',{ar:'جدول الأسماء',he:'טבלת השמות',en:'The names table'},{ar:'كل اسم: الأصل، كتابتنا، وكتابة اليوم',he:'כל שם: המקור, הכתיב שלנו והכתיב היום',en:'every name: the print, our spelling, today’s spelling'}],
        ['dashboard.html',{ar:'لوحة الوصول',he:'דשבורד נגישות',en:'Access dashboard'},{ar:'كم يبعد كل مبنى عن الباص والمدرسة والحديقة',he:'כמה רחוק כל מבנה מאוטובוס, בית ספר וגן',en:'how far each building is from a bus stop, a school, a park'}],
-       ['sawa.html',{ar:'سعوة',he:'סעווה',en:'Sa’wa'},{ar:'قرية معترف بها ومخطّطة، عن قرب',he:'כפר מוכר ומתוכנן, מקרוב',en:'a recognized, planned village, up close'}],
+       ['sawa.html',{ar:'صفحة سعوة',he:'עמוד סעווה',en:'Sa’wa page'},{ar:'قرية معترف بها ومخطّطة، عن قرب',he:'כפר מוכר ומתוכנן, מקרוב',en:'a recognized, planned village, up close'}],
        ['atlas.html',{ar:'الأرشيف',he:'הארכיון',en:'Archive'},{ar:'الأطلس الكامل، الجولة، رصد الهدم',he:'האטלס המלא, הסיור, ניטור ההריסות',en:'the full atlas, the tour, the demolition monitor'}]],
  sources:{ar:'المصادر والطريقة',he:'מקורות ושיטה',en:'Sources and method'},
  fail:{ar:'تعذّر تحميل الخريطة. حدّثوا الصفحة.',he:'טעינת המפה נכשלה. רעננו את הדף.',en:'The map failed to load. Reload the page.'},
@@ -180,6 +182,9 @@ const TOK=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const BASE={dim:true,hill:false,wadi:false,sat:false,color:false}; let baseOpen=false, langOpen=false, wadiLoad=null;
 // the layers each scale has: 0 transit · 1 schools · 2 police · 3 parks · 4 industry. Sa'wa measures three of them itself (SM).
 const LVL=[[0,1,2,3,4],[0,1,2,3],[0,1,3]], SM={0:0,1:1,3:2}, LYL=[['ly-bus'],['ly-sch'],['ly-pol'],['ly-park','ly-park-d'],['ly-ind','ly-ind-d']];
+// The homes are drawn in cross-stitch on a square weave. WEAVE is the side of a square in metres at each step of the zoom, halving from one step to the next;
+// the last step, 0, has no weave: every home takes its own stitch. A step starts at zoom Z0 + its index, where its square is about five pixels wide.
+const WEAVE=[1440,720,360,180,90,45,22.5,0], Z0=7.92, ST=WEAVE.map((s,k)=>'st'+k), KX=111320*Math.cos(31.2*Math.PI/180), KY=110540; let PTS=null;
 const ROADS=['rd-minor','rd-mid','rd-major','rail','rd-ref'], B45=['b45-v','b45-wc','b45-w','b45-hc','b45-h','b45-pc','b45-p'], NOWL=['now-dot','now-lbl'],
       HIT=['b45-v','b45-w','b45-h','b45-p','b45-wc','b45-hc','b45-pc','now-dot','now-lbl'], ZMIN={'b45-w':9.4,'b45-h':9.4},
       SAWA=['literal',["Kh. Sa'wa","Tell Sa'wa"]];     // the two names that Sa'wa also shows in the form today's maps give them
@@ -196,10 +201,23 @@ const pad=r=>innerWidth<820?{top:Math.min(Math.round(slips.getBoundingClientRect
 function caption(){ if(lv===2) return sawaCap(); if(!DASH||ly>3) return ''; const k=['bus','school',null,'park'][ly], d=DASH.d.groups, s=DASH.s.groups,
     a=k?d.V_u.at[k]:s.unrecognized.station_pct_le2km, b=k?d.B.at[k]:s.arab_town.station_pct_le2km;
   return {n:a+'%', t:S.cap[ly](b,f0(d.V_u.n))}; }
-// The small map of a scale: the outline of the Naqab (the Be'er Sheva sub-district of data/negev_nafa.geojson, simplified to 30 points)
-// and the part that scale shows (.sub): all of it, the frame of the villages map, the point of Sa'wa. Around a frame or a point the outline is context (.ctx).
+// The small drawing of a scale, in two marks: a line is a limit, a stitch (.st) is homes. Each one is computed from the data the map shows, not drawn by hand.
+// 1 the Naqab: the outline of the Be'er Sheva sub-district (data/negev_nafa.geojson, simplified to 30 points).
+// 2 the unrecognized villages: the homes outside every limit (data/offmap_pts.json) counted on a weave of 5 km squares; a square with 300 homes or more takes a stitch
+//   (34 stitches, holding 93% of the homes). No line around them: no limit was drawn for them.
+// 3 Sa'wa: its recognized limit (data/official.geojson, simplified to 38 points) and its buildings (data/sawa_reach.json) on a weave of four rows (squares of 857 m);
+//   a square with 40 buildings or more whose centre lies inside the limit takes a stitch (16 stitches, 92% of the buildings).
+const VIL='M.15 7.15l.7 .7m-.7 0l.7 -.7M.15 1.15l.7 .7m-.7 0l.7 -.7M.15 .15l.7 .7m-.7 0l.7 -.7M2.15 6.15l.7 .7m-.7 0l.7 -.7M2.15 5.15l.7 .7m-.7 0l.7 -.7M2.15 4.15l.7 .7m-.7 0l.7 -.7M2.15 1.15l.7 .7m-.7 0l.7 -.7M3.15 7.15l.7 .7m-.7 0l.7 -.7M3.15 4.15l.7 .7m-.7 0l.7 -.7M3.15 3.15l.7 .7m-.7 0l.7 -.7M3.15 2.15l.7 .7m-.7 0l.7 -.7M3.15 1.15l.7 .7m-.7 0l.7 -.7M4.15 6.15l.7 .7m-.7 0l.7 -.7M4.15 5.15l.7 .7m-.7 0l.7 -.7M4.15 4.15l.7 .7m-.7 0l.7 -.7M4.15 3.15l.7 .7m-.7 0l.7 -.7M4.15 2.15l.7 .7m-.7 0l.7 -.7M5.15 6.15l.7 .7m-.7 0l.7 -.7M5.15 5.15l.7 .7m-.7 0l.7 -.7M5.15 4.15l.7 .7m-.7 0l.7 -.7M5.15 3.15l.7 .7m-.7 0l.7 -.7M5.15 2.15l.7 .7m-.7 0l.7 -.7M6.15 5.15l.7 .7m-.7 0l.7 -.7M6.15 3.15l.7 .7m-.7 0l.7 -.7M6.15 2.15l.7 .7m-.7 0l.7 -.7M6.15 1.15l.7 .7m-.7 0l.7 -.7M7.15 4.15l.7 .7m-.7 0l.7 -.7M7.15 3.15l.7 .7m-.7 0l.7 -.7M7.15 2.15l.7 .7m-.7 0l.7 -.7M7.15 1.15l.7 .7m-.7 0l.7 -.7M8.15 1.15l.7 .7m-.7 0l.7 -.7M9.15 7.15l.7 .7m-.7 0l.7 -.7M9.15 6.15l.7 .7m-.7 0l.7 -.7M9.15 3.15l.7 .7m-.7 0l.7 -.7',
+      SWO='M5.77 1.94L5.78 1.81L6.09 1.73L6.16 1.5L5.96 1.19L6.11 .8L5.67 .84L3.59 .18L3 .31L1.5 .23L1.01 0L0 .3L.02 .55L.38 .61L.29 1.05L.89 1.52L.78 2.12L.96 2.74L.8 3.1L.98 3.1L.97 2.76L1.43 3.05L1.93 2.63L2.11 2.76L1.89 2.97L2.06 3.03L2.12 2.77L2.27 2.93L2.52 2.89L2.93 3.63L3.48 3.56L3.95 4L4.27 3.87L4.26 3.45L4.86 3.28L5.46 2.8L5.86 2.68L5.66 2.37Z',
+      SWX='M.2 .2l.6 .6m-.6 0l.6 -.6M1.2 2.2l.6 .6m-.6 0l.6 -.6M1.2 1.2l.6 .6m-.6 0l.6 -.6M1.2 .2l.6 .6m-.6 0l.6 -.6M2.2 2.2l.6 .6m-.6 0l.6 -.6M2.2 1.2l.6 .6m-.6 0l.6 -.6M2.2 .2l.6 .6m-.6 0l.6 -.6M3.2 3.2l.6 .6m-.6 0l.6 -.6M3.2 2.2l.6 .6m-.6 0l.6 -.6M3.2 1.2l.6 .6m-.6 0l.6 -.6M3.2 .2l.6 .6m-.6 0l.6 -.6M4.2 2.2l.6 .6m-.6 0l.6 -.6M4.2 1.2l.6 .6m-.6 0l.6 -.6M4.2 .2l.6 .6m-.6 0l.6 -.6M5.2 2.2l.6 .6m-.6 0l.6 -.6M5.2 1.2l.6 .6m-.6 0l.6 -.6';
 const NAQAB='M2.6 1.0L1.6 2.2L1.6 3.1L0.5 4.0L3.0 10.7L3.5 14.0L4.2 14.5L6.7 22.1L7.3 25.5L8.1 24.8L9.1 19.8L9.9 18.4L10.5 11.9L11.9 9.2L12.1 7.9L12.8 7.4L13.2 5.2L12.6 3.6L13.4 0.6L12.6 0.6L10.8 2.1L7.6 2.5L7.0 1.9L7.3 1.3L6.9 1.6L5.8 0.8L5.5 1.1L4.9 1.0L4.8 0.5L4.1 1.1Z',
-      seal=i=>`<svg viewBox="0 0 14 26" aria-hidden="true"><path class="${i?'ctx':'sub'}" d="${NAQAB}"/>${['','<rect class="sub" x="4" y="1.5" width="7.9" height="4.9"/>','<circle class="sub dot" cx="8.1" cy="3.8" r="1.15"/>'][i]}</svg>`;
+      seal=i=>[`<svg viewBox="0 0 14 26" style="width:21px;height:39px" aria-hidden="true"><path d="${NAQAB}"/></svg>`,
+               `<svg viewBox="0 0 10 8" style="width:49px;height:39px" aria-hidden="true"><path class="st" d="${VIL}"/></svg>`,
+               `<svg viewBox="0 0 6.16 4" style="width:52px;height:34px" aria-hidden="true"><path d="${SWO}"/><path class="st" d="${SWX}"/></svg>`][i];
+// what waits behind "more", each with its own small drawing: a table of names, a chart, a closer look, a box of old sheets, a moving picture, a page of sources
+const GLY=['M2.5 4h.01M5.5 4h8M2.5 8h.01M5.5 8h8M2.5 12h.01M5.5 12h8','M1.5 13.5h13M4 13.5V8M8 13.5V3M12 13.5V10','M11.2 7a4.2 4.2 0 1 1-8.4 0a4.2 4.2 0 0 1 8.4 0ZM10.1 10.1l3.6 3.6',
+           'M2 5.5h12v8H2zM1.5 2.5h13v3h-13zM6.5 8.5h3','M2 3.5h12v9H2zM6.8 6v4l3.4-2z','M4 1.5h5.5l3 3v10H4zM9.5 1.5v3h3M6 8h4.5M6 10.5h4.5']
+          .map(d=>`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`);
 // The other corner. The ground's switches hang under the layers icon (a full box means on). Beside it, the language:
 // the letter of the one in use; the other two come out when the pointer rests on it, or at a tap where there is no pointer.
 const LG={ar:'ع',he:'ע',en:'E'}, LGF={ar:'Alexandria',he:'Heebo',en:'Jost'};
@@ -232,19 +250,21 @@ function render(){
   document.documentElement.lang=L; document.documentElement.dir=L==='en'?'ltr':'rtl';
   renderBase();
   const c=caption();
+  slips.className=more?'open':'';
   slips.innerHTML=`<div class="brand">OFF<b>—</b>MAP</div>`+
     S.lv.map((t,i)=>`<div class="lv${i===lv?' on':''}"><button class="nm" data-i="${i}" title="${T(S.level)} ${i+1}/3" aria-pressed="${i===lv}"><em><i>${i+1}</i>${seal(i)}</em><span><bdi>${T(t)}</bdi></span></button></div>`).join('')+
-    // everything that is not the map waits behind "more": the number and its sentence, the other pages, the GIFs, the sources
-    `<div class="more"><button class="nm" id="moreBtn" aria-expanded="${more}"><em><svg viewBox="0 0 14 26" aria-hidden="true"><path d="M7 9.5v7M3.5 13h7"/></svg></em><span><bdi>${T(S.more)}</bdi></span></button>`+
-      (more?`<div id="menu"><button class="hd" id="moreX"><span>${T(S.more)}</span><i>×</i></button>`+(c?`<p><b>${c.n}</b>${T(c.t)}</p>`:'')+
-        S.menu.map(([h,t,d])=>`<a href="${h}">${T(t)}<small>${T(d)}</small></a>`).join('')+`<button id="gifBtn">GIF<small>${T(S.gif)}</small></button><button id="srcBtn">${T(S.sources)}</button></div>`:'')+`</div>`+
-    // the layers of the open scale, in the column of its small map
-    `<div class="ly" style="grid-column:${lv+2}">${LVL[lv].map(k=>`<button class="${k===ly?'on':''}" data-k="${k}" aria-pressed="${k===ly}"><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></button>`).join('')}</div>`;
+    // everything that is not the map waits behind "more" (a plus that turns to a minus while it is out)
+    `<div class="more${more?' on':''}"><button class="nm" id="moreBtn" aria-expanded="${more}"><em><svg viewBox="0 0 14 14" style="width:21px;height:21px" aria-hidden="true"><path d="${more?'':'M7 3.5v7'}M3.5 7h7"/></svg></em><span><bdi>${T(S.more)}</bdi></span></button></div>`+
+    // the layers of the open scale, in the column of its small drawing
+    `<div class="ly" style="grid-column:${lv+2}">${LVL[lv].map(k=>`<button class="${k===ly?'on':''}" data-k="${k}" aria-pressed="${k===ly}"><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></button>`).join('')}</div>`+
+    // the band of "more": the number of the open layer and its sentence, then the other pages, the GIFs and the sources, each a small drawing and a word
+    (more?`<div id="menu">`+(c?`<p><b>${c.n}</b><span>${T(c.t)}</span></p>`:'')+`<div class="mi">`+
+        S.menu.map(([h,t,d],i)=>`<a href="${h}" title="${T(d)}">${GLY[i]}<span>${T(t)}</span></a>`).join('')+
+        `<button id="gifBtn" title="${T(S.gif)}">${GLY[4]}<span>GIF</span></button><button id="srcBtn">${GLY[5]}<span>${T(S.sources)}</span></button></div></div>`:'');
   slips.querySelectorAll('.lv .nm').forEach(b=>b.onclick=()=>setLevel(+b.dataset.i));
   slips.querySelectorAll('.ly button').forEach(b=>b.onclick=()=>setLayer(+b.dataset.k));
   document.getElementById('moreBtn').onclick=()=>{ more=!more; render(); };
   if(!more) return;
-  document.getElementById('moreX').onclick=()=>{ more=false; render(); };
   document.getElementById('gifBtn').onclick=()=>{ more=false; render(); gifs(); };
   document.getElementById('srcBtn').onclick=()=>{ more=false; render(); sources(); };
 }
@@ -266,7 +286,7 @@ function apply(){ if(!map||!map.getLayer('vil')) return; const v=(ids,on)=>ids.f
   const ng=lv===0, vl=lv===1, st=lv===2;
   // the checked names of the places: on the villages map they wait until the map is close, around Sa'wa they are all there
   v(B45,!ng); B45.forEach(id=>map.setLayerZoomRange(id,vl?11:(ZMIN[id]||0),24));
-  v(NOWL,st); v(['homes','vil'],vl);
+  v(NOWL,st); v(ST.concat('vil'),vl); if(vl) weave(HOME.zoom);
   ground();
   // far out the roads only whisper, so the layer is the one thing that stands out
   v(ROADS.filter(id=>id!=='rd-major'),!ng); map.setPaintProperty('rd-major','line-opacity',ng?.3:1);
@@ -292,9 +312,9 @@ function popup(f){ const p=f.properties, ok=+p.ok, q=ok||L==='en'?'':(L==='ar'?'
     `<p class="s${ok}"><i>${T(S.check)}</i><span>${T(S.st[ok])}${note?`<small>${note}</small>`:''}</span></p></div></div>`).addTo(map); }
 function sources(){ const m=META||{now:{}}, n=m.now, rest=m.names-m.ver-m.q;
   src.className=''; src.innerHTML=`<h2>${T(S.sources)}<button onclick="src.close()" style="color:var(--bone);font-size:var(--t4);line-height:1">×</button></h2><div class="in">`+T({
-   ar:`<ul><li><b>خريطة الأربعينات:</b> Survey of Palestine، سلسلة 1:100,000 (حكومة الانتداب؛ النسخة المعروضة فيها إضافات إسرائيلية بالبنفسجي من الخمسينات). ملك عام. البلاطات: Palestine Open Maps.</li><li><b>الأسماء:</b> قرأنا ${m.names} اسماً عن اللوحات وراجعنا كل اسم مرتين مقابل قصاصة من الأصل. الخريطة تكتب بالحرف اللاتيني بلا تشكيل، فلا تفرّق بين س/ص، ت/ط، د/ض، هـ/ح. لذلك: ${m.ver} اسماً تطابق كتابتها العربية المتداولة اليوم، ${rest} مقروءة عن الأصل وبانتظار تأكيد أهل المكان، و${m.q} عليها «؟». الموقع بدقة 500 م تقريباً. تركنا أسماء الأشخاص والعائلات والعشائر وأسماء القمم عن قصد. <a href="names.html">الجدول الكامل</a>.</li><li><b>خرائط اليوم:</b> الاسم الذي يعطيه OpenStreetMap (12/2026) للمَعلَم نفسه، مطابَقاً يدوياً. «بصيغة أخرى» (${n.b}) = تغيّر الجزء الخاص من الاسم أو تحرّف أو استُبدل: خربة سعوة ← חרבת סועה، تل سعوة ← תל ישוע. فحصنا المثالين على الخريطة الرسمية أيضاً (govmap، 12/2026): «חורבת סועה» و«תל ישוע»، أما القرية المعترف بها فمكتوبة «סעווה (מולדה)». «كما هي» (${n.a}) = الاسم نفسه، بالعربية أو بحروف عبرية أو بصيغته العبرية: خربة حورة ← חורה، بئر السبع ← באר שבע، تل عراد ← תל ערד. «بلا مقابل» (${n.none}) لا يعني أن المكان بلا اسم على كل الخرائط.</li><li><b>الحدود:</b> البلدات واللجان المحلية المعترف بها، מנהל התכנון (iplan).</li><li><b>البيوت:</b> Microsoft Building Footprints (5/2024): كل مبنى خارج كل حدّ معترف به.</li><li><b>أسماء القرى اليوم:</b> أسماء الأماكن فقط، لا أسماء العائلات.</li><li><b>أعمال سابقة:</b> خريطة منتدى التعايش (Dukium، 2014)، NegevPulse (SCE، 2025)، «Off the Map» (HRW، 2008)، Emptied Lands (2018).</li><li>التضاريس: Mapterhorn · الوديان والطرق: OpenStreetMap · التصوير الجوي: Esri World Imagery.</li></ul>`,
-   he:`<ul><li><b>מפת שנות ה-40:</b> Survey of Palestine, סדרת 1:100,000 (ממשלת המנדט; במהדורה המוצגת תוספות ישראליות בסגול משנות ה-50). נחלת הכלל. אריחים: Palestine Open Maps.</li><li><b>השמות:</b> קראנו ${m.names} שמות מהגיליונות ובדקנו כל שם פעמיים מול גזיר מהמקור. המפה כותבת באותיות לטיניות בלי סימני הבחנה, ולכן אינה מבדילה בין س/ص, ت/ط, د/ض, ه/ح. לכן: ${m.ver} שמות תואמים את הכתיב הערבי הנהוג היום, ${rest} נקראו מהמקור וממתינים לאישור מקומי, ועל ${m.q} יש "?". דיוק המיקום כ-500 מ׳. שמות אנשים, משפחות ושבטים ושמות פסגות הושמטו בכוונה. <a href="names.html">הטבלה המלאה</a>.</li><li><b>מפות היום:</b> השם ש-OpenStreetMap (12/2026) נותן לאותו אתר, בהתאמה ידנית. "בצורה אחרת" (${n.b}) = החלק הייחודי של השם שונה, שובש או הוחלף: ח'רבת סעווה ← חרבת סועה, תל סעווה ← תל ישוע. את שתי הדוגמאות בדקנו גם במפה הרשמית (govmap, 12/2026): "חורבת סועה" ו"תל ישוע", ואילו הכפר המוכר כתוב "סעווה (מולדה)". "כפי שהם" (${n.a}) = אותו שם, בערבית, באותיות עבריות או בצורתו העברית: ח'רבת חורה ← חורה, ביר א-סבע ← באר שבע, תל עראד ← תל ערד. "לא נמצאה מקבילה" (${n.none}) אינו אומר שלמקום אין שם באף מפה.</li><li><b>הגבולות:</b> יישובים וועדים מקומיים מוכרים, מנהל התכנון (iplan).</li><li><b>הבתים:</b> Microsoft Building Footprints (5/2024): כל מבנה מחוץ לכל גבול מוכר.</li><li><b>שמות הכפרים היום:</b> שמות מקום בלבד, לא שמות משפחה.</li><li><b>עבודות קודמות:</b> מפת פורום דו-קיום (2014), NegevPulse (SCE, 2025), "Off the Map" (HRW, 2008), Emptied Lands (2018).</li><li>טופוגרפיה: Mapterhorn · ואדיות ודרכים: OpenStreetMap · תצלום האוויר: Esri World Imagery.</li></ul>`,
-   en:`<ul><li><b>The 1940s map:</b> Survey of Palestine, 1:100,000 series (Mandate government; the edition shown carries Israeli additions in purple from the 1950s). Public domain. Tiles: Palestine Open Maps.</li><li><b>The names:</b> we read ${m.names} names off the sheets and checked each one twice against a crop of the original. The map writes in Latin letters without diacritics, so it cannot tell س from ص, ت from ط, د from ض or ه from ح. So: ${m.ver} names match the Arabic spelling in use today, ${rest} are read off the original and wait for a local reader, and ${m.q} carry a question mark. Positions are good to about 500 m. Names of persons, families and tribes, and peak names, were left out on purpose. <a href="names.html">The full table</a>.</li><li><b>Today’s maps:</b> the name OpenStreetMap (12/2026) gives the same feature, paired by hand. “Another form” (${n.b}) = the specific part of the name was changed, distorted or replaced: Kh. Sa'wa → Hurvat Soa, Tell Sa'wa → Tel Yeshua. We checked both on the official map too (govmap, 12/2026): “<bdi>חורבת סועה</bdi>” and “<bdi>תל ישוע</bdi>”, while the recognized village is written “<bdi>סעווה (מולדה)</bdi>”. “As they were” (${n.a}) = the same name, in Arabic, in Hebrew letters or in its Hebrew form: Kh. Hura → Hura, Beersheba → Be'er Sheva, Tell 'Urad → Tel Arad. “No counterpart found” (${n.none}) does not mean the place is nameless on every map.</li><li><b>The limits:</b> recognized localities and local committees, Israel Planning Administration (iplan).</li><li><b>The homes:</b> Microsoft Building Footprints (5/2024): every building outside every recognized limit.</li><li><b>Village names today:</b> place names only, never family names.</li><li><b>Earlier work:</b> the Negev Coexistence Forum map (2014), NegevPulse (SCE, 2025), “Off the Map” (HRW, 2008), Emptied Lands (2018).</li><li>Terrain: Mapterhorn · wadis and roads: OpenStreetMap · aerial photograph: Esri World Imagery.</li></ul>`}).replace('</ul>',(T(S.lySrc)+T(S.swSrc))+'</ul>')+`</div>`;
+   ar:`<ul><li><b>خريطة الأربعينات:</b> Survey of Palestine، سلسلة 1:100,000 (حكومة الانتداب؛ النسخة المعروضة فيها إضافات إسرائيلية بالبنفسجي من الخمسينات). ملك عام. البلاطات: Palestine Open Maps.</li><li><b>الأسماء:</b> قرأنا ${m.names} اسماً عن اللوحات وراجعنا كل اسم مرتين مقابل قصاصة من الأصل. الخريطة تكتب بالحرف اللاتيني بلا تشكيل، فلا تفرّق بين س/ص، ت/ط، د/ض، هـ/ح. لذلك: ${m.ver} اسماً تطابق كتابتها العربية المتداولة اليوم، ${rest} مقروءة عن الأصل وبانتظار تأكيد أهل المكان، و${m.q} عليها «؟». الموقع بدقة 500 م تقريباً. تركنا أسماء الأشخاص والعائلات والعشائر وأسماء القمم عن قصد. <a href="names.html">الجدول الكامل</a>.</li><li><b>خرائط اليوم:</b> الاسم الذي يعطيه OpenStreetMap (12/2026) للمَعلَم نفسه، مطابَقاً يدوياً. «بصيغة أخرى» (${n.b}) = تغيّر الجزء الخاص من الاسم أو تحرّف أو استُبدل: خربة سعوة ← חרבת סועה، تل سعوة ← תל ישוע. فحصنا المثالين على الخريطة الرسمية أيضاً (govmap، 12/2026): «חורבת סועה» و«תל ישוע»، أما القرية المعترف بها فمكتوبة «סעווה (מולדה)». «كما هي» (${n.a}) = الاسم نفسه، بالعربية أو بحروف عبرية أو بصيغته العبرية: خربة حورة ← חורה، بئر السبع ← באר שבע، تل عراد ← תל ערד. «بلا مقابل» (${n.none}) لا يعني أن المكان بلا اسم على كل الخرائط.</li><li><b>الحدود:</b> البلدات واللجان المحلية المعترف بها، מנהל התכנון (iplan).</li><li><b>البيوت:</b> Microsoft Building Footprints (5/2024): كل مبنى خارج كل حدّ معترف به. مرسومة غُرَزاً: الخريطة نسيج مربّعات، وكل مربّع فيه بيت واحد على الأقل يأخذ غرزة، وتشتدّ كلما زادت بيوته. المربّع 360 م على خريطة القرى، ويصغر للنصف مع كل درجة تقريب، حتى يصير لكل بيت غرزته.</li><li><b>أسماء القرى اليوم:</b> أسماء الأماكن فقط، لا أسماء العائلات.</li><li><b>أعمال سابقة:</b> خريطة منتدى التعايش (Dukium، 2014)، NegevPulse (SCE، 2025)، «Off the Map» (HRW، 2008)، Emptied Lands (2018).</li><li>التضاريس: Mapterhorn · الوديان والطرق: OpenStreetMap · التصوير الجوي: Esri World Imagery.</li></ul>`,
+   he:`<ul><li><b>מפת שנות ה-40:</b> Survey of Palestine, סדרת 1:100,000 (ממשלת המנדט; במהדורה המוצגת תוספות ישראליות בסגול משנות ה-50). נחלת הכלל. אריחים: Palestine Open Maps.</li><li><b>השמות:</b> קראנו ${m.names} שמות מהגיליונות ובדקנו כל שם פעמיים מול גזיר מהמקור. המפה כותבת באותיות לטיניות בלי סימני הבחנה, ולכן אינה מבדילה בין س/ص, ت/ط, د/ض, ه/ح. לכן: ${m.ver} שמות תואמים את הכתיב הערבי הנהוג היום, ${rest} נקראו מהמקור וממתינים לאישור מקומי, ועל ${m.q} יש "?". דיוק המיקום כ-500 מ׳. שמות אנשים, משפחות ושבטים ושמות פסגות הושמטו בכוונה. <a href="names.html">הטבלה המלאה</a>.</li><li><b>מפות היום:</b> השם ש-OpenStreetMap (12/2026) נותן לאותו אתר, בהתאמה ידנית. "בצורה אחרת" (${n.b}) = החלק הייחודי של השם שונה, שובש או הוחלף: ח'רבת סעווה ← חרבת סועה, תל סעווה ← תל ישוע. את שתי הדוגמאות בדקנו גם במפה הרשמית (govmap, 12/2026): "חורבת סועה" ו"תל ישוע", ואילו הכפר המוכר כתוב "סעווה (מולדה)". "כפי שהם" (${n.a}) = אותו שם, בערבית, באותיות עבריות או בצורתו העברית: ח'רבת חורה ← חורה, ביר א-סבע ← באר שבע, תל עראד ← תל ערד. "לא נמצאה מקבילה" (${n.none}) אינו אומר שלמקום אין שם באף מפה.</li><li><b>הגבולות:</b> יישובים וועדים מקומיים מוכרים, מנהל התכנון (iplan).</li><li><b>הבתים:</b> Microsoft Building Footprints (5/2024): כל מבנה מחוץ לכל גבול מוכר. הם מצוירים כתכים: המפה היא אריג של ריבועים, וכל ריבוע שיש בו לפחות בית אחד מקבל תך, בהיר יותר ככל שיש בו יותר בתים. צלע הריבוע 360 מ׳ במפת הכפרים, והיא מתחלקת לשניים בכל דרגת התקרבות, עד שלכל בית תך משלו.</li><li><b>שמות הכפרים היום:</b> שמות מקום בלבד, לא שמות משפחה.</li><li><b>עבודות קודמות:</b> מפת פורום דו-קיום (2014), NegevPulse (SCE, 2025), "Off the Map" (HRW, 2008), Emptied Lands (2018).</li><li>טופוגרפיה: Mapterhorn · ואדיות ודרכים: OpenStreetMap · תצלום האוויר: Esri World Imagery.</li></ul>`,
+   en:`<ul><li><b>The 1940s map:</b> Survey of Palestine, 1:100,000 series (Mandate government; the edition shown carries Israeli additions in purple from the 1950s). Public domain. Tiles: Palestine Open Maps.</li><li><b>The names:</b> we read ${m.names} names off the sheets and checked each one twice against a crop of the original. The map writes in Latin letters without diacritics, so it cannot tell س from ص, ت from ط, د from ض or ه from ح. So: ${m.ver} names match the Arabic spelling in use today, ${rest} are read off the original and wait for a local reader, and ${m.q} carry a question mark. Positions are good to about 500 m. Names of persons, families and tribes, and peak names, were left out on purpose. <a href="names.html">The full table</a>.</li><li><b>Today’s maps:</b> the name OpenStreetMap (12/2026) gives the same feature, paired by hand. “Another form” (${n.b}) = the specific part of the name was changed, distorted or replaced: Kh. Sa'wa → Hurvat Soa, Tell Sa'wa → Tel Yeshua. We checked both on the official map too (govmap, 12/2026): “<bdi>חורבת סועה</bdi>” and “<bdi>תל ישוע</bdi>”, while the recognized village is written “<bdi>סעווה (מולדה)</bdi>”. “As they were” (${n.a}) = the same name, in Arabic, in Hebrew letters or in its Hebrew form: Kh. Hura → Hura, Beersheba → Be'er Sheva, Tell 'Urad → Tel Arad. “No counterpart found” (${n.none}) does not mean the place is nameless on every map.</li><li><b>The limits:</b> recognized localities and local committees, Israel Planning Administration (iplan).</li><li><b>The homes:</b> Microsoft Building Footprints (5/2024): every building outside every recognized limit. They are drawn as stitches: the map is a cloth of squares, and a square with at least one home in it takes one stitch, brighter where more homes share it. The square is 360 m on the villages map and halves with each zoom level, until every home has its own stitch.</li><li><b>Village names today:</b> place names only, never family names.</li><li><b>Earlier work:</b> the Negev Coexistence Forum map (2014), NegevPulse (SCE, 2025), “Off the Map” (HRW, 2008), Emptied Lands (2018).</li><li>Terrain: Mapterhorn · wadis and roads: OpenStreetMap · aerial photograph: Esri World Imagery.</li></ul>`}).replace('</ul>',(T(S.lySrc)+T(S.swSrc))+'</ul>')+`</div>`;
   src.showModal(); }
 
 function style(){ return {version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
@@ -332,10 +352,8 @@ async function init(){
   map.addSource('towns',{type:'geojson',data:F(meta.towns.map(t=>P(t.c,{ar:t.ar,he:t.he,en:t.en})))});
   map.addLayer({id:'towns',type:'symbol',source:'towns',layout:{'text-field':['get','ar'],'text-font':['Noto Sans Regular'],'text-size':10.5,'text-letter-spacing':.04,'text-padding':4},
     paint:{'text-color':'#8a8a86','text-halo-color':'#0d0d0d','text-halo-width':1.5}});
-  // every home outside the limits
-  const hf=[]; for(let i=0;i<pts.length;i+=2) hf.push(P([34+pts[i]/1e5,30+pts[i+1]/1e5],{}));
-  map.addSource('homes',{type:'geojson',data:F(hf)});
-  map.addLayer({id:'homes',type:'circle',source:'homes',layout:{visibility:'none'},paint:{'circle-color':SAND,'circle-opacity':.9,'circle-radius':['interpolate',['linear'],['zoom'],8,.55,11,1.25,14,3.2]}});
+  // every home outside the limits: stitched on demand, one step of the weave at a time (weave(), below)
+  PTS=pts; map.on('moveend',()=>weave());
   // around Sa'wa only: its two names in the form today's maps give them, beside the checked spelling
   map.addSource('b45',{type:'geojson',data:names});
   const has=['all',HAS,['in',['get','en'],SAWA]], nowCol=['case',['==',['get','nc'],'b'],SAND,'#e9e6df'];
@@ -367,6 +385,22 @@ async function init(){
   map.on('mousemove',e=>{ map.getCanvas().style.cursor=hit(e)?'pointer':''; });
   labels(); apply();
 }
+// Every home outside the limits, in cross-stitch. The map is a cloth with a square weave: a square with a home in it takes one stitch, brighter where more homes share it.
+// The weave halves with every zoom level, so a stitch stays between five and ten pixels wide; from zoom 14.9 on, every home has its own stitch, the size of a house.
+// A step is built the first time the map comes to rest near its zoom (and, on opening the villages, near the zoom of their frame), with the step on either side of it,
+// so the page opens with three of them, not all eight, and nothing is built while the map is in flight.
+function weave(zz){ if(lv!==1||!PTS||!map.getLayer('now-dot')) return; const z=zz??map.getZoom(), F=a=>({type:'FeatureCollection',features:a});
+  const X=(x,y,h,n)=>{ const a=h/KX, b=h/KY; return {type:'Feature',geometry:{type:'MultiLineString',coordinates:[[[x-a,y-b],[x+a,y+b]],[[x-a,y+b],[x+a,y-b]]]},properties:{n}}; };
+  WEAVE.forEach((s,k)=>{ const id=ST[k], z0=Z0+k; if(map.getLayer(id)||(k&&z<z0-1.1)||(s&&z>=z0+1.6)) return;
+    const m=new Map(), fs=[];
+    if(s){ for(let i=0;i<PTS.length;i+=2){ const q=Math.floor(PTS[i]/1e5*KX/s)*1e4+Math.floor(PTS[i+1]/1e5*KY/s); m.set(q,(m.get(q)||0)+1); }
+      m.forEach((n,q)=>fs.push(X(34+(Math.floor(q/1e4)+.5)*s/KX,30+(q%1e4+.5)*s/KY,s*.4,n))); }
+    else for(let i=0;i<PTS.length;i+=2) fs.push(X(34+PTS[i]/1e5,30+PTS[i+1]/1e5,7,1));
+    const top=Math.max(2,fs.map(f=>f.properties.n).sort((a,b)=>a-b)[Math.floor(fs.length*.9)]);   // nine squares in ten hold this many homes or fewer
+    map.addSource(id,{type:'geojson',data:F(fs),tolerance:0});
+    map.addLayer({id,type:'line',source:id,...(k?{minzoom:z0}:{}),...(s?{maxzoom:z0+1}:{}),
+      paint:{'line-color':SAND,'line-opacity':s?['interpolate',['linear'],['get','n'],1,.5,top,1]:.95,'line-width':['interpolate',['exponential',2],['zoom'],z0,1,z0+1,2,z0+3,s?2:5]}},
+      map.getLayer('ly-ind')?'ly-ind':'now-dot'); }); }   // under the layer's marks and the names
 // 04 Sa'wa up close: one number per measure, the share of the village's buildings beyond the reach, and what the plan holds on paper.
 function sawaCap(){ if(!SW) return ''; const s=SW.stats[['bus','school','park'][sm]], ps=SW.plotstats, med=(SW.stats.park.median/1000).toFixed(1);
   return {n:Math.round(s.beyond)+'%', t:[

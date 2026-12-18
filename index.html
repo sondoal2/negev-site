@@ -37,7 +37,7 @@ html[dir=ltr] #slips{flex-direction:row-reverse}
 html[lang=en] .slip .nm span{font-size:var(--t2)}
 .slip.on{width:auto;min-width:72px;background:var(--bone);border-color:var(--bone);color:#000}
 .slip.on .nm{flex:0 0 auto}
-/* the layers of the open scale, strongest gap first */
+/* the layers of the open scale, widest gaps first */
 .ly{display:flex;flex-direction:column;padding:4px;border-top:1px solid #000}
 .ly button{display:flex;align-items:center;gap:7px;padding:6px 7px;font-size:var(--t2);font-weight:600;white-space:nowrap}
 .ly button.on{background:#000;color:var(--bone)}
@@ -93,7 +93,7 @@ dialog.wide{max-width:1040px} dialog.wide .in{max-height:86vh}
 <script>
 const S={
  lv:[{ar:'النقب',he:'הנגב',en:'Naqab'},{ar:'القرى غير المعترف فيها',he:'הכפרים הלא מוכרים',en:'Unrec­og­nized villages'},{ar:'سعوة',he:'סעווה',en:'Sa’wa'}],
- // the layers, strongest gap first
+ // the layers: the two widest gaps first (transit 64 points, schools 73), then police 33, parks 25; industry has no per-building measure
  ly:[{ar:'المواصلات',he:'תחבורה',en:'Transit'},{ar:'المدارس',he:'בתי ספר',en:'Schools'},{ar:'الشرطة',he:'משטרה',en:'Police'},{ar:'الحدائق',he:'גנים',en:'Parks'},{ar:'الصناعة',he:'תעשייה',en:'Industry'}],
  more:{ar:'المزيد',he:'עוד',en:'More'}, gif:{ar:'الخرائط المتحركة',he:'המפות המונפשות',en:'the animated maps'},
  // the sentence under the number of a layer: b = the same share in the seven recognized Bedouin towns, n = the buildings counted

@@ -115,6 +115,7 @@ html[dir=ltr] #menu{direction:ltr}
 #key i{flex:0 0 auto;width:14px;border-top:1.2px solid var(--bone)}
 #key svg{flex:0 0 auto;width:14px;height:9px;overflow:visible} #key path{fill:none;stroke:var(--sand);stroke-width:1.5}
 #key b{font-family:"Jost",sans-serif;font-weight:800;color:var(--bone);font-variant-numeric:tabular-nums}
+#key u{flex:0 0 auto;width:8px;height:8px;margin:0 3px;background:var(--sand)} #key u.d{width:6px;height:6px;margin:0 4px;border-radius:50%}
 /* the way into the names tool, above the scale bar: a plus and its words, with no edge, like the key */
 #nmAdd{display:flex;align-items:center;gap:6px;padding:5px 0;color:var(--bone);font-family:var(--font);font-size:var(--t3);font-weight:600;line-height:1.2;text-decoration:none;text-shadow:0 0 3px var(--ink),0 0 6px var(--ink);transition:color .3s}
 #nmAdd:hover{color:var(--sand)} #nmAdd:focus-visible{outline:1px solid var(--bone);outline-offset:2px} #nmAdd svg{flex:0 0 auto;width:12px;height:12px} #nmAdd path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
@@ -185,6 +186,17 @@ const S={
  ind:{ar:'كل بقعة منطقة صناعية بمساحتها الحقيقية؛ من بعيد كل منطقة نقطة. المرسوم هو ما يقع داخل حدود 18 بلدة في النقب فقط (طبقات الفريق، ArcGIS).',
       he:'כל כתם הוא אזור תעשייה בגודלו האמיתי; מרחוק כל אזור הוא נקודה. מצויר רק מה שנמצא בתוך גבולות 18 יישובים בנגב (שכבות הצוות, ArcGIS).',
       en:'Each patch is an industrial zone at its true size; from far away each zone is a dot. Only what lies inside the limits of 18 towns of the Naqab is drawn (the team’s ArcGIS layers).'},
+ // The Naqab's own drawings of a number (a trial, 19.12.2026): what the mark is, at the foot of the map; the cities, where the ways leave the Naqab;
+ // and what the strip brings out. The towns and their numbers in those sentences are read from data/naqab_marks.json, not typed here.
+ nqk:[{ar:'رحلة مباشرة باليوم إلى تل أبيب أو القدس',he:'נסיעה ישירה ביום לתל אביב או לירושלים',en:'a direct trip a day to Tel Aviv or Jerusalem'},
+      {ar:'أرض الصناعة في البلدة، بمقياس الخريطة',he:'שטח התעשייה ביישוב, בקנה המידה של המפה',en:'the town’s industrial land, at the scale of the map'}],
+ city:{ta:{ar:'تل أبيب',he:'תל אביב',en:'Tel Aviv'},jm:{ar:'القدس',he:'ירושלים',en:'Jerusalem'}}, sep:{ar:'، ',he:', ',en:', '},
+ nq:[(none,has,day)=>({ar:`رحلة مباشرة باليوم إلى تل أبيب أو القدس تطلع من داخل حدّ: ${none}. من البلدات الأخرى: ${has}. كل نقطة على الخريطة رحلة تطلع من بلدتها على الطريق الذي يسلكه الخط، وتختفي بعد 9 كم؛ والخط الطالع من البلدة أعرض كلما زادت رحلاته. الدورة يوم واحد، والنقط موزّعة عليه بالتساوي (الملف فيه العدد لا التوقيت). العدّ: رحلات تقف في محطة داخل حدّ البلدة وتصل المدينة بدون تبديل، والقطار محسوب؛ محطة «لهافيم–رهط» داخل حدّ لهافيم. وزارة المواصلات، GTFS، ${day}.`,
+         he:`נסיעות ישירות ביום לתל אביב או לירושלים יוצאות מתוך הגבול של: ${none}. משאר היישובים: ${has}. כל נקודה במפה היא נסיעה שיוצאת מהיישוב שלה בדרך שבה נוסע הקו, ונעלמת אחרי 9 ק״מ; הקו שיוצא מהיישוב רחב יותר ככל שיש בו יותר נסיעות. סיבוב אחד הוא יום, והנקודות מפוזרות בו במרווחים שווים (בקובץ יש מספר, לא שעות). הספירה: נסיעות שעוצרות בתחנה בתוך גבול היישוב ומגיעות לעיר בלי החלפה, כולל רכבת; תחנת «להבים–רהט» נמצאת בתוך גבול להבים. משרד התחבורה, GTFS, ${day}.`,
+         en:`direct trips a day to Tel Aviv or Jerusalem leave from inside the limit of: ${none}. From the other towns: ${has}. Each dot on the map is one trip leaving its town along the way the line takes; it fades 9 km on, and the line leaving a town is wider the more trips it has. One loop is one day, with the dots spaced evenly over it (the file holds how many, not when). Counted: trips that call at a stop inside the town’s limit and reach the city without a change, trains included; the Lehavim–Rahat station stands inside Lehavim’s limit. Ministry of Transport, GTFS, ${day}.`}),
+     list=>({ar:`كل مربع هو مجموع أرض الصناعة داخل حدّ البلدة، مرسوم بمقياس الخريطة نفسه ومعلّق تحت اسمها. بالدونم: ${list}. المساحات من طبقات الفريق (ArcGIS).`,
+         he:`כל ריבוע הוא סך שטח התעשייה בתוך גבול היישוב, מצויר בקנה המידה של המפה ותלוי מתחת לשמו. בדונמים: ${list}. השטחים משכבות הצוות (ArcGIS).`,
+         en:`Each square is all the industrial land inside the town’s limit, drawn at the scale of the map and hung under its name. In dunams: ${list}. Areas from the team’s ArcGIS layers.`})],
  // the sentence under the number of a layer: b = the same share in the seven recognized Bedouin towns, n = the buildings counted
  cap:[(b,n)=>({ar:`من ${n} مبنى في القرى غير المعترف فيها ضمن 400 م من محطة باص فيها رحلة باليوم على الأقل، بخط مستقيم. في البلدات البدوية السبع المعترف فيها: ${b}%. كل دائرة محطة، وتكبر مع عدد الرحلات باليوم.`,
          he:`מתוך ${n} מבנים בכפרים הלא מוכרים נמצאים עד 400 מ׳ מתחנת אוטובוס שיש בה לפחות נסיעה אחת ביום, בקו אווירי. בשבע העיירות הבדואיות המוכרות: ${b}%. כל עיגול הוא תחנה, וגודלו לפי מספר הנסיעות ביום.`,
@@ -229,6 +241,17 @@ const TOK=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const BASE={dim:true,hill:false,wadi:false,sat:false,color:false,old:false}; let baseOpen=false, langOpen=false, wadiLoad=null, moved=false;   // moved: the reader has moved the map since its scale was last framed
 // the layers each scale has: 0 transit · 1 schools · 2 police · 3 parks · 4 industry. Sa'wa measures three of them itself (SM).
 const LVL=[[0,1,2,3,4],[0,1,2,3],[0,1,3]], SM={0:0,1:1,3:2}, LYL=[['ly-bus'],['ly-sch'],['ly-pol'],['ly-park','ly-park-d'],['ly-ind','ly-ind-d']];
+// The Naqab's own drawing of a number (a trial, 19.12.2026). Her brief: the number itself is seen on the map, town beside town, with no stops and no text to read.
+// Transit: every direct trip a day to Tel Aviv or to Jerusalem is one dot leaving its town along the way the line takes. A dot fades 9 km on, so the dots around a town
+// are that town's own, and a town with no direct trip stays still. One loop is one day; the file holds how many trips, not when, so the dots are spaced evenly over it.
+// A picture that stands still has to say the number too: over those same 9 km the way is drawn as a stem, as wide as the trips that leave on it (1 px for every 20 trips),
+// fading as the dots do. Past the stem the way is only a trace to where it leaves the Naqab, so a line passing a town's door is not read as a line that serves it.
+// Industry: all the industrial land inside a town's limit as one square at the scale of the map, hanging under the town's name.
+// The numbers and the ways: data/naqab_marks.json, which scripts/naqab_marks.py arranges from files already in data/. The 16 towns are the ones this page names
+// (Eilat and Mitzpe Ramon are not among them). The whole Naqab is too far to tell one town from the next, so these two drawings take their own frame, the towns (TB).
+// The homes are stitched in the same orange as the number, so the stitches rest while a number is drawn.
+const NQL=[['nq-way','nq-stem','nq-trip','nq-city'],null,null,null,['nq-sq']], TB=[[34.52,30.95],[35.23,31.52]], LOOP=36, SPEED=6, FADE=9, nqOn=()=>lv===0&&(ly===0||ly===4);
+let NQ=null, nqRun=false, nqAt=0;
 // The homes are drawn in cross-stitch on a square weave. WEAVE is the side of a square in metres at each step of the zoom, halving from one step to the next;
 // the last step, 0, has no weave: every home takes its own stitch. A step starts at zoom Z0 + its index, where its square is about five pixels wide.
 // CUM keeps, for each woven step, the running count of homes in the order its stitches are sewn (the entrance counts with it).
@@ -258,7 +281,7 @@ const SOFT={'text-halo-color':'rgba(13,13,13,.85)','text-halo-width':2.2,'text-h
 // One number and one sentence for what the map is drawing now; the strip at the end of the thread brings them out. With no layer open: the two marks of the map and how many
 // buildings stand outside every limit. A layer: the share of buildings in the unrecognized villages within reach of the service, beside the seven recognized Bedouin towns
 // (the industrial zones have no such number, only what the patches are).
-function caption(){ if(lv===2) return sawaCap(); if(ly<0) return PTS?{n:f0(PTS.length/2),t:S.draw}:''; if(ly===4) return {n:'',t:S.ind}; if(!DASH||ly>3) return ''; const k=['bus','school',null,'park'][ly], d=DASH.d.groups, s=DASH.s.groups,
+function caption(){ if(lv===2) return sawaCap(); if(ly<0) return PTS?{n:f0(PTS.length/2),t:S.draw}:''; if(nqOn()) return NQ?nqCap():''; if(ly===4) return {n:'',t:S.ind}; if(!DASH||ly>3) return ''; const k=['bus','school',null,'park'][ly], d=DASH.d.groups, s=DASH.s.groups,
     a=k?d.V_u.at[k]:s.unrecognized.station_pct_le2km, b=k?d.B.at[k]:s.arab_town.station_pct_le2km;
   return {n:a+'%', t:S.cap[ly](b,f0(d.V_u.n))}; }
 // The small drawing of a scale, in two marks: a line is a limit, a stitch (.st) is homes. Each one is computed from the data the map shows, not drawn by hand.
@@ -330,7 +353,8 @@ function addOld(){ map.addSource('old',{type:'raster',tiles:['https://palopenmap
 // One thing changes at a time and the map itself stays still. Any touch of the page ends it at once, and it is not played where motion is unwelcome.
 let intro=null; const KEY={a:false,b:false,n:0}, TL={lim:[600,2200],sew:[2600,7000]};
 // How bright the recognized limits are. With no layer open on the Naqab they are one of the two things drawn, so they are bright; an open layer makes them whisper.
-const limOp=()=>(lv===0?(ly<0?.8:.3):lv===1?.35:.7)*(intro?intro.L:1);
+const limOp=()=>nqOn()&&NQ?['case',['any',['in',['get','he'],['literal',NQ.towns.map(t=>t.he)]],['in',['get','en'],['literal',NQ.towns.map(t=>t.en)]]],.9,.14]   // a number is drawn on the 16 towns: their limits stand out and the others step back, so an empty limit is a town without the thing
+  :(lv===0?(ly<0?.8:.3):lv===1?.35:.7)*(intro?intro.L:1);
 function enter(){ if(lv||matchMedia('(prefers-reduced-motion:reduce)').matches){ introEnd(); return; }
   intro={t0:0,L:0,T:0,done:[]};
   const go=()=>{ if(!intro||intro.t0) return; intro.t0=performance.now(); requestAnimationFrame(introStep); };
@@ -351,8 +375,10 @@ function introEnd(){ const was=intro; intro=null; if(!PTS) return;   // pressed 
   paintKey(); }
 // The key: the two marks and what each one is. The number is every building outside every recognized limit (data/offmap_pts.json). Sa'wa has its own labels, so it has no key.
 function paintKey(){ const el=document.getElementById('key');
-  if(el.dataset.l!==L){ el.dataset.l=L; el.innerHTML=`<p><i></i><span>${T(S.key[0])}</span></p><p><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1l6 6M1 7l6-6"/></svg><b></b><span>${T(S.key[1])}</span></p>`; }
-  el.className=lv===2?'off':''; el.children[0].classList.toggle('in',KEY.a); el.children[1].classList.toggle('in',KEY.b&&KEY.n>0); el.querySelector('b').textContent=f0(KEY.n); }
+  if(el.dataset.l!==L){ el.dataset.l=L; el.innerHTML=`<p><u></u><span></span></p><p><i></i><span>${T(S.key[0])}</span></p><p><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1l6 6M1 7l6-6"/></svg><b></b><span>${T(S.key[1])}</span></p>`; }
+  const [nk,ka,kb]=el.children, nq=nqOn()&&!!NQ;   // the first line is the mark of the Naqab's own drawing (a dot is a trip, a square is land); it is there only while one is open
+  nk.classList.toggle('in',nq); if(nq){ nk.firstChild.className=ly===0?'d':''; nk.lastChild.textContent=T(S.nqk[ly===0?0:1]); }
+  el.className=lv===2?'off':''; ka.classList.toggle('in',KEY.a); kb.classList.toggle('in',KEY.b&&KEY.n>0&&!nqOn()); el.querySelector('b').textContent=f0(KEY.n); }
 function render(){
   document.documentElement.lang=L; document.documentElement.dir=L==='en'?'ltr':'rtl';
   renderBase(); paintKey(); { const a=document.getElementById('nmAdd'); if(a) a.lastElementChild.textContent=T(S.add); }
@@ -388,28 +414,33 @@ function setLang(l){ L=l; langOpen=false; try{localStorage.setItem('offmap-lang'
 // A scale keeps the open layer if it has it, so the same question can be followed from the whole Naqab down to one village. With none open, none opens,
 // except in Sa'wa, which always measures one thing. A second press on the open layer closes it, and the map goes back to the limits and the homes alone.
 function setLevel(i){ introEnd(); lv=i; more=why=false; if(lv===2?!LVL[2].includes(ly):ly>=0&&!LVL[lv].includes(ly)) ly=LVL[lv][0]; if(ly in SM) sm=SM[ly]; render(); apply(); view(); }
-function setLayer(k){ introEnd(); ly=k===ly&&lv<2?-1:k; if(ly in SM) sm=SM[ly]; render(); apply(); if(lv===2) view(); }
+function setLayer(k){ introEnd(); const was=nqOn(); ly=k===ly&&lv<2?-1:k; if(ly in SM) sm=SM[ly]; render(); apply(); if(lv===2||was!==nqOn()) view(); }
 // each scale has its own frame
 function view(){ if(!map) return; moved=false; OFF=0; map.once('moveend',room);   // a fresh frame; if a band is still out, the map makes room for it again once it has arrived
-  if(lv===0) map.fitBounds(NB,{padding:pad(200),duration:1100});
+  if(lv===0) map.fitBounds(nqOn()?TB:NB,{padding:pad(200),duration:1100});   // the whole Naqab; the towns, while a number is drawn on them
   else if(lv===1) map.flyTo({...HOME,duration:1200});
   else if(SW) map.fitBounds(SW.bb,{padding:pad(300),duration:1100,maxZoom:15}); }
 // Names in the language of the page. A name whose Arabic spelling is still in doubt carries its question mark on the map.
 function labels(){ if(!map||!map.getLayer('vil')) return; const q=L==='en'?'':(L==='ar'?' ؟':' ?'), nm=['concat',['get',L],['case',['==',['get','ok'],0],q,'']];
   ['b45-v','b45-w','b45-h','b45-p'].forEach(id=>map.setLayoutProperty(id,'text-field',nm)); map.setLayoutProperty('towns','text-field',['get',L]);
-  map.setLayoutProperty('vil','text-field',['get',L]); swText(); }
+  map.setLayoutProperty('vil','text-field',['get',L]); if(map.getLayer('nq-city')) map.setLayoutProperty('nq-city','text-field',['get',L]); swText(); }
 // 1 the Naqab: the open layer over the recognized limits · 2 the villages: the same layer, every home off the map and the villages' names · 3 Sa'wa up close
 function apply(){ if(!map||!map.getLayer('vil')) return; const v=(ids,on)=>ids.forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none'));
   const ng=lv===0, vl=lv===1, st=lv===2;
   // the checked names of the places: on the Naqab and on the villages map they wait until the map is close (names do not grow, more of them come in), around Sa'wa they are all there
   v(B45,true); B45.forEach(id=>map.setLayerZoomRange(id,st?(ZMIN[id]||0):11,24));
-  v(NOWL,st); v(ST,!st); v(['vil'],vl); if(!st) weave(vl?HOME.zoom:undefined);   // the homes are stitched on the Naqab and on the villages; Sa'wa draws its own buildings
+  v(NOWL,st); v(ST,!st&&!nqOn()); v(['vil'],vl); if(!st) weave(vl?HOME.zoom:undefined); if(nqOn()) v(ST,false);   // the homes are stitched on the Naqab and on the villages; Sa'wa draws its own buildings
   ground();
   // far out the roads only whisper, so the layer is the one thing that stands out
   v(ROADS.filter(id=>id!=='rd-major'),!ng); map.setPaintProperty('rd-major','line-opacity',ng?.3:1);
   map.setPaintProperty('off-line','line-opacity',limOp());
-  if(!st&&ly>=0&&!LY) loadLayers().then(()=>apply()).catch(e=>console.error(e));   // the layers' files are fetched the first time one is opened
-  if(LY){ v(LYL.flat(),false); if(!st&&ly>=0) v(LYL[ly],true); }
+  if(!st&&ly>=0&&!LY) loadLayers().then(()=>{ render(); apply(); }).catch(e=>console.error(e));   // the layers' files are fetched the first time one is opened
+  if(LY){ const nq=nqOn()&&NQL[ly]; v(LYL.flat(),false); v(NQL.flat().filter(Boolean),false); if(!st&&ly>=0) v(nq||LYL[ly],true);
+    // on the Naqab the transit and the industry are drawn as numbers: the stops and the patches stay off, the trips leave, and a town's name stands above its square
+    // and every one of the 16 names has to be there to be compared: a name may step to any side of its point (only above or beside it where a square hangs under it)
+    trips(!!nq&&ly===0); const tw=(k,x)=>map.setLayoutProperty('towns',k,x);
+    tw('text-variable-anchor',!nq?undefined:ly===4?['bottom','bottom-left','bottom-right','left','right']:['top','bottom','left','right','top-left','top-right','bottom-left','bottom-right']);
+    tw('text-radial-offset',nq?.35:undefined); tw('text-padding',nq?1:4); tw('text-allow-overlap',!!nq); }   // where no side is free the name is written all the same: a town is not left out of a comparison
   if(st&&!SW) loadSawa().then(()=>{ render(); apply(); view(); }).catch(e=>{ console.error(e); cap.innerHTML=`<span>${T(S.fail)}</span>`; });
   if(!SW) return;
   v(SWL,st); if(!st) return;
@@ -475,7 +506,7 @@ async function init(){
   map.addLayer({id:'towns',type:'symbol',source:'towns',layout:{'text-field':['get','ar'],'text-font':['Noto Sans Regular'],'text-size':11,'text-padding':4},
     paint:{'text-color':'#8a8a86',...SOFT}});
   // every home outside the limits: stitched on demand, one step of the weave at a time (weave(), below)
-  PTS=pts; map.on('moveend',()=>weave()); map.on('movestart',e=>{ if(e.originalEvent) moved=true; });
+  PTS=pts; map.on('moveend',()=>{ weave(); if(nqOn()) ST.forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility','none')); });   // a closer weave adds its own layer: it rests too while a number is drawn map.on('movestart',e=>{ if(e.originalEvent) moved=true; });
   // around Sa'wa only: its two names in the form today's maps give them, beside the checked spelling
   map.addSource('b45',{type:'geojson',data:names});
   const has=['all',HAS,['in',['get','en'],SAWA]], nowCol=['case',['==',['get','nc'],'b'],SAND,'#e9e6df'];
@@ -608,7 +639,7 @@ function loadSawa(){ if(swLoad) return swLoad;
 // The layers the Naqab and the villages share, each in one flat colour and one shape:
 // a circle is a bus stop (larger with more trips a day), a square an elementary school, a triangle the police, a green dot a park, a pale patch an industrial zone.
 function loadLayers(){ if(lyLoad) return lyLoad; const g=f=>fetch('data/'+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
-  return lyLoad=Promise.all([g('transit_stops.geojson'),g('services_points.geojson'),g('safety_points.geojson'),g('parks_actual.geojson'),g('arabb_industrial.geojson'),g('jewishh_industrial.geojson')]).then(([bus,svc,saf,p,a,j])=>{
+  return lyLoad=Promise.all([g('transit_stops.geojson'),g('services_points.geojson'),g('safety_points.geojson'),g('parks_actual.geojson'),g('arabb_industrial.geojson'),g('jewishh_industrial.geojson'),g('naqab_marks.json')]).then(([bus,svc,saf,p,a,j,nq])=>{
     const F=x=>({type:'FeatureCollection',features:x}), hid={visibility:'none'}, add=l=>map.addLayer(l,'now-dot');   // under the names, over the homes
     // a park or a small zone is too small to see from far away: one dot for each until the map is close enough to draw its shape
     const cen=f=>{ const q=f.geometry, r=q.type==='Polygon'?q.coordinates[0]:q.coordinates[0][0], n=r.length-1; let x=0,y=0; for(let i=0;i<n;i++){ x+=r[i][0]; y+=r[i][1]; }
@@ -627,8 +658,40 @@ function loadLayers(){ if(lyLoad) return lyLoad; const g=f=>fetch('data/'+f).the
       'circle-radius':['interpolate',['linear'],['zoom'],7,['+',.6,['*',.05,['sqrt',['get','t']]]],13,['+',1.5,['*',.32,['sqrt',['get','t']]]]]}});
     add({id:'ly-sch',type:'symbol',source:'ly-sch',layout:{...hid,'icon-image':'sq','icon-size':['interpolate',['linear'],['zoom'],7,.22,13,.6],'icon-allow-overlap':true}});
     add({id:'ly-pol',type:'symbol',source:'ly-pol',layout:{...hid,'icon-image':'tri','icon-size':['interpolate',['linear'],['zoom'],7,['case',big,.42,.26],12,['case',big,.75,.45]],'icon-allow-overlap':true}});
+    // the Naqab's own drawings: the ways, the dots that leave on them (trips(), below), and the squares of land
+    NQ=nq; const kd=(a,b)=>Math.hypot((b[0]-a[0])*Math.cos((a[1]+b[1])/2*Math.PI/180),b[1]-a[1])*111.19, ft=(g,q={})=>({type:'Feature',geometry:g,properties:q});
+    nq.ways.forEach((w,i)=>{ w.s=[0]; for(let k=1;k<w.p.length;k++) w.s.push(w.s[k-1]+kd(w.p[k-1],w.p[k])); w.len=Math.min(w.s[w.s.length-1],FADE); w.f=i*.618%1; });
+    src('nq-way',F(nq.ways.map(w=>ft({type:'LineString',coordinates:w.p})))); src('nq-trip',F([]));
+    // the stem: the way as far as the fade goes, cut at that distance
+    const stem=w=>{ const q=[w.p[0]]; for(let k=1;k<w.p.length;k++){ if(w.s[k]<=w.len){ q.push(w.p[k]); continue; } const u=(w.len-w.s[k-1])/(w.s[k]-w.s[k-1]), a=w.p[k-1], b=w.p[k];
+        q.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]); break; } return ft({type:'LineString',coordinates:q},{n:w.n}); };
+    map.addSource('nq-stem',{type:'geojson',lineMetrics:true,data:F(nq.ways.map(stem))});
+    // a square of the land's own area in metres, its top edge through the town's point (1 dunam = 1,000 m²)
+    src('nq-sq',F(nq.towns.filter(t=>t.ind>0).map(t=>{ const h=Math.sqrt(t.ind*1000)/2/111190, w=h/Math.cos(t.c[1]*Math.PI/180), [x,y]=t.c;
+      return ft({type:'Polygon',coordinates:[[[x-w,y],[x+w,y],[x+w,y-2*h],[x-w,y-2*h],[x-w,y]]]}); })));
+    add({id:'nq-way',type:'line',source:'nq-way',layout:hid,paint:{'line-color':'#f76225','line-opacity':.2,'line-width':.7}});   // the ways are in the number's colour: on this page a pale line is a limit
+    add({id:'nq-stem',type:'line',source:'nq-stem',layout:hid,paint:{'line-width':['max',.8*BIG,['*',.05*BIG,['get','n']]],
+      'line-gradient':['interpolate',['linear'],['line-progress'],0,'rgba(247,98,37,.85)',1,'rgba(247,98,37,0)']}});
+    add({id:'nq-sq',type:'fill',source:'nq-sq',layout:hid,paint:{'fill-color':'#f76225'}});
+    add({id:'nq-trip',type:'circle',source:'nq-trip',layout:hid,paint:{'circle-color':'#f76225','circle-radius':2.4*BIG,'circle-opacity':['get','o']}});
+    // where the ways leave the Naqab, the cities they go to: written just outside the outline, over the dark
+    src('nq-city',F(nq.exits.map(e=>ft({type:'Point',coordinates:e.c},Object.fromEntries(['ar','he','en'].map(l=>[l,e.d.map(d=>S.city[d][l]).join(' · ')]))))));
+    map.addLayer({id:'nq-city',type:'symbol',source:'nq-city',layout:{...hid,'text-field':['get',L],'text-font':['Noto Sans Regular'],'text-size':11,'text-anchor':'bottom','text-offset':[0,-.4],'text-allow-overlap':true,'text-ignore-placement':true},   // a city's name never costs a town its name
+      paint:{'text-color':'#e9e6df',...SOFT}});
     map.moveLayer('towns','now-dot');   // the towns' names stay readable over the layer
     LY=1; }); }
+// The dots of the direct trips. At a moment t (seconds) the i-th of a way's n trips has been s km on its way; it is drawn while s is inside the fade, paler as it goes.
+function drawTrips(t){ const out=[]; NQ.ways.forEach(w=>{ const gap=LOOP/w.n; for(let i=0;i<w.n;i++){ const s=((t-(i+w.f)*gap)%LOOP+LOOP)%LOOP*SPEED; if(s>w.len) continue;
+      let k=1; while(k<w.s.length-1&&w.s[k]<s) k++; const a=w.p[k-1], b=w.p[k], u=(s-w.s[k-1])/((w.s[k]-w.s[k-1])||1);
+      out.push({type:'Feature',geometry:{type:'Point',coordinates:[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]},properties:{o:Math.min(1,1.6*(1-s/w.len))}}); } });
+  map.getSource('nq-trip').setData({type:'FeatureCollection',features:out}); }
+// They move only while the transit is open on the Naqab. Where the reader asked for less motion, one still moment is drawn instead.
+function trips(on){ if(!NQ) return; if(on&&matchMedia('(prefers-reduced-motion: reduce)').matches){ nqRun=false; drawTrips(LOOP*.37); return; }
+  if(on===nqRun) return; nqRun=on; if(on) requestAnimationFrame(function step(now){ if(!nqRun) return; requestAnimationFrame(step); if(now-nqAt>=33){ nqAt=now; drawTrips(now/1000); } }); }
+// What the strip brings out for the two drawings: the towns in order, each with its number, read from the same file the map draws.
+function nqCap(){ const by=k=>[...NQ.towns].sort((a,b)=>k(b)-k(a)), sep=T(S.sep), tr=t=>t.ta+t.jm, d=String(NQ.date||'');
+  if(ly===0) return {n:'0',t:S.nq[0](NQ.towns.filter(t=>!tr(t)).map(T).join(sep), by(tr).filter(tr).map(t=>`${T(t)} ${tr(t)}`).join(sep), `${d.slice(6,8)}.${d.slice(4,6)}.${d.slice(0,4)}`)};
+  return {n:'',t:S.nq[1](by(t=>t.ind).map(t=>`${T(t)} ${f0(t.ind)}`).join(sep))}; }
 // The GIFs the team already made, one at a time. It opens on the one that shows the layer on the map.
 const GIFS=['00-layer-on-layer','01-homes-off-the-map','02-new-localities-since-1948','03-business-tax','03-industrial-land','04-bus-stop-walking-distance','05-bagrut-university','05-elementary-school-1km',
             '05-sport-facilities-per-youth','05-sport-facility-1km','05b-parks-paper-vs-ground','06-lethal-violence','06-police-station-2km','07-no-approved-plan'];

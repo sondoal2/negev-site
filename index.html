@@ -26,6 +26,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 /* The map fills the page, and nothing on it sits in a card or on paper. Everything is drawn in light on the dark ground, like the map itself:
    the name down the edge like the spine of a book, three small drawings for the three scales, and under the open one its layers, hanging by a thread.
    Each drawing is the thing itself, in two marks: a line is a limit someone drew, a cross-stitch is homes.
+   On the map the Naqab has a third mark, the thread: a place a direct bus leaves is tied to Be'er Sheva, by a thread that is wider the more buses its homes can walk to.
    The Naqab is a line alone. The unrecognized villages are stitches with no line around them. Sa'wa is a line with its stitches inside, and larger, because it is closer.
    The open scale is lit, its stitches take the accent, and its light rises and falls slowly; the others wait in grey.
    The words stay level: Arabic joins its letters, so it is neither stacked letter by letter nor turned on its side. */
@@ -99,16 +100,18 @@ html[dir=ltr] #menu{direction:ltr}
 #map{position:fixed;inset:0}
 /* only a failure to load is ever written here */
 #cap{position:fixed;left:14px;bottom:14px;z-index:10;background:#000;border:1px solid var(--line);padding:12px 16px;font-size:var(--t2)} #cap:empty{display:none}
-/* the key, at the foot of the map: the two marks the map is drawn in and what each one is. A line is a limit, a stitch is homes, and how many.
-   It comes in with the marks themselves when the page opens, and it has no edge, like the corners. */
-#key{position:fixed;left:16px;bottom:14px;z-index:10;display:flex;flex-direction:column;gap:4px;font-size:var(--t2);line-height:1.4;color:#c9c7c1;pointer-events:none;text-shadow:0 0 3px var(--ink),0 0 6px var(--ink)}
+/* the key, at the foot of the map: the marks the open scale is drawn in and what each one is. On the Naqab: the thread, the villages no thread reached, the places not counted yet.
+   On the villages: a line is a limit, a stitch is homes, and how many. It comes in with the marks themselves when the page opens, and it has no edge, like the corners. */
+#key{position:fixed;left:16px;bottom:14px;z-index:10;max-width:calc(100vw - 26px);display:flex;flex-direction:column;gap:4px;font-size:var(--t2);line-height:1.4;color:#c9c7c1;pointer-events:none;text-shadow:0 0 3px var(--ink),0 0 6px var(--ink)}
 #key.off,#cap:not(:empty)+#key{display:none}
-#key::before{content:"";position:fixed;left:0;bottom:0;z-index:-1;width:330px;height:120px;background:radial-gradient(ellipse 100% 100% at 0 100%,rgba(13,13,13,.92) 0,rgba(13,13,13,0) 100%)}
+#key::before{content:"";position:fixed;left:0;bottom:0;z-index:-1;width:400px;height:140px;background:radial-gradient(ellipse 100% 100% at 0 100%,rgba(13,13,13,.92) 0,rgba(13,13,13,0) 100%)}
 #key p{display:flex;align-items:center;gap:8px;margin:0;opacity:0;transition:opacity .9s}
 #key p.in{opacity:1}
 #key i{flex:0 0 auto;width:14px;border-top:1.2px solid var(--bone)}
 #key svg{flex:0 0 auto;width:14px;height:9px;overflow:visible} #key path{fill:none;stroke:var(--sand);stroke-width:1.5}
+#key .th path{stroke:var(--bone);stroke-width:1.8;opacity:.6} #key .th circle{fill:#fff} #key .q path{stroke:var(--concrete)}
 #key b{font-family:"Jost",sans-serif;font-weight:800;color:var(--bone);font-variant-numeric:tabular-nums}
+#key span span{display:inline-block}   /* where a line of the key has to break, it breaks between its two clauses */
 .maplibregl-ctrl-scale{background:rgba(0,0,0,.65)!important;color:var(--bone)!important;border-color:var(--bone)!important;font-family:"Jost",sans-serif;font-size:var(--t1)}
 .maplibregl-popup-content{background:rgba(13,13,13,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--bone);border-radius:0;border-top:1px solid rgba(233,230,223,.3);padding:0;font-family:var(--font);box-shadow:none}
 .maplibregl-popup-tip{display:none}
@@ -135,8 +138,8 @@ dialog.wide{max-width:1040px} dialog.wide .in{max-height:86vh}
 @media (max-width:820px){ #slips{right:8px;grid-template-columns:max-content repeat(3,58px) max-content;column-gap:5px} #base{left:6px}
   #menu{right:-8px;padding-inline:10px}
   .bs{padding-top:76px}   /* the ground's switches start below the row of small maps and clear of the languages; their thread still runs up to the icon */
-  .lg,.lg .alt{flex-direction:column}
-  #key{left:10px;bottom:48px} }   /* no room beside the letter here, so the other two languages come out under it */
+  .lg,.lg .alt{flex-direction:column}   /* no room beside the letter here, so the other two languages come out under it */
+  #key{left:10px;bottom:48px;max-width:calc(100vw - 144px)} }   /* above the line of credits, and no wider than the room the scale bar leaves beside it */
 </style>
 </head>
 <body>
@@ -156,9 +159,25 @@ const S={
  base:{ar:'الأرضية',he:'מפת הבסיס',en:'Base map'}, bs:{dim:{ar:'تعتيم خارج النقب',he:'עמעום מחוץ לנגב',en:'Dim outside the Naqab'},hill:{ar:'التضاريس',he:'טופוגרפיה',en:'Terrain'},wadi:{ar:'الوديان',he:'ואדיות',en:'Wadis'},
      sat:{ar:'تصوير جوي',he:'תצלום אוויר',en:'Aerial photo'},color:{ar:'بالألوان',he:'בצבע',en:'In colour'}}, gif:{ar:'الخرائط المتحركة',he:'המפות המונפשות',en:'the animated maps'},
  fs:{ar:'ملء الشاشة',he:'מסך מלא',en:'Full screen'}, fsx:{ar:'الخروج من ملء الشاشة',he:'יציאה ממסך מלא',en:'Exit full screen'},
- // the key at the foot of the map (the line, the stitch), and the door at the end of the thread
+ // the key at the foot of the map on the villages (the line, the stitch), and the door at the end of the thread
  key:[{ar:'حدّ بلدة معترف فيها',he:'גבול יישוב מוכר',en:'limit of a recognized locality'},{ar:'مبنى خارج كل حدّ',he:'מבנים מחוץ לכל גבול',en:'buildings outside every limit'}],
  out:{ar:'قارن بنفسك',he:'השוו בעצמכם',en:'Compare for yourself'},
+ // the key of the Naqab's own drawing: the thread (h = Be'er Sheva in the language of the page), the villages no thread reached, the places whose buses are not counted yet
+ nkey:[h=>({ar:`خيط: باص مباشر إلى ${h} · الأعرض = باصات أكثر لبيوت أكثر`,he:`חוט: אוטובוס ישיר ל${h} · רחב יותר = יותר אוטובוסים ליותר בתים`,en:`thread: a direct bus to ${h} · wider = more buses for more homes`}),
+       {ar:'قرية بلا خيط: لا محطة باص على مسافة مشي',he:'כפרים בלי חוט: אין תחנת אוטובוס במרחק הליכה',en:'villages with no thread: no bus stop within a walk'},
+       {ar:'لم تُحسب بعد',he:'טרם חושבו',en:'not computed yet'}],
+ // its sentence behind "more", under the number of villages with no thread: n = their buildings, q = the places not counted yet, h = Be'er Sheva, d = the day of the timetable
+ ncap:(n,q,h,d)=>({ar:`قرية غير معترف فيها بلا خيط: أقل من 1% من مبانيها (${n} مبنى) ضمن 400 م من محطة باص، بخط مستقيم. الخيط يربط البلدة أو القرية ب${h} إن خرجت منها رحلة مباشرة (GTFS، ${d})؛ عرضه عدد رحلاتها المباشرة باليوم مضروباً في حصة مبانيها ضمن 400 م من محطة، وكل نبضة رحلة مباشرة، واليوم كله يمرّ في ${DAY} ثانية.`+(q?` ${q} بالرمادي لم تُحسب بعد.`:''),
+          he:`כפרים לא מוכרים בלי חוט: פחות מ-1% מהמבנים שלהם (${n} מבנים) נמצאים עד 400 מ׳ מתחנת אוטובוס, בקו אווירי. החוט קושר עיירה או כפר ל${h} אם יוצאת מהם נסיעה ישירה (GTFS, ${d}); רוחבו: מספר הנסיעות הישירות ביום כפול שיעור המבנים עד 400 מ׳ מתחנה, כל פעימה היא נסיעה ישירה, והיום כולו עובר ב-${DAY} שניות.`+(q?` ${q} באפור טרם חושבו.`:''),
+          en:`unrecognized villages with no thread: fewer than 1% of their buildings (${n} in all) stand within 400 m of a bus stop, in a straight line. A thread ties a town or village to ${h} if a direct trip leaves it (GTFS, ${d}); its width is the place’s direct trips a day times the share of its buildings within 400 m of a stop, every pulse is one direct trip, and the whole day passes in ${DAY} seconds.`+(q?` ${q} in grey are not computed yet.`:'')}),
+ // a place of the Naqab's drawing, on demand
+ np:{bus:h=>({ar:`باص مباشر إلى ${h}`,he:`אוטובוס ישיר ל${h}`,en:`Direct bus to ${h}`}), day:n=>({ar:`${n} ${n%100>=3&&n%100<=10?'رحلات':'رحلة'} باليوم`,he:`${n} נסיעות ביום`,en:`${n} trips a day`}),
+     min:m=>({ar:`أسرعها ${m} ${m%100>=3&&m%100<=10?'دقائق':'دقيقة'}`,he:`המהירה שבהן ${m} דקות`,en:`the fastest takes ${m} min`}),
+     none:{ar:'لا محطة على مسافة مشي',he:'אין תחנה במרחק הליכה',en:'no stop within a walk'}, wait:{ar:'لم تُحسب بعد',he:'טרם חושב',en:'not computed yet'},
+     near:{ar:'مبانٍ ضمن 400 م من محطة',he:'מבנים עד 400 מ׳ מתחנה',en:'buildings within 400 m of a stop'}, bld:{ar:'المباني',he:'מבנים',en:'buildings'}},
+ netSrc:{ar:'<li><b>النقب (1)، الغرز والخيوط:</b> كل بلدة أو قرية بدوية لها اسم غرزة واحدة، تكبر مع عدد مبانيها (Microsoft 5/2024). الخيط: من البلدة تخرج رحلات مباشرة إلى بئر السبع بلا تبديل، في يوم واحد (GTFS وزارة المواصلات، 17.11.2026)، من المحطات داخل حدّ البلدة فقط، فالعدد حدّ أدنى. عرض الخيط: الرحلات المباشرة باليوم مضروبة في حصة مباني البلدة ضمن 400 م من محطة باص (بخط مستقيم): تقدير لعدد الباصات المباشرة التي يصلها البيت مشياً. كل نبضة رحلة مباشرة، والرحلات موزّعة بالتساوي على اليوم. بلا خيط: أقل من 1% من المباني ضمن 400 م من أي محطة. بالرمادي: مبانٍ قرب محطة لكن رحلاتها المباشرة لم تُحسب بعد (القرية غير المعترف فيها لا حدّ لها تُعدّ المحطات داخله، وأبو تلول وكحلة محطاتهما خارج خط الحدّ). الخيوط أقواس مرسومة، لا مسار الباص. غير مرسومة هنا: المباني حول البلدات خارج الخط الأزرق، والتجمعات بلا اسم موثّق (10,161 مبنى).</li>',
+   he:'<li><b>הנגב (1), התפרים והחוטים:</b> לכל עיירה או כפר בדואי שיש לו שם תפר אחד, שגדל עם מספר המבנים (Microsoft 5/2024). החוט: מהיישוב יוצאות נסיעות ישירות לבאר שבע, בלי החלפה, ביום אחד (GTFS משרד התחבורה, 17.11.2026), מתחנות שבתוך גבול היישוב בלבד, ולכן המספר הוא רף תחתון. רוחב החוט: הנסיעות הישירות ביום כפול שיעור מבני היישוב עד 400 מ׳ מתחנת אוטובוס (בקו אווירי): אומדן למספר האוטובוסים הישירים שבית מגיע אליהם ברגל. כל פעימה היא נסיעה ישירה, והנסיעות מפוזרות באופן שווה על פני היום. בלי חוט: פחות מ-1% מהמבנים נמצאים עד 400 מ׳ מתחנה כלשהי. באפור: מבנים ליד תחנה, אך הנסיעות הישירות טרם חושבו (לכפר לא מוכר אין גבול שבתוכו נספרות התחנות, ובאבו תלול ובכוחלה התחנות נמצאות מחוץ לקו הגבול). החוטים הם קשתות מצוירות, לא מסלול האוטובוס. לא מצוירים כאן: המבנים סביב העיירות מחוץ לקו הכחול, והריכוזים שאין להם שם מתועד (10,161 מבנים).</li>',
+   en:'<li><b>The Naqab (1), stitches and threads:</b> every Bedouin town or village that has a name takes one stitch, larger with more buildings (Microsoft 5/2024). A thread: direct trips leave the place for Beersheba with no transfer, on one weekday (Ministry of Transport GTFS, 17.11.2026), counted at the stops inside the place’s limit only, so the number is a lower bound. Its width: the direct trips a day times the share of the place’s buildings within 400 m of a bus stop (straight line): an estimate of how many direct buses a home can walk to. Every pulse is one direct trip, and the trips are spread evenly over the day. No thread: fewer than 1% of the buildings stand within 400 m of any stop. In grey: buildings near a stop, but their direct trips are not counted yet (an unrecognized village has no limit to count stops in, and in Abu Tlul and Kohle the stops stand outside the line of the limit). The threads are drawn arcs, not the route of the bus. Not drawn here: the buildings around the towns beyond the blue line, and the clusters with no documented name (10,161 buildings).</li>'},
  // the sentence under the number of a layer: b = the same share in the seven recognized Bedouin towns, n = the buildings counted
  cap:[(b,n)=>({ar:`من ${n} مبنى في القرى غير المعترف فيها ضمن 400 م من محطة باص فيها رحلة باليوم على الأقل، بخط مستقيم. في البلدات البدوية السبع المعترف فيها: ${b}%. كل دائرة محطة، وتكبر مع عدد الرحلات باليوم.`,
          he:`מתוך ${n} מבנים בכפרים הלא מוכרים נמצאים עד 400 מ׳ מתחנת אוטובוס שיש בה לפחות נסיעה אחת ביום, בקו אווירי. בשבע העיירות הבדואיות המוכרות: ${b}%. כל עיגול הוא תחנה, וגודלו לפי מספר הנסיעות ביום.`,
@@ -205,22 +224,26 @@ const BASE={dim:true,hill:false,wadi:false,sat:false,color:false}; let baseOpen=
 const LVL=[[0,1,2,3,4],[0,1,2,3],[0,1,3]], SM={0:0,1:1,3:2}, LYL=[['ly-bus'],['ly-sch'],['ly-pol'],['ly-park','ly-park-d'],['ly-ind','ly-ind-d']];
 // The homes are drawn in cross-stitch on a square weave. WEAVE is the side of a square in metres at each step of the zoom, halving from one step to the next;
 // the last step, 0, has no weave: every home takes its own stitch. A step starts at zoom Z0 + its index, where its square is about five pixels wide.
-// CUM keeps, for each woven step, the running count of homes in the order its stitches are sewn (the entrance counts with it).
-const WEAVE=[2880,1440,720,360,180,90,45,22.5,0], Z0=6.92, ST=WEAVE.map((s,k)=>'st'+k), KX=111320*Math.cos(31.2*Math.PI/180), KY=110540, CUM=[]; let PTS=null;
+const WEAVE=[2880,1440,720,360,180,90,45,22.5,0], Z0=6.92, ST=WEAVE.map((s,k)=>'st'+k), KX=111320*Math.cos(31.2*Math.PI/180), KY=110540; let PTS=null;
 const ROADS=['rd-minor','rd-mid','rd-major','rail','rd-ref'], B45=['b45-v','b45-wc','b45-w','b45-hc','b45-h','b45-pc','b45-p'], NOWL=['now-dot','now-lbl'],
       HIT=['b45-v','b45-w','b45-h','b45-p','b45-wc','b45-hc','b45-pc','now-dot','now-lbl'], ZMIN={'b45-w':9.4,'b45-h':9.4},
       SAWA=['literal',["Kh. Sa'wa","Tell Sa'wa"]];     // the two names that Sa'wa also shows in the form today's maps give them
 // ?sawa opens the page on Sa'wa, the third scale
 const SAW=new URLSearchParams(location.search).has('sawa'), THRS=[400,1000,500], HOME={center:[34.96,31.225],zoom:10.15}, HAS=['!=',['get','now'],''], NB=[[34.2,29.45],[35.5,31.6]],
+      NETB=[[34.655,30.99],[35.165,31.43]],   // the frame of the Naqab's own drawing: every Bedouin town and village that has a name, and Be'er Sheva (data/net.json), with a little air
+      NETL=['net-th','net-pu','net-hub','net-x','net-xu','net-xq','net-lbl','net-hub-l'], DAY=30,   // its layers on the map, and the seconds a whole day of buses takes on it
       SWL=['sw-plot','sw-plot-l','sw-ring','sw-park','sw-park-l','sw-ray-0','sw-ray-1','sw-ray-2','sw-bld-0','sw-bld-1','sw-bld-2','sw-fp-0','sw-fp-1','sw-fp-2',
            'sw-svc','sw-ring-l','sw-ray-l','sw-plot-t','sw-park-t','sw-svc-l','sw-name'];
 let sm=0, SW=null, swLoad=null, LY=null, lyLoad=null; if(SAW){ lv=2; ly=0; }   // sm: Sa'wa's own measure, 0 bus · 1 school · 2 park
 // room for the corner: beside the map on a wide screen; on a phone above it, measured, so the map never slides under the small maps and their layers
-const pad=r=>innerWidth<820?{top:Math.min(Math.round(slips.getBoundingClientRect().bottom||200)+14,Math.round(innerHeight*.45)),bottom:44,left:16,right:16}:{top:40,bottom:40,left:40,right:r};
+const pad=(r,k)=>innerWidth<820?{top:Math.min(Math.round(slips.getBoundingClientRect().bottom||200)+14,Math.round(innerHeight*.45)),bottom:k?124:44,left:16,right:16}:{top:40,bottom:k?96:40,left:40,right:r},
+      npad=()=>pad(200,1);   // the Naqab's drawing leaves room at the foot for the lines of its key
 
 // One number and one sentence for the open layer; they wait behind "more". The same measure for every layer:
 // the share of buildings in the unrecognized villages within reach of the service, beside the seven recognized Bedouin towns.
-function caption(){ if(lv===2) return sawaCap(); if(!DASH||ly<0||ly>3) return ''; const k=['bus','school',null,'park'][ly], d=DASH.d.groups, s=DASH.s.groups,
+function caption(){ if(lv===2) return sawaCap();
+  if(!lv&&ly<0) return NET?{n:''+NET.d.sum.u,t:S.ncap(f0(NET.d.sum.u_n),NET.d.sum.q,T(NET.d.hub.name),NET.day)}:'';   // the Naqab's own drawing: the villages no thread reached
+  if(!DASH||ly<0||ly>3) return ''; const k=['bus','school',null,'park'][ly], d=DASH.d.groups, s=DASH.s.groups,
     a=k?d.V_u.at[k]:s.unrecognized.station_pct_le2km, b=k?d.B.at[k]:s.arab_town.station_pct_le2km;
   return {n:a+'%', t:S.cap[ly](b,f0(d.V_u.n))}; }
 // The small drawing of a scale, in two marks: a line is a limit, a stitch (.st) is homes. Each one is computed from the data the map shows, not drawn by hand.
@@ -280,34 +303,53 @@ function loadWadis(){ return wadiLoad=wadiLoad||fetch('data/wadis.geojson').then
 // and comes in black and white and darkened, so the data stays the light on the page; colour is one more switch.
 function addAerial(){ map.addSource('sat',{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery: Esri, Maxar, Earthstar Geographics'});
   map.addLayer({id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-1,'raster-brightness-max':.62,'raster-contrast':.12,'raster-fade-duration':250}},'hill'); }
-// The entrance. The page opens by drawing itself once, in about seven seconds, the way the GIF of exercise 1 does, but on the live map:
-// the ground, then the limits that were drawn (the line), then every home outside them (the stitch), sewn row by row while their number counts up.
-// One thing changes at a time and the map itself stays still. Any touch of the page ends it at once, and it is not played where motion is unwelcome.
-let intro=null; const KEY={a:false,b:false,n:0}, TL={lim:[600,2200],sew:[2600,7000]};
-// How bright the recognized limits are. With no layer open on the Naqab they are one of the two things drawn, so they are bright; an open layer makes them whisper.
-const limOp=()=>(lv===0?(ly<0?.8:.3):lv===1?.35:.7)*(intro?intro.L:1);
-function enter(){ if(lv||matchMedia('(prefers-reduced-motion:reduce)').matches){ introEnd(); return; }
-  intro={t0:0,L:0,T:0,done:[]};
+// The entrance. The page opens by drawing itself once, in about seven seconds, the way the GIF of exercise 1 does, but on the live map.
+// First the whole Naqab, and in it every Bedouin town and village that has a name, one stitch each, sewn from the north down: a small knot in a wide desert.
+// Then the map comes closer to them and the threads run, each from its place to Be'er Sheva. Last, the villages no thread reached take the accent.
+// One thing changes at a time. Any touch of the page ends it at once, and it is not played where motion is unwelcome.
+let intro=null, NET=null; const KEY={a:false,b:false}, TL={st:[500,1900],cam:[2100,3800],th:[3900,6300],gap:[6500,7400]};
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+// How bright the recognized limits are. On the Naqab they are not drawn: a place is one stitch there. On the villages they whisper under the homes.
+const limOp=()=>lv===0?0:lv===1?.35:.7;
+function enter(){ if(lv||ly>=0||calm()){ if(!lv&&!moved) map.fitBounds(NETB,{padding:npad(),duration:0}); introEnd(); return; }
+  intro={t0:0,cam:false}; stage(0,0,0);
   const go=()=>{ if(!intro||intro.t0) return; intro.t0=performance.now(); requestAnimationFrame(introStep); };
   map.once('idle',go); setTimeout(go,3500);   // it starts when the map has drawn its ground, or after a few seconds on a slow line
   ['pointerdown','wheel','keydown','touchstart'].forEach(t=>addEventListener(t,introEnd,{capture:true,passive:true,once:true})); }
 function introStep(now){ if(!intro) return; const t=now-intro.t0, c=([a,b])=>Math.max(0,Math.min(1,(t-a)/(b-a)));
-  intro.L=(x=>x*x*(3-2*x))(c(TL.lim)); intro.T=c(TL.sew);
-  map.setPaintProperty('off-line','line-opacity',limOp()); sew();
-  if(t<TL.sew[1]) requestAnimationFrame(introStep); else introEnd(); }
-// brings out the stitches sewn so far, in every step of the weave that is built, and counts the homes they hold in the step on screen
-function sew(){ const kz=Math.max(0,Math.min(WEAVE.length-2,Math.floor(map.getZoom()-Z0)));
-  CUM.forEach((cu,k)=>{ const to=Math.floor(intro.T*cu.length); for(let i=intro.done[k]||0;i<to;i++) map.setFeatureState({source:ST[k],id:i},{off:false}); intro.done[k]=to;
-    if(k===kz) KEY.n=to?cu[to-1]:0; });
-  KEY.a=intro.L>0; KEY.b=intro.T>0; paintKey(); }
-function introEnd(){ const was=intro; intro=null; if(!PTS) return;   // pressed before the data arrived: nothing is drawn yet, so there is nothing to finish
-  KEY.a=KEY.b=true; KEY.n=PTS.length/2;
-  if(was&&map){ CUM.forEach((cu,k)=>map.getSource(ST[k])&&map.removeFeatureState({source:ST[k]})); if(map.getLayer('off-line')) map.setPaintProperty('off-line','line-opacity',limOp()); }
+  if(!intro.cam&&t>=TL.cam[0]){ intro.cam=true; map.fitBounds(NETB,{padding:npad(),duration:TL.cam[1]-TL.cam[0]}); }
+  stage(c(TL.st),c(TL.th),(x=>x*x*(3-2*x))(c(TL.gap))); KEY.a=t>=TL.th[0]; KEY.b=t>=TL.gap[0]; paintKey();
+  if(t<TL.gap[1]) requestAnimationFrame(introStep); else introEnd(); }
+// x is true when a scale was pressed: the scale frames itself, so the map is not moved here
+function introEnd(x){ const was=intro; intro=null; if(!NET) return;   // pressed before the data arrived: nothing is drawn yet, so there is nothing to finish
+  KEY.a=KEY.b=true;
+  if(was&&map){ stage(1,1,1);
+    if(x!==true&&!(was.cam&&performance.now()-was.t0>=TL.cam[1])){ map.stop(); map.fitBounds(NETB,{padding:npad(),duration:0}); }   // the map had not come closer yet: it goes there at once
+    pulses(); }
   paintKey(); }
-// The key: the two marks and what each one is. The number is every building outside every recognized limit (data/offmap_pts.json). Sa'wa has its own labels, so it has no key.
-function paintKey(){ const el=document.getElementById('key');
-  if(el.dataset.l!==L){ el.dataset.l=L; el.innerHTML=`<p><i></i><span>${T(S.key[0])}</span></p><p><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1l6 6M1 7l6-6"/></svg><b></b><span>${T(S.key[1])}</span></p>`; }
-  el.className=lv===2?'off':''; el.children[0].classList.toggle('in',KEY.a); el.children[1].classList.toggle('in',KEY.b&&KEY.n>0); el.querySelector('b').textContent=f0(KEY.n); }
+// How much of the Naqab's drawing is out: a of its stitches are sewn (from the north down), the threads have run b of their way, each from its place towards Be'er Sheva,
+// and the places no thread reached have taken g of their colour: the accent where there is no stop to walk to, grey where the buses are not counted yet.
+// stage(1,1,1) is the drawing at rest, and it is how the layers are built.
+const thOp=k=>['interpolate',['linear'],['get','w'],.7,.85*k,7,.55*k];   // the ink of a thread: a hair is drawn fuller than a wide one, so it still reads over the roads
+const BONE=[233,230,223], mix=(A,B,t)=>`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`;
+function stage(a,b,g){ if(!NET||!map.getLayer('net-hub-l')) return; const N=NET.d.places.length, K=Math.round(a*N), hub=Math.min(1,a*6), lab=Math.min(1,b*4);
+  if(K!==NET.K){ NET.K=K; map.setFilter('net-x',K<N?['<',['get','o'],K]:null); }
+  if(b!==NET.b){ NET.b=b; map.getSource('net-th').setData({type:'FeatureCollection',features:NET.th.map(t=>{ const e=Math.max(0,Math.min(1,(b-t.dl)/.7))*(t.q.length-1), i=Math.floor(e), q=t.q.slice(0,i+1);
+      if(i<t.q.length-1){ const A=t.q[i], B=t.q[i+1]; q.push([A[0]+(B[0]-A[0])*(e-i),A[1]+(B[1]-A[1])*(e-i)]); }
+      return e>0?{type:'Feature',geometry:{type:'LineString',coordinates:q},properties:{w:t.w}}:null; }).filter(Boolean)}); }
+  if(g!==NET.g){ NET.g=g; map.setPaintProperty('net-x','icon-opacity',['case',['==',['get','k'],'t'],1,1-g]); ['net-xu','net-xq'].forEach(id=>map.setPaintProperty(id,'icon-opacity',g));
+    map.setPaintProperty('net-lbl','text-color',['match',['get','k'],'u',mix(BONE,NET.sand,g),'q',mix(BONE,[138,138,134],g),mix(BONE,BONE,0)]); }
+  if(hub!==NET.h){ NET.h=hub; ['circle-opacity','circle-stroke-opacity'].forEach(k=>map.setPaintProperty('net-hub',k,hub)); map.setPaintProperty('net-hub-l','text-opacity',hub); }
+  if(lab!==NET.l){ NET.l=lab; map.setPaintProperty('net-lbl','text-opacity',lab); } }
+// The key: the marks of the open scale and what each one is. On the Naqab: the thread, the villages no thread reached (how many), and the places whose buses are not counted yet.
+// On the villages: the line of a limit, and the stitch of a building outside every limit, with their number (data/offmap_pts.json). Sa'wa has its own labels, so it has no key.
+function paintKey(){ const el=document.getElementById('key'), sig=L+lv+(NET?1:0)+(PTS?1:0), X=c=>`<svg viewBox="0 0 8 8" class="${c}" aria-hidden="true"><path d="M1 1l6 6M1 7l6-6"/></svg>`;
+  if(el.dataset.l!==sig){ el.dataset.l=sig;
+    el.innerHTML=lv?`<p><i></i><span>${T(S.key[0])}</span></p><p>${X('')}<b>${PTS?f0(PTS.length/2):''}</b><span>${T(S.key[1])}</span></p>`
+      :NET?`<p><svg viewBox="0 0 14 8" class="th" aria-hidden="true"><path d="M0 7Q6 -2 14 3"/><circle cx="6.6" cy="2.2" r="1.5"/></svg><span>${T(S.nkey[0](T(NET.d.hub.name))).split(' · ').map((c,i,a)=>`<span>${c}${i<a.length-1?' ·':''}</span>`).join(' ')}</span></p>`+
+           `<p>${X('')}<b>${NET.d.sum.u}</b><span>${T(S.nkey[1])}</span></p>`+(NET.d.sum.q?`<p>${X('q')}<b>${NET.d.sum.q}</b><span>${T(S.nkey[2])}</span></p>`:''):''; }
+  el.className=lv===2?'off':'';
+  [...el.children].forEach((p,i)=>p.classList.toggle('in',lv?(i?!!PTS:true):(i?KEY.b:KEY.a))); }
 function render(){
   document.documentElement.lang=L; document.documentElement.dir=L==='en'?'ltr':'rtl';
   renderBase(); paintKey();
@@ -332,27 +374,29 @@ function render(){
 }
 function setLang(l){ L=l; langOpen=false; try{localStorage.setItem('offmap-lang',l);}catch(e){} render(); labels(); }
 // A scale keeps the open layer if it has it, so the same question can be followed from the whole Naqab down to one village. With none open, none opens,
-// except in Sa'wa, which always measures one thing. A second press on the open layer closes it, and the map goes back to the limits and the homes alone.
-function setLevel(i){ introEnd(); lv=i; more=false; if(lv===2?!LVL[2].includes(ly):ly>=0&&!LVL[lv].includes(ly)) ly=LVL[lv][0]; if(ly in SM) sm=SM[ly]; render(); apply(); view(); }
+// except in Sa'wa, which always measures one thing. A second press on the open layer closes it, and the map goes back to the scale's own drawing.
+function setLevel(i){ introEnd(true); lv=i; more=false; if(lv===2?!LVL[2].includes(ly):ly>=0&&!LVL[lv].includes(ly)) ly=LVL[lv][0]; if(ly in SM) sm=SM[ly]; render(); apply(); view(); }
 function setLayer(k){ introEnd(); ly=k===ly&&lv<2?-1:k; if(ly in SM) sm=SM[ly]; render(); apply(); if(lv===2) view(); }
 // each scale has its own frame
 function view(){ if(!map) return; moved=false;
-  if(lv===0) map.fitBounds(NB,{padding:pad(200),duration:1100});
+  if(lv===0) map.fitBounds(NETB,{padding:npad(),duration:1100});
   else if(lv===1) map.flyTo({...HOME,duration:1200});
   else if(SW) map.fitBounds(sm===2?SW.bbP:SW.bb,{padding:pad(300),duration:1100,maxZoom:15}); }
 // Names in the language of the page. A name whose Arabic spelling is still in doubt carries its question mark on the map.
 function labels(){ if(!map||!map.getLayer('vil')) return; const q=L==='en'?'':(L==='ar'?' ؟':' ?'), nm=['concat',['get',L],['case',['==',['get','ok'],0],q,'']];
   ['b45-v','b45-w','b45-h','b45-p'].forEach(id=>map.setLayoutProperty(id,'text-field',nm)); map.setLayoutProperty('towns','text-field',['get',L]);
-  map.setLayoutProperty('vil','text-field',['get',L]); swText(); }
-// 1 the Naqab: the open layer over the recognized limits · 2 the villages: the same layer, every home off the map and the villages' names · 3 Sa'wa up close
+  map.setLayoutProperty('vil','text-field',['get',L]); ['net-lbl','net-hub-l'].forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'text-field',['get',L])); swText(); }
+// 1 the Naqab: its places and their threads, and the open layer over them · 2 the villages: the same layer, every home off the map and the villages' names · 3 Sa'wa up close
 function apply(){ if(!map||!map.getLayer('vil')) return; const v=(ids,on)=>ids.forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none'));
   const ng=lv===0, vl=lv===1, st=lv===2;
   // the checked names of the places: on the villages map they wait until the map is close, around Sa'wa they are all there
   v(B45,!ng); B45.forEach(id=>map.setLayerZoomRange(id,vl?11:(ZMIN[id]||0),24));
-  v(NOWL,st); v(ST,!st); v(['vil'],vl); if(!st) weave(vl?HOME.zoom:undefined);   // the homes are stitched on the Naqab and on the villages; Sa'wa draws its own buildings
+  v(NOWL,st); v(ST,vl); v(['vil'],vl); if(vl) weave(HOME.zoom);   // the homes are stitched one by one on the villages only: the Naqab has one stitch for each place, and Sa'wa draws its own buildings
+  // the Naqab's own drawing. With a layer open its threads only whisper and their pulse stops; a town's quiet name is dropped where the drawing writes the place itself
+  v(NETL,ng); if(NET){ if(ng) map.setPaintProperty('net-th','line-opacity',thOp(ly<0?1:.25)); map.setFilter('towns',ng?NET.far:null); pulses(); }
   ground();
-  // far out the roads only whisper, so the layer is the one thing that stands out
-  v(ROADS.filter(id=>id!=='rd-major'),!ng); map.setPaintProperty('rd-major','line-opacity',ng?.3:1);
+  // far out the roads only whisper, so the threads and the open layer are what stands out
+  v(ROADS.filter(id=>id!=='rd-major'),!ng); map.setPaintProperty('rd-major','line-opacity',ng?.2:1);
   map.setPaintProperty('off-line','line-opacity',limOp());
   if(!st&&ly>=0&&!LY) loadLayers().then(()=>apply()).catch(e=>console.error(e));   // the layers' files are fetched the first time one is opened
   if(LY){ v(LYL.flat(),false); if(!st&&ly>=0) v(LYL[ly],true); }
@@ -377,7 +421,7 @@ function sources(){ const m=META||{now:{}}, n=m.now, rest=m.names-m.ver-m.q;
   src.className=''; src.innerHTML=`<h2>${T(S.sources)}<button onclick="src.close()" style="color:var(--bone);font-size:var(--t4);line-height:1">×</button></h2><div class="in">`+T({
    ar:`<ul><li><b>خريطة الأربعينات:</b> Survey of Palestine، سلسلة 1:100,000 (حكومة الانتداب؛ النسخة المعروضة فيها إضافات إسرائيلية بالبنفسجي من الخمسينات). ملك عام. البلاطات: Palestine Open Maps.</li><li><b>الأسماء:</b> قرأنا ${m.names} اسماً عن اللوحات وراجعنا كل اسم مرتين مقابل قصاصة من الأصل. الخريطة تكتب بالحرف اللاتيني بلا تشكيل، فلا تفرّق بين س/ص، ت/ط، د/ض، هـ/ح. لذلك: ${m.ver} اسماً تطابق كتابتها العربية المتداولة اليوم، ${rest} مقروءة عن الأصل وبانتظار تأكيد أهل المكان، و${m.q} عليها «؟». الموقع بدقة 500 م تقريباً. تركنا أسماء الأشخاص والعائلات والعشائر وأسماء القمم عن قصد. <a href="names.html">الجدول الكامل</a>.</li><li><b>خرائط اليوم:</b> الاسم الذي يعطيه OpenStreetMap (12/2026) للمَعلَم نفسه، مطابَقاً يدوياً. «بصيغة أخرى» (${n.b}) = تغيّر الجزء الخاص من الاسم أو تحرّف أو استُبدل: خربة سعوة ← חרבת סועה، تل سعوة ← תל ישוע. فحصنا المثالين على الخريطة الرسمية أيضاً (govmap، 12/2026): «חורבת סועה» و«תל ישוע»، أما القرية المعترف بها فمكتوبة «סעווה (מולדה)». «كما هي» (${n.a}) = الاسم نفسه، بالعربية أو بحروف عبرية أو بصيغته العبرية: خربة حورة ← חורה، بئر السبع ← באר שבע، تل عراد ← תל ערד. «بلا مقابل» (${n.none}) لا يعني أن المكان بلا اسم على كل الخرائط.</li><li><b>الحدود:</b> البلدات واللجان المحلية المعترف بها، מנהל התכנון (iplan).</li><li><b>البيوت:</b> Microsoft Building Footprints (5/2024): كل مبنى خارج كل حدّ معترف به. مرسومة غُرَزاً: الخريطة نسيج مربّعات، وكل مربّع فيه بيت واحد على الأقل يأخذ غرزة، وتشتدّ كلما زادت بيوته. المربّع 2.9 كم من بعيد، ويصغر للنصف مع كل درجة تقريب (360 م على خريطة القرى)، حتى يصير لكل بيت غرزته.</li><li><b>أسماء القرى اليوم:</b> أسماء الأماكن فقط، لا أسماء العائلات.</li><li><b>أعمال سابقة:</b> خريطة منتدى التعايش (Dukium، 2014)، NegevPulse (SCE، 2025)، «Off the Map» (HRW، 2008)، Emptied Lands (2018).</li><li>التضاريس: Mapterhorn · الوديان والطرق: OpenStreetMap · التصوير الجوي: Esri World Imagery.</li></ul>`,
    he:`<ul><li><b>מפת שנות ה-40:</b> Survey of Palestine, סדרת 1:100,000 (ממשלת המנדט; במהדורה המוצגת תוספות ישראליות בסגול משנות ה-50). נחלת הכלל. אריחים: Palestine Open Maps.</li><li><b>השמות:</b> קראנו ${m.names} שמות מהגיליונות ובדקנו כל שם פעמיים מול גזיר מהמקור. המפה כותבת באותיות לטיניות בלי סימני הבחנה, ולכן אינה מבדילה בין س/ص, ت/ط, د/ض, ه/ح. לכן: ${m.ver} שמות תואמים את הכתיב הערבי הנהוג היום, ${rest} נקראו מהמקור וממתינים לאישור מקומי, ועל ${m.q} יש "?". דיוק המיקום כ-500 מ׳. שמות אנשים, משפחות ושבטים ושמות פסגות הושמטו בכוונה. <a href="names.html">הטבלה המלאה</a>.</li><li><b>מפות היום:</b> השם ש-OpenStreetMap (12/2026) נותן לאותו אתר, בהתאמה ידנית. "בצורה אחרת" (${n.b}) = החלק הייחודי של השם שונה, שובש או הוחלף: ח'רבת סעווה ← חרבת סועה, תל סעווה ← תל ישוע. את שתי הדוגמאות בדקנו גם במפה הרשמית (govmap, 12/2026): "חורבת סועה" ו"תל ישוע", ואילו הכפר המוכר כתוב "סעווה (מולדה)". "כפי שהם" (${n.a}) = אותו שם, בערבית, באותיות עבריות או בצורתו העברית: ח'רבת חורה ← חורה, ביר א-סבע ← באר שבע, תל עראד ← תל ערד. "לא נמצאה מקבילה" (${n.none}) אינו אומר שלמקום אין שם באף מפה.</li><li><b>הגבולות:</b> יישובים וועדים מקומיים מוכרים, מנהל התכנון (iplan).</li><li><b>הבתים:</b> Microsoft Building Footprints (5/2024): כל מבנה מחוץ לכל גבול מוכר. הם מצוירים כתכים: המפה היא אריג של ריבועים, וכל ריבוע שיש בו לפחות בית אחד מקבל תך, בהיר יותר ככל שיש בו יותר בתים. צלע הריבוע 2.9 ק״מ מרחוק, והיא מתחלקת לשניים בכל דרגת התקרבות (360 מ׳ במפת הכפרים), עד שלכל בית תך משלו.</li><li><b>שמות הכפרים היום:</b> שמות מקום בלבד, לא שמות משפחה.</li><li><b>עבודות קודמות:</b> מפת פורום דו-קיום (2014), NegevPulse (SCE, 2025), "Off the Map" (HRW, 2008), Emptied Lands (2018).</li><li>טופוגרפיה: Mapterhorn · ואדיות ודרכים: OpenStreetMap · תצלום האוויר: Esri World Imagery.</li></ul>`,
-   en:`<ul><li><b>The 1940s map:</b> Survey of Palestine, 1:100,000 series (Mandate government; the edition shown carries Israeli additions in purple from the 1950s). Public domain. Tiles: Palestine Open Maps.</li><li><b>The names:</b> we read ${m.names} names off the sheets and checked each one twice against a crop of the original. The map writes in Latin letters without diacritics, so it cannot tell س from ص, ت from ط, د from ض or ه from ح. So: ${m.ver} names match the Arabic spelling in use today, ${rest} are read off the original and wait for a local reader, and ${m.q} carry a question mark. Positions are good to about 500 m. Names of persons, families and tribes, and peak names, were left out on purpose. <a href="names.html">The full table</a>.</li><li><b>Today’s maps:</b> the name OpenStreetMap (12/2026) gives the same feature, paired by hand. “Another form” (${n.b}) = the specific part of the name was changed, distorted or replaced: Kh. Sa'wa → Hurvat Soa, Tell Sa'wa → Tel Yeshua. We checked both on the official map too (govmap, 12/2026): “<bdi>חורבת סועה</bdi>” and “<bdi>תל ישוע</bdi>”, while the recognized village is written “<bdi>סעווה (מולדה)</bdi>”. “As they were” (${n.a}) = the same name, in Arabic, in Hebrew letters or in its Hebrew form: Kh. Hura → Hura, Beersheba → Be'er Sheva, Tell 'Urad → Tel Arad. “No counterpart found” (${n.none}) does not mean the place is nameless on every map.</li><li><b>The limits:</b> recognized localities and local committees, Israel Planning Administration (iplan).</li><li><b>The homes:</b> Microsoft Building Footprints (5/2024): every building outside every recognized limit. They are drawn as stitches: the map is a cloth of squares, and a square with at least one home in it takes one stitch, brighter where more homes share it. The square is 2.9 km from afar and halves with each zoom level (360 m on the villages map), until every home has its own stitch.</li><li><b>Village names today:</b> place names only, never family names.</li><li><b>Earlier work:</b> the Negev Coexistence Forum map (2014), NegevPulse (SCE, 2025), “Off the Map” (HRW, 2008), Emptied Lands (2018).</li><li>Terrain: Mapterhorn · wadis and roads: OpenStreetMap · aerial photograph: Esri World Imagery.</li></ul>`}).replace('</ul>',(T(S.lySrc)+T(S.swSrc))+'</ul>')+`</div>`;
+   en:`<ul><li><b>The 1940s map:</b> Survey of Palestine, 1:100,000 series (Mandate government; the edition shown carries Israeli additions in purple from the 1950s). Public domain. Tiles: Palestine Open Maps.</li><li><b>The names:</b> we read ${m.names} names off the sheets and checked each one twice against a crop of the original. The map writes in Latin letters without diacritics, so it cannot tell س from ص, ت from ط, د from ض or ه from ح. So: ${m.ver} names match the Arabic spelling in use today, ${rest} are read off the original and wait for a local reader, and ${m.q} carry a question mark. Positions are good to about 500 m. Names of persons, families and tribes, and peak names, were left out on purpose. <a href="names.html">The full table</a>.</li><li><b>Today’s maps:</b> the name OpenStreetMap (12/2026) gives the same feature, paired by hand. “Another form” (${n.b}) = the specific part of the name was changed, distorted or replaced: Kh. Sa'wa → Hurvat Soa, Tell Sa'wa → Tel Yeshua. We checked both on the official map too (govmap, 12/2026): “<bdi>חורבת סועה</bdi>” and “<bdi>תל ישוע</bdi>”, while the recognized village is written “<bdi>סעווה (מולדה)</bdi>”. “As they were” (${n.a}) = the same name, in Arabic, in Hebrew letters or in its Hebrew form: Kh. Hura → Hura, Beersheba → Be'er Sheva, Tell 'Urad → Tel Arad. “No counterpart found” (${n.none}) does not mean the place is nameless on every map.</li><li><b>The limits:</b> recognized localities and local committees, Israel Planning Administration (iplan).</li><li><b>The homes:</b> Microsoft Building Footprints (5/2024): every building outside every recognized limit. They are drawn as stitches: the map is a cloth of squares, and a square with at least one home in it takes one stitch, brighter where more homes share it. The square is 2.9 km from afar and halves with each zoom level (360 m on the villages map), until every home has its own stitch.</li><li><b>Village names today:</b> place names only, never family names.</li><li><b>Earlier work:</b> the Negev Coexistence Forum map (2014), NegevPulse (SCE, 2025), “Off the Map” (HRW, 2008), Emptied Lands (2018).</li><li>Terrain: Mapterhorn · wadis and roads: OpenStreetMap · aerial photograph: Esri World Imagery.</li></ul>`}).replace('</ul>',(T(S.netSrc)+T(S.lySrc)+T(S.swSrc))+'</ul>')+`</div>`;
   src.showModal(); }
 
 function style(){ return {version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
@@ -396,13 +440,13 @@ function style(){ return {version:8,glyphs:'https://tiles.openfreemap.org/fonts/
 async function init(){
   render();
   maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js', true);
-  map=new maplibregl.Map({container:'map',style:style(),...(lv===0?{bounds:NB,fitBoundsOptions:{padding:pad(200)}}:HOME),minZoom:6.5,maxPitch:0,attributionControl:{compact:true}});
+  map=new maplibregl.Map({container:'map',style:style(),...(lv===0?(calm()?{bounds:NETB,fitBoundsOptions:{padding:npad()}}:{bounds:NB,fitBoundsOptions:{padding:pad(200)}}):HOME),minZoom:6.5,maxPitch:0,attributionControl:{compact:true}});
   // Registered before anything asynchronous. 'style.load' fires once only, and isStyleLoaded() stays false for as long as tiles
   // are still coming in, so asking it after the data arrives can wait for ever on a slow connection: no layers, no names.
   const styleReady=new Promise(r=>{ map.once('style.load',r); const t=setInterval(()=>{ if(map.style&&map.style._loaded){ clearInterval(t); r(); } },250); });
   map.addControl(new maplibregl.ScaleControl({maxWidth:110,unit:'metric'}),'bottom-right');
   const get=f=>fetch('data/'+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
-  const [meta,names,off,pts,nafa]=await Promise.all([get('b1945_meta.json'),get('b1945.geojson'),get('official.geojson'),get('offmap_pts.json'),get('negev_nafa.geojson')]);
+  const [meta,names,off,pts,nafa,nt]=await Promise.all([get('b1945_meta.json'),get('b1945.geojson'),get('official.geojson'),get('offmap_pts.json'),get('negev_nafa.geojson'),get('net.json')]);
   META=meta; render();
   // the numbers behind "more" come from the dashboard's own files, so the two pages cannot disagree
   Promise.all([get('dash.json'),get('safety_stats.json')]).then(([d,s])=>{ DASH={d,s}; render(); }).catch(e=>console.error(e));
@@ -438,35 +482,86 @@ async function init(){
   map.addSource('vil',{type:'geojson',data:F(meta.villages.map(v=>P(v.c,{ar:v.name.ar,he:v.name.he,en:v.name.en,n:v.n,att:v.att})))});
   map.addLayer({id:'vil',type:'symbol',source:'vil',layout:{visibility:'none','text-field':['get','ar'],'text-font':['Noto Sans Bold'],'symbol-sort-key':['-',0,['get','n']],
     'text-size':['interpolate',['linear'],['sqrt',['get','n']],10,11,70,16],'text-max-width':9,'text-padding':3},paint:{'text-color':'#ffffff','text-halo-color':'#000','text-halo-width':2}});
+  net(nt,meta.towns);
   // Everything outside the Naqab is dimmed so the eye stays inside it. The Naqab here is the Be'er Sheva sub-district;
   // the veil lies over the data and the words too, heavy enough that only the Naqab is read; the ground's switches can lift it.
   const ng=nafa.features[0].geometry, holes=ng.type==='Polygon'?[ng.coordinates[0]]:ng.coordinates.map(q=>q[0]);
   map.addSource('dim',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]],...holes]}}});
   map.addLayer({id:'dim',type:'fill',source:'dim',paint:{'fill-color':'#0d0d0d','fill-opacity':.88}});
   const hit=e=>map.queryRenderedFeatures(e.point,{layers:HIT})[0];
-  map.on('click',e=>{ const f=hit(e); if(f) popup(f); });
-  map.on('mousemove',e=>{ map.getCanvas().style.cursor=hit(e)?'pointer':''; });
+  const place=e=>!lv&&!intro&&map.queryRenderedFeatures(e.point,{layers:['net-x']})[0];   // a stitch of the Naqab's drawing
+  map.on('click',e=>{ const n=place(e), f=!n&&hit(e); if(n) netPopup(n); else if(f) popup(f); });
+  map.on('mousemove',e=>{ map.getCanvas().style.cursor=place(e)||hit(e)?'pointer':''; });
   enter(); labels(); apply();
 }
 // Every home outside the limits, in cross-stitch. The map is a cloth with a square weave: a square with a home in it takes one stitch, brighter where more homes share it.
 // The weave halves with every zoom level, so a stitch stays between five and ten pixels wide; from zoom 14.9 on, every home has its own stitch, the size of a house.
 // A step is built the first time the map comes to rest near its zoom (and, on opening the villages, near the zoom of their frame), with the step on either side of it,
 // so the page opens with three of them, not all eight, and nothing is built while the map is in flight.
-function weave(zz){ if(lv>1||!PTS||!map.getLayer('now-dot')) return; const z=zz??map.getZoom(), F=a=>({type:'FeatureCollection',features:a});
+function weave(zz){ if(lv!==1||!PTS||!map.getLayer('now-dot')) return; const z=zz??map.getZoom(), F=a=>({type:'FeatureCollection',features:a});
   const X=(x,y,h,n)=>{ const a=h/KX, b=h/KY; return {type:'Feature',geometry:{type:'MultiLineString',coordinates:[[[x-a,y-b],[x+a,y+b]],[[x-a,y+b],[x+a,y-b]]]},properties:{n}}; };
   WEAVE.forEach((s,k)=>{ const id=ST[k], z0=Z0+k; if(map.getLayer(id)||(k&&z<z0-1.1)||(s&&z>=z0+1.6)) return;
     const m=new Map(), fs=[];
     if(s){ for(let i=0;i<PTS.length;i+=2){ const q=Math.floor(PTS[i]/1e5*KX/s)*1e4+Math.floor(PTS[i+1]/1e5*KY/s); m.set(q,(m.get(q)||0)+1); }
       // in the order a hand sews them: row by row from the north, one row leftwards and the next one back
-      const cs=[...m].map(([q,n])=>[Math.floor(q/1e4),q%1e4,n]).sort((a,b)=>b[1]-a[1]||(a[1]%2?a[0]-b[0]:b[0]-a[0])); let c=0; CUM[k]=cs.map(q=>c+=q[2]);
+      const cs=[...m].map(([q,n])=>[Math.floor(q/1e4),q%1e4,n]).sort((a,b)=>b[1]-a[1]||(a[1]%2?a[0]-b[0]:b[0]-a[0]));
       cs.forEach(([cx,cy,n])=>fs.push(X(34+(cx+.5)*s/KX,30+(cy+.5)*s/KY,s*.4,n))); }
     else for(let i=0;i<PTS.length;i+=2) fs.push(X(34+PTS[i]/1e5,30+PTS[i+1]/1e5,7,1));
     const top=Math.max(2,fs.map(f=>f.properties.n).sort((a,b)=>a-b)[Math.floor(fs.length*.9)]);   // nine squares in ten hold this many homes or fewer
-    map.addSource(id,{type:'geojson',data:F(fs),tolerance:0,generateId:true});   // a stitch's id is its place in the sewing order
+    map.addSource(id,{type:'geojson',data:F(fs),tolerance:0});
     map.addLayer({id,type:'line',source:id,...(k?{minzoom:z0}:{}),...(s?{maxzoom:z0+1}:{}),
-      paint:{'line-color':SAND,'line-opacity':['case',['boolean',['feature-state','off'],false],0,s?['interpolate',['linear'],['get','n'],1,.5,top,1]:.95],'line-width':['interpolate',['exponential',2],['zoom'],z0,1,z0+1,2,z0+3,s?2:5]}},
+      paint:{'line-color':SAND,'line-opacity':s?['interpolate',['linear'],['get','n'],1,.5,top,1]:.95,'line-width':['interpolate',['exponential',2],['zoom'],z0,1,z0+1,2,z0+3,s?2:5]}},
       map.getLayer('ly-ind')?'ly-ind':'now-dot');   // under the layer's marks and the names
-    if(intro&&s){ const from=Math.floor(intro.T*fs.length); for(let i=from;i<fs.length;i++) map.setFeatureState({source:id,id:i},{off:true}); intro.done[k]=from; } }); }   // not sewn yet
+  }); }
+// The Naqab as a network (data/net.json, built by scripts/net_threads.py): one stitch for every Bedouin town and village that has a name, larger with more buildings.
+// A place a direct bus leaves is tied to Be'er Sheva by a thread. Its width is the place's `reach`: its direct trips a day times the share of its buildings within 400 m
+// of a stop, an estimate of the direct buses a home can walk to; the widest is seven pixels and none is thinner than a hair. A thread is an arc, not the road
+// the bus takes: it bows a little to one side, the same side for all, so threads that come from one direction lie beside each other.
+// A village with no stop to walk to has no thread and takes the accent; a place whose direct trips are not counted yet waits in grey.
+function net(d,towns){ const F=a=>({type:'FeatureCollection',features:a}), G=(t,c,p)=>({type:'Feature',geometry:{type:t,coordinates:c},properties:p}), H=d.hub.c, B='now-dot',
+        m=(a,b)=>Math.hypot((a[0]-b[0])*KX,(a[1]-b[1])*KY), tied=d.places.filter(p=>p.k==='t'), top=Math.max(...tied.map(p=>p.reach));
+  const arc=a=>{ const ax=a[0]*KX, ay=a[1]*KY, bx=H[0]*KX, by=H[1]*KY, cx=(ax+bx)/2-(by-ay)*.16, cy=(ay+by)/2+(bx-ax)*.16, q=[];
+    for(let i=0;i<=32;i++){ const t=i/32, u=1-t; q.push([(u*u*ax+2*u*t*cx+t*t*bx)/KX,(u*u*ay+2*u*t*cy+t*t*by)/KY]); } return q; };
+  NET={d, K:-1, b:-1, g:-1, h:-1, l:-1, sand:[1,3,5].map(i=>parseInt(SAND.slice(i,i+2),16)), day:d.date.replace(/(\d{4})(\d\d)(\d\d)/,'$3.$2.$1'),
+    far:['!',['in',['get','en'],['literal',towns.filter(t=>m(t.c,H)<2000||d.places.some(p=>m(t.c,p.c)<2000)).map(t=>t.en)]]],
+    // of a thread. q: its arc · w: its width in pixels · n: its direct trips a day · tt: the seconds a pulse takes along it (nine kilometres a second)
+    // ph: where in its beat it starts, so the threads do not pulse together · dl: when its sewing starts in the entrance
+    th:tied.map((p,i)=>({q:arc(p.c), w:Math.max(.7,7*p.reach/top), n:p.trips, tt:Math.max(.7,Math.min(3.2,m(p.c,H)/9000)), ph:i*.618%1, dl:.3*i/Math.max(1,tied.length-1)}))};
+  // the stitch, in the three inks, each over a dark edge so it reads where threads pass under it
+  const img=(id,col)=>{ const c=document.createElement('canvas'); c.width=c.height=40; const k=c.getContext('2d'); k.lineCap='round';
+    [['#0d0d0d',9],[col,4.4]].forEach(([ink,w])=>{ k.strokeStyle=ink; k.lineWidth=w; k.beginPath(); k.moveTo(9,9); k.lineTo(31,31); k.moveTo(31,9); k.lineTo(9,31); k.stroke(); });
+    map.addImage(id,k.getImageData(0,0,40,40),{pixelRatio:2}); };
+  img('nx-b','#e9e6df'); img('nx-o',SAND); img('nx-g','#8a8a86');
+  map.addSource('net-th',{type:'geojson',data:F(NET.th.map(t=>G('LineString',t.q,{w:t.w})))}); map.addSource('net-pu',{type:'geojson',data:F([])});
+  map.addSource('net-pt',{type:'geojson',data:F(d.places.map(p=>G('Point',p.c,{k:p.k,n:p.n,o:p.o,share:p.share,trips:p.trips||0,min:p.min||0,ar:p.name.ar,he:p.name.he,en:p.name.en})))});
+  map.addSource('net-hub',{type:'geojson',data:F([G('Point',H,d.hub.name)])});
+  const far=(a,x,b)=>['interpolate',['linear'],['zoom'],7.5,['*',a,x],9.7,x,12.5,['*',b,x]], rn=['sqrt',['get','n']], sz=['interpolate',['linear'],rn,10,.8,135,1.7],
+        ic=(id,im,k)=>map.addLayer({id,type:'symbol',source:'net-pt',...(k?{filter:['==',['get','k'],k]}:{}),layout:{'icon-image':im,'icon-size':far(.42,sz,1.3),'icon-allow-overlap':true,'icon-ignore-placement':true},
+          paint:{'icon-opacity':k?1:['case',['==',['get','k'],'t'],1,0]}},B);
+  map.addLayer({id:'net-th',type:'line',source:'net-th',layout:{'line-cap':'round'},paint:{'line-color':'#e9e6df','line-opacity':thOp(1),'line-width':far(.45,['get','w'],1.5)}},B);
+  map.addLayer({id:'net-pu',type:'circle',source:'net-pu',paint:{'circle-radius':['interpolate',['linear'],['zoom'],7.5,1,9.7,1.9,12.5,2.6],'circle-color':'#ffffff','circle-opacity':.95}},B);
+  map.addLayer({id:'net-hub',type:'circle',source:'net-hub',paint:{'circle-radius':4.5,'circle-color':'#0d0d0d','circle-stroke-color':'#e9e6df','circle-stroke-width':1.5}},B);
+  ic('net-x','nx-b'); ic('net-xu','nx-o','u'); ic('net-xq','nx-g','q');
+  // the names, all in one size: where two collide the larger place keeps its name, and the rest come out as the map comes closer
+  const txt={'text-field':['get','ar'],'text-font':['Noto Sans Bold'],'text-size':11}, halo={'text-halo-color':'#0d0d0d','text-halo-width':1.6};
+  map.addLayer({id:'net-lbl',type:'symbol',source:'net-pt',layout:{...txt,'text-variable-anchor':['top','bottom','right','left'],'text-radial-offset':['interpolate',['linear'],rn,10,.75,135,1.25],'text-padding':2,'symbol-sort-key':['-',0,['get','n']]},
+    paint:{'text-color':['match',['get','k'],'u',SAND,'q','#8a8a86','#e9e6df'],...halo}});
+  map.addLayer({id:'net-hub-l',type:'symbol',source:'net-hub',layout:{...txt,'text-variable-anchor':['right','bottom-right','top-right'],'text-radial-offset':.9,'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#ffffff',...halo}}); }
+// The pulse: on every thread one dot for each direct trip of the day, leaving the place and arriving in Be'er Sheva. A whole day passes in DAY seconds, its trips
+// evenly spaced (the hours of the timetable are not drawn). It beats only while the Naqab's own drawing is the one on the map, and not where motion is unwelcome.
+let beat=0;
+function pulses(){ const on=!!NET&&lv===0&&ly<0&&!intro&&!calm(), src=map&&map.getSource('net-pu'); if(!src||on===!!beat) return;
+  if(!on){ cancelAnimationFrame(beat); beat=0; src.setData({type:'FeatureCollection',features:[]}); return; }
+  let last=0; const t0=performance.now(), step=now=>{ beat=requestAnimationFrame(step); if(now-last<40) return; last=now; const s=(now-t0)/1000, fs=[];
+    NET.th.forEach(t=>{ const P=DAY/t.n, off=t.ph*P; for(let k=Math.ceil((s-off-t.tt)/P); k*P+off<=s; k++){ const e=(s-off-k*P)/t.tt*(t.q.length-1), i=Math.min(t.q.length-2,Math.floor(e)), A=t.q[i], B=t.q[i+1];
+        fs.push({type:'Feature',geometry:{type:'Point',coordinates:[A[0]+(B[0]-A[0])*(e-i),A[1]+(B[1]-A[1])*(e-i)]},properties:{}}); } });
+    src.setData({type:'FeatureCollection',features:fs}); };
+  beat=requestAnimationFrame(step); }
+// A place of the Naqab's drawing, on demand: its direct trips to Be'er Sheva and the fastest of them, the share of its buildings near a stop, and how many buildings it has.
+function netPopup(f){ const p=f.properties, h=T(NET.d.hub.name);
+  new maplibregl.Popup({maxWidth:'300px'}).setLngLat(f.geometry.coordinates).setHTML(`<div class="pp"><div class="bd"><b>${p[L]||p.ar}</b>`+
+    `<p class="${p.k==='u'?'s0':''}"><i>${T(S.np.bus(h))}</i><span>${p.k==='t'?`${T(S.np.day(p.trips))}<small>${T(S.np.min(p.min))}</small>`:T(p.k==='u'?S.np.none:S.np.wait)}</span></p>`+
+    `<p><i>${T(S.np.near)}</i><span>${p.share}%</span></p><p><i>${T(S.np.bld)}</i><span>${f0(p.n)}</span></p></div></div>`).addTo(map); }
 // 04 Sa'wa up close: one number per measure, the share of the village's buildings beyond the reach, and what the plan holds on paper.
 function sawaCap(){ if(!SW) return ''; const s=SW.stats[['bus','school','park'][sm]], ps=SW.plotstats, med=(SW.stats.park.median/1000).toFixed(1);
   return {n:Math.round(s.beyond)+'%', t:[

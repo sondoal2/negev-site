@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #slips.open::before{width:min(640px,100%);height:560px}
 #base::before{left:0;width:170px;height:120px;background:radial-gradient(ellipse 100% 100% at 0 0,rgba(13,13,13,.94) 0,rgba(13,13,13,0) 100%)}
 #base.on::before{width:340px;height:330px;background:radial-gradient(ellipse 100% 100% at 0 0,rgba(13,13,13,.94) 0,rgba(13,13,13,.8) 40%,rgba(13,13,13,0) 100%)}
-#slips button,#slips .out,#base button{text-shadow:0 0 3px var(--ink),0 0 6px var(--ink)}
+#slips button,#base button{text-shadow:0 0 3px var(--ink),0 0 6px var(--ink)}
 #slips button:focus-visible,#base button:focus-visible{outline:1px solid var(--bone);outline-offset:1px}
 .brand{grid-row:1/span 2;padding:12px 1px 0;writing-mode:vertical-rl;direction:ltr;font-family:"Jost",sans-serif;font-weight:800;font-size:var(--t2);letter-spacing:.08em;line-height:1;white-space:nowrap}
 .brand b{color:var(--sand)}
@@ -55,15 +55,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 @keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){ .lv.on svg{animation:none;filter:drop-shadow(0 0 2.5px rgba(233,230,223,.75))} .lv.on svg path,#menu{animation:none} }
 /* the layers of the open scale hang under its map by a thread, widest gaps first; the open layer is tied to the thread by a short stroke.
-   None is open when the page opens. The thread ends at a door: the dashboard, where the reader asks for themselves. */
-.ly{grid-row:2;justify-self:center;width:0;display:flex;flex-direction:column;align-items:flex-start;padding:5px 0 3px;border-inline-start:1px solid rgba(233,230,223,.3)}
-.ly button{position:relative;display:flex;align-items:center;gap:7px;padding:4px 10px;font-size:var(--t2);font-weight:400;white-space:nowrap;color:var(--concrete);transition:color .3s}
-.ly button:hover,.ly button.on{color:var(--bone)}
-.ly button.on{font-weight:600}
-.ly button.on::before{content:"";position:absolute;inset-inline-start:0;top:50%;width:6px;height:1px;background:var(--bone)}
-.ly .out{display:flex;align-items:center;gap:7px;margin-top:9px;padding:4px 10px;font-size:var(--t2);white-space:nowrap;color:var(--concrete);text-decoration:none;transition:color .3s}
-.ly .out:hover{color:var(--bone)} .ly .out:focus-visible{outline:1px solid var(--bone);outline-offset:1px}
-.ly .out svg{flex:0 0 auto;width:11px;height:11px;overflow:visible} .ly .out svg *{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+   None is open when the page opens. The thread ends at a strip (.tag, below): the explanation of what the map is drawing. */
+.ly{grid-row:2;justify-self:center;width:0;display:flex;flex-direction:column;align-items:flex-start;padding:5px 0 0;border-inline-start:1px solid rgba(233,230,223,.3)}
+.ly button[data-k]{position:relative;display:flex;align-items:center;gap:7px;padding:4px 10px;font-size:var(--t2);font-weight:400;white-space:nowrap;color:var(--concrete);transition:color .3s}
+.ly button[data-k]:hover,.ly button[data-k].on{color:var(--bone)}
+.ly button[data-k].on{font-weight:600}
+.ly button[data-k].on::before{content:"";position:absolute;inset-inline-start:0;top:50%;width:6px;height:1px;background:var(--bone)}
+/* The strip at the end of the thread, like the slip of paper that hangs from a branch or stands between the pages of a book: one flat piece in the accent, with no edge drawn around it.
+   Pressing it pulls it down a little and brings out the explanation of what the map is drawing now, in the dark band under it; the map has to say it without that text. */
+#slips .tag{position:relative;flex:0 0 auto;width:26px;height:46px;margin-top:7px;margin-inline-start:-13.5px;padding:0 0 5px;display:flex;align-items:flex-end;justify-content:center;
+  background:var(--sand);color:var(--ink);font-size:10px;font-weight:600;line-height:1.2;white-space:nowrap;text-shadow:none;transition:transform .25s ease-out,filter .3s}
+#slips .tag::after{content:"";position:absolute;inset:-6px -10px}   /* a finger needs more room than the strip is wide */
+#slips .tag:hover{filter:brightness(1.12)} #slips .tag.on{transform:translateY(4px)}
+html[lang=he] #slips .tag{width:30px;margin-inline-start:-15.5px} html[lang=en] #slips .tag bdi{writing-mode:vertical-rl}   /* Latin runs down the strip, like the name on the spine; Arabic and Hebrew stay level */
+#slips .tag:focus-visible{outline:1px solid var(--bone);outline-offset:2px}
 /* the marks: a circle is a bus stop, a square a school, a triangle the police, a green dot a park, a patch an industrial zone */
 .mk{flex:0 0 auto;width:8px;height:8px;background:currentColor}
 .mk0{border-radius:50%} .mk2{clip-path:polygon(50% 0,100% 100%,0 100%)} .mk3{border-radius:50%;background:#3d8a55} .mk4{width:11px;height:6px}
@@ -89,6 +94,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 @keyframes drop{from{opacity:0;transform:translateY(-6px)}}
 html[dir=ltr] #menu{direction:ltr}
 #menu p{display:flex;align-items:baseline;gap:12px;margin:0 0 9px;font-size:var(--t2);line-height:1.6;color:#c9c7c1}
+#menu p:last-child{margin-bottom:2px}
 #menu p b{flex:0 0 auto;font-family:"Jost",sans-serif;font-weight:800;font-size:var(--t5);line-height:1;color:var(--sand)}
 .mi{display:flex;gap:2px}
 .mi a,.mi button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 0 2px;text-decoration:none;text-align:center;color:var(--concrete);font-size:var(--t1);font-weight:600;line-height:1.35;transition:color .3s}
@@ -169,9 +175,16 @@ const S={
      sat:{ar:'تصوير جوي',he:'תצלום אוויר',en:'Aerial photo'},color:{ar:'بالألوان',he:'בצבע',en:'In colour'},old:{ar:'الخريطة البريطانية',he:'המפה הבריטית',en:'British map (1940s)'}}, gif:{ar:'الخرائط المتحركة',he:'המפות המונפשות',en:'the animated maps'},
  add:{ar:'أضف اسم مكان',he:'הוספת שם מקום',en:'Add a place name'},
  fs:{ar:'ملء الشاشة',he:'מסך מלא',en:'Full screen'}, fsx:{ar:'الخروج من ملء الشاشة',he:'יציאה ממסך מלא',en:'Exit full screen'},
- // the key at the foot of the map (the line, the stitch), and the door at the end of the thread
+ // the key at the foot of the map (the line, the stitch), and the word on the strip at the end of the thread
  key:[{ar:'حدّ بلدة معترف فيها',he:'גבול יישוב מוכר',en:'limit of a recognized locality'},{ar:'مبنى خارج كل حدّ',he:'מבנים מחוץ לכל גבול',en:'buildings outside every limit'}],
- out:{ar:'قارن بنفسك',he:'השוו בעצמכם',en:'Compare for yourself'},
+ why:{ar:'شرح',he:'הסבר',en:'Notes'},
+ // what the strip brings out when no layer is open (the number before it is every building outside every recognized limit), and for the industrial zones, which have no number
+ draw:{ar:'مبنى خارج كل حدّ معترف فيه (Microsoft، 5/2024). الخط حدّ بلدة أو لجنة محلية معترف فيها. الغرزة مربّع فيه بيت واحد على الأقل، وتشتدّ كلما زادت بيوته.',
+       he:'מבנים מחוץ לכל גבול מוכר (Microsoft, 5/2024). הקו הוא גבול של יישוב או ועד מקומי מוכר. תך הוא ריבוע שיש בו לפחות בית אחד, בהיר יותר ככל שיש בו יותר בתים.',
+       en:'buildings stand outside every recognized limit (Microsoft, 5/2024). A line is the limit of a recognized locality or local committee. A stitch is a square with at least one home in it, brighter where more homes share it.'},
+ ind:{ar:'كل بقعة منطقة صناعية بمساحتها الحقيقية؛ من بعيد كل منطقة نقطة. المرسوم هو ما يقع داخل حدود 18 بلدة في النقب فقط (طبقات الفريق، ArcGIS).',
+      he:'כל כתם הוא אזור תעשייה בגודלו האמיתי; מרחוק כל אזור הוא נקודה. מצויר רק מה שנמצא בתוך גבולות 18 יישובים בנגב (שכבות הצוות, ArcGIS).',
+      en:'Each patch is an industrial zone at its true size; from far away each zone is a dot. Only what lies inside the limits of 18 towns of the Naqab is drawn (the team’s ArcGIS layers).'},
  // the sentence under the number of a layer: b = the same share in the seven recognized Bedouin towns, n = the buildings counted
  cap:[(b,n)=>({ar:`من ${n} مبنى في القرى غير المعترف فيها ضمن 400 م من محطة باص فيها رحلة باليوم على الأقل، بخط مستقيم. في البلدات البدوية السبع المعترف فيها: ${b}%. كل دائرة محطة، وتكبر مع عدد الرحلات باليوم.`,
          he:`מתוך ${n} מבנים בכפרים הלא מוכרים נמצאים עד 400 מ׳ מתחנת אוטובוס שיש בה לפחות נסיעה אחת ביום, בקו אווירי. בשבע העיירות הבדואיות המוכרות: ${b}%. כל עיגול הוא תחנה, וגודלו לפי מספר הנסיעות ביום.`,
@@ -208,7 +221,7 @@ const S={
 };
 let L='ar'; try{ const s=localStorage.getItem('offmap-lang'); if(['ar','he','en'].includes(s)) L=s; }catch(e){}
 const T=o=>o[L]||o.en, f0=n=>(+n).toLocaleString('en-US');
-let lv=0, ly=-1, more=false, map=null, META=null, DASH=null;   // lv: 0 the Naqab · 1 the unrecognized villages · 2 Sa'wa.  ly: the open layer, an index into S.ly; -1 when none is open, which is how the page opens
+let lv=0, ly=-1, more=false, why=false, map=null, META=null, DASH=null;   // lv: 0 the Naqab · 1 the unrecognized villages · 2 Sa'wa.  ly: the open layer, an index into S.ly; -1 when none is open, which is how the page opens.  more / why: which of the two bands is out, if any
 // the one accent lives in the tokens above; the map reads it from there, so there is a single place to change it
 const TOK=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(), SAND=TOK('--sand'),
       sandA=a=>`rgba(${[1,3,5].map(i=>parseInt(SAND.slice(i,i+2),16)).join(',')},${a})`;
@@ -235,13 +248,17 @@ const BIG=+getComputedStyle(document.documentElement).getPropertyValue('--big')|
 const pad=r=>{ if(innerWidth>=820) return {top:40,bottom:40,left:40,right:Math.round(r*BIG)};
   if(BIG>1){   // a narrow window on a computer: the corners are a step larger there, so the map stands beside the hanging list and above the key, not under the list
     const box=q=>[...document.querySelectorAll(q)].map(e=>e.getBoundingClientRect()).filter(b=>b.width), row=Math.max(0,...box('#slips .nm').map(b=>b.bottom)),
-          list=Math.min(innerWidth,...box('#slips .ly button,#slips .ly .out').map(b=>b.left)), key=Math.min(innerHeight-44,...box('#key').map(b=>b.top));
+          list=Math.min(innerWidth,...box('#slips .ly button[data-k]').map(b=>b.left)), key=Math.min(innerHeight-44,...box('#key').map(b=>b.top));
     if(list>300&&key-row>260) return {top:Math.round(row)+12,bottom:Math.round(innerHeight-key)+12,left:16,right:Math.round(innerWidth-list)+12}; }
   return {top:Math.min(Math.round(slips.getBoundingClientRect().bottom||200)+14,Math.round(innerHeight*.45)),bottom:44,left:16,right:16}; };
 
-// One number and one sentence for the open layer; they wait behind "more". The same measure for every layer:
-// the share of buildings in the unrecognized villages within reach of the service, beside the seven recognized Bedouin towns.
-function caption(){ if(lv===2) return sawaCap(); if(!DASH||ly<0||ly>3) return ''; const k=['bus','school',null,'park'][ly], d=DASH.d.groups, s=DASH.s.groups,
+// The names on the map carry no outline. All they have is a soft shadow in the colour of the ground, so a name still reads where it crosses a stitch, a line or the photograph.
+// A name does not grow as the map comes closer: each kind keeps one size, and more names come in.
+const SOFT={'text-halo-color':'rgba(13,13,13,.85)','text-halo-width':2.2,'text-halo-blur':2.2};
+// One number and one sentence for what the map is drawing now; the strip at the end of the thread brings them out. With no layer open: the two marks of the map and how many
+// buildings stand outside every limit. A layer: the share of buildings in the unrecognized villages within reach of the service, beside the seven recognized Bedouin towns
+// (the industrial zones have no such number, only what the patches are).
+function caption(){ if(lv===2) return sawaCap(); if(ly<0) return PTS?{n:f0(PTS.length/2),t:S.draw}:''; if(ly===4) return {n:'',t:S.ind}; if(!DASH||ly>3) return ''; const k=['bus','school',null,'park'][ly], d=DASH.d.groups, s=DASH.s.groups,
     a=k?d.V_u.at[k]:s.unrecognized.station_pct_le2km, b=k?d.B.at[k]:s.arab_town.station_pct_le2km;
   return {n:a+'%', t:S.cap[ly](b,f0(d.V_u.n))}; }
 // The small drawing of a scale, in two marks: a line is a limit, a stitch (.st) is homes. Each one is computed from the data the map shows, not drawn by hand.
@@ -340,31 +357,40 @@ function render(){
   document.documentElement.lang=L; document.documentElement.dir=L==='en'?'ltr':'rtl';
   renderBase(); paintKey(); { const a=document.getElementById('nmAdd'); if(a) a.lastElementChild.textContent=T(S.add); }
   const c=caption();
-  slips.className=more?'open':'';
+  slips.className=more||(why&&c)?'open':'';
   slips.innerHTML=`<div class="brand">OFF<b>—</b>MAP</div>`+
     S.lv.map((t,i)=>`<div class="lv${i===lv?' on':''}"><button class="nm" data-i="${i}" title="${T(S.level)} ${i+1}/3" aria-pressed="${i===lv}"><em><i>${i+1}</i>${seal(i)}</em><span><bdi>${T(t)}</bdi></span></button></div>`).join('')+
     // everything that is not the map waits behind "more" (a plus that turns to a minus while it is out)
     `<div class="more${more?' on':''}"><button class="nm" id="moreBtn" aria-expanded="${more}"><em><svg viewBox="0 0 14 14" style="width:21px;height:21px" aria-hidden="true"><path d="${more?'':'M7 3.5v7'}M3.5 7h7"/></svg></em><span><bdi>${T(S.more)}</bdi></span></button></div>`+
     // the layers of the open scale, in the column of its small drawing
-    `<div class="ly" style="grid-column:${lv+2}">${LVL[lv].map(k=>`<button class="${k===ly?'on':''}" data-k="${k}" aria-pressed="${k===ly}"><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></button>`).join('')}<a class="out" href="dashboard.html" title="${T(S.menu[1][2])}">${GLY[1]}<bdi>${T(S.out)}</bdi></a></div>`+
-    // the band of "more": the number of the open layer and its sentence, then the other pages, the GIFs and the sources, each a small drawing and a word
-    (more?`<div id="menu">`+(c?`<p><b>${c.n}</b><span>${T(c.t)}</span></p>`:'')+`<div class="mi">`+
-        S.menu.map(([h,t,d],i)=>i===1?'':`<a href="${h}" title="${T(d)}">${GLY[i]}<span>${T(t)}</span></a>`).join('')+   // the dashboard has its own door, at the end of the thread
+    `<div class="ly" style="grid-column:${lv+2}">${LVL[lv].map(k=>`<button class="${k===ly?'on':''}" data-k="${k}" aria-pressed="${k===ly}"><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></button>`).join('')}`+
+      // the thread ends at the strip
+      `<button class="tag${why?' on':''}" id="whyBtn" aria-expanded="${why}" aria-controls="menu"><bdi>${T(S.why)}</bdi></button></div>`+
+    // one dark band, two things it can hold. Pulled out by the strip: the number and the sentence of what the map is drawing now.
+    // Opened by "more": the other pages, the GIFs and the sources, each a small drawing and a word.
+    (why&&c?`<div id="menu"><p>${c.n?`<b>${c.n}</b>`:''}<span>${T(c.t)}</span></p></div>`:
+     more?`<div id="menu"><div class="mi">`+S.menu.map(([h,t,d],i)=>`<a href="${h}" title="${T(d)}">${GLY[i]}<span>${T(t)}</span></a>`).join('')+
         `<button id="gifBtn" title="${T(S.gif)}">${GLY[4]}<span>GIF</span></button><button id="srcBtn">${GLY[5]}<span>${T(S.sources)}</span></button></div></div>`:'');
   slips.querySelectorAll('.lv .nm').forEach(b=>b.onclick=()=>setLevel(+b.dataset.i));
-  slips.querySelectorAll('.ly button').forEach(b=>b.onclick=()=>setLayer(+b.dataset.k));
-  document.getElementById('moreBtn').onclick=()=>{ more=!more; render(); };
+  slips.querySelectorAll('.ly button[data-k]').forEach(b=>b.onclick=()=>setLayer(+b.dataset.k));
+  document.getElementById('whyBtn').onclick=()=>{ why=!why; more=false; render(); };
+  document.getElementById('moreBtn').onclick=()=>{ more=!more; why=false; render(); };
+  room();
   if(!more) return;
   document.getElementById('gifBtn').onclick=()=>{ more=false; render(); gifs(); };
   document.getElementById('srcBtn').onclick=()=>{ more=false; render(); sources(); };
 }
+// On a phone the band lies over the top of the map, where most of the Naqab's towns are. So the map moves down by the band's height while the band is out, and back up when it goes.
+let OFF=0;
+function room(){ if(!map) return; const m=document.getElementById('menu'), h=m&&innerWidth<820?Math.round(m.getBoundingClientRect().height)+8:0;
+  if(h!==OFF){ map.panBy([0,OFF-h],{duration:300}); OFF=h; } }
 function setLang(l){ L=l; langOpen=false; try{localStorage.setItem('offmap-lang',l);}catch(e){} render(); labels(); }
 // A scale keeps the open layer if it has it, so the same question can be followed from the whole Naqab down to one village. With none open, none opens,
 // except in Sa'wa, which always measures one thing. A second press on the open layer closes it, and the map goes back to the limits and the homes alone.
-function setLevel(i){ introEnd(); lv=i; more=false; if(lv===2?!LVL[2].includes(ly):ly>=0&&!LVL[lv].includes(ly)) ly=LVL[lv][0]; if(ly in SM) sm=SM[ly]; render(); apply(); view(); }
+function setLevel(i){ introEnd(); lv=i; more=why=false; if(lv===2?!LVL[2].includes(ly):ly>=0&&!LVL[lv].includes(ly)) ly=LVL[lv][0]; if(ly in SM) sm=SM[ly]; render(); apply(); view(); }
 function setLayer(k){ introEnd(); ly=k===ly&&lv<2?-1:k; if(ly in SM) sm=SM[ly]; render(); apply(); if(lv===2) view(); }
 // each scale has its own frame
-function view(){ if(!map) return; moved=false;
+function view(){ if(!map) return; moved=false; OFF=0; map.once('moveend',room);   // a fresh frame; if a band is still out, the map makes room for it again once it has arrived
   if(lv===0) map.fitBounds(NB,{padding:pad(200),duration:1100});
   else if(lv===1) map.flyTo({...HOME,duration:1200});
   else if(SW) map.fitBounds(sm===2?SW.bbP:SW.bb,{padding:pad(300),duration:1100,maxZoom:15}); }
@@ -420,7 +446,7 @@ function style(){ return {version:8,glyphs:'https://tiles.openfreemap.org/fonts/
    {id:'rail',type:'line',source:'omt','source-layer':'transportation',filter:['==',['get','class'],'rail'],paint:{'line-color':'#6d6d68','line-width':1,'line-dasharray':[3,2]}},
    {id:'rd-ref',type:'symbol',source:'omt','source-layer':'transportation_name',minzoom:8.5,filter:['all',['has','ref'],['in',['get','class'],['literal',['motorway','trunk','primary']]]],
     layout:{'symbol-placement':'line','symbol-spacing':480,'text-field':['get','ref'],'text-font':['Noto Sans Bold'],'text-size':grow(10),'text-rotation-alignment':'viewport','text-pitch-alignment':'viewport'},
-    paint:{'text-color':'#0d0d0d','text-halo-color':'#8a8a86','text-halo-width':3.5}}]}; }
+    paint:{'text-color':'#8a8a86',...SOFT}}]}; }
 async function init(){
   render();
   maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js', true);
@@ -441,13 +467,13 @@ async function init(){
   Promise.all([get('dash.json'),get('safety_stats.json')]).then(([d,s])=>{ DASH={d,s}; render(); }).catch(e=>console.error(e));
   await styleReady;
   const F=a=>({type:'FeatureCollection',features:a}), P=(c,p)=>({type:'Feature',geometry:{type:'Point',coordinates:c},properties:p});
-  const halo={'text-halo-color':'#000','text-halo-width':1.6}, is=t=>['==',['get','t'],t];
+  const is=t=>['==',['get','t'],t];
   // recognized limits, and the towns as quiet anchors (placed last when labels collide)
   map.addSource('off',{type:'geojson',data:off});
   map.addLayer({id:'off-line',type:'line',source:'off',paint:{'line-color':'#e9e6df','line-width':1.1}});
   map.addSource('towns',{type:'geojson',data:F(meta.towns.map(t=>P(t.c,{ar:t.ar,he:t.he,en:t.en})))});
-  map.addLayer({id:'towns',type:'symbol',source:'towns',layout:{'text-field':['get','ar'],'text-font':['Noto Sans Regular'],'text-size':10.5,'text-letter-spacing':.04,'text-padding':4},
-    paint:{'text-color':'#8a8a86','text-halo-color':'#0d0d0d','text-halo-width':1.5}});
+  map.addLayer({id:'towns',type:'symbol',source:'towns',layout:{'text-field':['get','ar'],'text-font':['Noto Sans Regular'],'text-size':11,'text-padding':4},
+    paint:{'text-color':'#8a8a86',...SOFT}});
   // every home outside the limits: stitched on demand, one step of the weave at a time (weave(), below)
   PTS=pts; map.on('moveend',()=>weave()); map.on('movestart',e=>{ if(e.originalEvent) moved=true; });
   // around Sa'wa only: its two names in the form today's maps give them, beside the checked spelling
@@ -456,21 +482,21 @@ async function init(){
   map.addLayer({id:'now-dot',type:'circle',source:'b45',filter:has,layout:{visibility:'none'},paint:{'circle-radius':2.6,'circle-color':nowCol}});
   // a label that does not fit below its point tries above, then beside it, before it is dropped
   const VA=['top','bottom','right','left'];
-  map.addLayer({id:'now-lbl',type:'symbol',source:'b45',filter:has,layout:{visibility:'none','text-field':['get','now'],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],9,10.5,12,13],'text-variable-anchor':VA,'text-radial-offset':.55,'text-padding':3,
-    'symbol-sort-key':['case',['in',['get','en'],SAWA],-1,['==',['get','nc'],'b'],0,1]},paint:{'text-color':nowCol,'text-halo-color':'#000','text-halo-width':1.8}});
+  map.addLayer({id:'now-lbl',type:'symbol',source:'b45',filter:has,layout:{visibility:'none','text-field':['get','now'],'text-font':['Noto Sans Bold'],'text-size':12,'text-variable-anchor':VA,'text-radial-offset':.55,'text-padding':3,
+    'symbol-sort-key':['case',['in',['get','en'],SAWA],-1,['==',['get','nc'],'b'],0,1]},paint:{'text-color':nowCol,...SOFT}});
   // the place names, read off the 1940s sheets and checked one by one
-  map.addLayer({id:'b45-v',type:'symbol',source:'b45',filter:is('v'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Italic'],'text-size':11,'text-letter-spacing':.08,'text-variable-anchor':['center','top','bottom'],'text-radial-offset':.8},paint:{'text-color':'#7fc3ec','text-halo-color':'#000','text-halo-width':1.4}});
-  map.addLayer({id:'b45-wc',type:'circle',source:'b45',filter:is('w'),paint:{'circle-radius':3.6,'circle-color':'#151514','circle-stroke-color':'#7fc3ec','circle-stroke-width':1.6}});
-  map.addLayer({id:'b45-w',type:'symbol',source:'b45',filter:is('w'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Regular'],'text-size':10.5,'text-variable-anchor':VA,'text-radial-offset':.9,'symbol-sort-key':['get','pr']},paint:{'text-color':'#7fc3ec',...halo}});
-  map.addLayer({id:'b45-hc',type:'circle',source:'b45',filter:is('s'),paint:{'circle-radius':4,'circle-color':'#e9e6df','circle-stroke-color':'#000','circle-stroke-width':1.5}});
-  map.addLayer({id:'b45-h',type:'symbol',source:'b45',filter:is('s'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Italic'],'text-size':11,'text-variable-anchor':VA,'text-radial-offset':.9},paint:{'text-color':'#e9e6df',...halo}});
+  map.addLayer({id:'b45-v',type:'symbol',source:'b45',filter:is('v'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Italic'],'text-size':11,'text-variable-anchor':['center','top','bottom'],'text-radial-offset':.8},paint:{'text-color':'#7fc3ec',...SOFT}});
+  map.addLayer({id:'b45-wc',type:'circle',source:'b45',filter:is('w'),paint:{'circle-radius':3,'circle-color':'#7fc3ec'}});
+  map.addLayer({id:'b45-w',type:'symbol',source:'b45',filter:is('w'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Regular'],'text-size':11,'text-variable-anchor':VA,'text-radial-offset':.9,'symbol-sort-key':['get','pr']},paint:{'text-color':'#7fc3ec',...SOFT}});
+  map.addLayer({id:'b45-hc',type:'circle',source:'b45',filter:is('s'),paint:{'circle-radius':3.2,'circle-color':'#e9e6df'}});
+  map.addLayer({id:'b45-h',type:'symbol',source:'b45',filter:is('s'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Italic'],'text-size':11,'text-variable-anchor':VA,'text-radial-offset':.9},paint:{'text-color':'#e9e6df',...SOFT}});
   map.addLayer({id:'b45-pc',type:'circle',source:'b45',filter:is('p'),paint:{'circle-radius':2.2,'circle-color':'#e9e6df'}});
-  map.addLayer({id:'b45-p',type:'symbol',source:'b45',filter:is('p'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],9,10.5,12,13.5],'text-variable-anchor':VA,'text-radial-offset':.55,'symbol-sort-key':['case',['in',['get','en'],SAWA],-1,['get','pr']],'text-padding':3},
-    paint:{'text-color':['case',['==',['get','ok'],0],'#b3b0a8',['!=',['get','v'],''],'#ffffff','#e9e6df'],'text-halo-color':'#000','text-halo-width':1.8}});
-  // today's village names: placed first when labels collide
+  map.addLayer({id:'b45-p',type:'symbol',source:'b45',filter:is('p'),layout:{'text-field':['get','ar'],'text-font':['Noto Sans Bold'],'text-size':12,'text-variable-anchor':VA,'text-radial-offset':.55,'symbol-sort-key':['case',['in',['get','en'],SAWA],-1,['get','pr']],'text-padding':3},
+    paint:{'text-color':['case',['==',['get','ok'],0],'#b3b0a8',['!=',['get','v'],''],'#ffffff','#e9e6df'],...SOFT}});
+  // today's village names, all in one size: where two collide, the village with more homes is the one written
   map.addSource('vil',{type:'geojson',data:F(meta.villages.map(v=>P(v.c,{ar:v.name.ar,he:v.name.he,en:v.name.en,n:v.n,att:v.att})))});
   map.addLayer({id:'vil',type:'symbol',source:'vil',layout:{visibility:'none','text-field':['get','ar'],'text-font':['Noto Sans Bold'],'symbol-sort-key':['-',0,['get','n']],
-    'text-size':['interpolate',['linear'],['sqrt',['get','n']],10,11,70,16],'text-max-width':9,'text-padding':3},paint:{'text-color':'#ffffff','text-halo-color':'#000','text-halo-width':2}});
+    'text-size':12,'text-max-width':9,'text-padding':3},paint:{'text-color':'#ffffff',...SOFT}});
   // Everything outside the Naqab is dimmed so the eye stays inside it. The Naqab here is the Be'er Sheva sub-district;
   // the veil lies over the data and the words too, heavy enough that only the Naqab is read; the ground's switches can lift it.
   const ng=nafa.features[0].geometry, holes=ng.type==='Polygon'?[ng.coordinates[0]]:ng.coordinates.map(q=>q[0]);
@@ -547,7 +573,7 @@ function loadSawa(){ if(swLoad) return swLoad;
     const src={swPlot:F(d.plots.map(p=>G('Polygon',[R(p.r)],{c:p.c,b:p.b}))), swPlotT:F(d.plots.map(p=>G('Point',X(...p.l),{c:p.c,a:p.a}))),
       swPark:F(d.parks.map(r=>G('Polygon',[R(r)]))), swParkT:F(parkT), swRing:F(rf), swRay:F(rays), swRayL:F(lab), swBld:F(cf), swFp:F(bf), swSvc:F(sf), swName:F([G('Point',X(...d.lbl))])};
     Object.entries(src).forEach(([k,data])=>map.addSource(k,{type:'geojson',data}));
-    const B='now-dot', hl={'text-halo-color':'#000','text-halo-width':1.6}, off={visibility:'none'};
+    const B='now-dot', hl=SOFT, off={visibility:'none'};
     map.addLayer({id:'sw-plot',type:'fill',source:'swPlot',layout:off,paint:{'fill-color':'#e9e6df','fill-opacity':.08}},B);
     map.addLayer({id:'sw-plot-l',type:'line',source:'swPlot',layout:off,paint:{'line-color':'#e9e6df','line-width':.9,'line-dasharray':[2,1.5],'line-opacity':.75}},B);
     map.addLayer({id:'sw-park',type:'fill',source:'swPark',layout:off,paint:{'fill-color':'#e9e6df','fill-opacity':.55}},B);
@@ -561,7 +587,7 @@ function loadSawa(){ if(swLoad) return swLoad;
       map.addLayer({id:'sw-bld-'+m,type:'circle',source:'swBld',maxzoom:15.5,layout:off,paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,.7,13,1.4,15,2.6],
         'circle-color':['case',out,SAND,'rgba(233,230,223,0.45)'],'circle-opacity':0}},B);
       map.addLayer({id:'sw-fp-'+m,type:'fill',source:'swFp',minzoom:15.5,layout:off,paint:{'fill-color':['case',out,sandA(.9),'rgba(233,230,223,0.35)'],'fill-opacity':0}},B); });
-    map.addLayer({id:'sw-svc',type:'circle',source:'swSvc',layout:off,paint:{'circle-radius':['match',['get','m'],1,5.5,3.8],'circle-color':'#e9e6df','circle-stroke-color':'#000','circle-stroke-width':1.5}},B);
+    map.addLayer({id:'sw-svc',type:'circle',source:'swSvc',layout:off,paint:{'circle-radius':['match',['get','m'],1,5.5,3.8],'circle-color':'#e9e6df'}},B);
     map.addLayer({id:'sw-ring-l',type:'symbol',source:'swRing',minzoom:13.5,layout:{visibility:'none','symbol-placement':'line','symbol-spacing':600,'text-font':['Noto Sans Regular'],'text-size':10,'text-field':''},
       paint:{'text-color':'#c9c7c1',...hl}},B);
     map.addLayer({id:'sw-ray-l',type:'symbol',source:'swRayL',minzoom:12,layout:{visibility:'none','symbol-placement':'line-center','text-font':['Noto Sans Bold'],'text-size':10.5,'text-field':'',
@@ -572,8 +598,8 @@ function loadSawa(){ if(swLoad) return swLoad;
       paint:{'text-color':'#e9e6df',...hl}},B);
     map.addLayer({id:'sw-svc-l',type:'symbol',source:'swSvc',layout:{visibility:'none','text-font':['Noto Sans Bold'],'text-size':10.5,'text-field':'','text-variable-anchor':['top','bottom','right','left'],
       'text-radial-offset':.9,'symbol-sort-key':['get','t'],'text-padding':2},paint:{'text-color':'#e9e6df',...hl}},B);
-    map.addLayer({id:'sw-name',type:'symbol',source:'swName',layout:{visibility:'none','text-font':['Noto Sans Bold'],'text-size':24,'text-letter-spacing':.06,'text-allow-overlap':true,'text-field':''},
-      paint:{'text-color':'#ffffff','text-halo-color':'#000','text-halo-width':2.4}});
+    map.addLayer({id:'sw-name',type:'symbol',source:'swName',layout:{visibility:'none','text-font':['Noto Sans Bold'],'text-size':24,'text-allow-overlap':true,'text-field':''},
+      paint:{'text-color':'#ffffff',...SOFT}});
     SW={stats:d.stats,plotstats:d.plotstats,bb,bbP,amin:[0,top('public',6),top('open',6)]}; }); }
 // The layers the Naqab and the villages share, each in one flat colour and one shape:
 // a circle is a bus stop (larger with more trips a day), a square an elementary school, a triangle the police, a green dot a park, a pale patch an industrial zone.

@@ -152,7 +152,7 @@ function toBlob(d){ const [h,b]=d.split(','), s=atob(b), a=new Uint8Array(s.leng
 
 // ---- the map: the aerial photograph in colour, the main roads and their numbers, and over them the names
 let cam=null; try{ const c=JSON.parse(localStorage.getItem(CAMK)||'null'); if(Array.isArray(c)&&c.length===3&&c.every(Number.isFinite)) cam=c; }catch(e){}
-const halo={'text-halo-color':'#000','text-halo-width':2,'text-halo-blur':.3}, MAIN=['in',['get','class'],['literal',['motorway','trunk','primary']]];
+const halo={'text-halo-color':'rgba(0,0,0,.85)','text-halo-width':2.4,'text-halo-blur':2.2}, MAIN=['in',['get','class'],['literal',['motorway','trunk','primary']]];
 maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',true);
 const map=new maplibregl.Map({container:'map',attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,minZoom:7,maxZoom:19,maxBounds:[[33.6,29.2],[36.4,32.3]],
   ...(cam?{center:[cam[0],cam[1]],zoom:cam[2]}:{bounds:[[34.72,31.04],[35.25,31.42]],fitBoundsOptions:{padding:16}}),
@@ -181,7 +181,7 @@ map.on('load',()=>Promise.all(['b1945_meta.json','b1945.geojson'].map(f=>fetch('
     ...b45.features.filter(f=>f.properties.t!=='c').map(f=>{ const p=f.properties, hn=HEB.test(p.now||''); return P(f.geometry.coordinates,{k:'old',id:p.id,t:p.t,ar:p.ar,he:hn?p.now:p.he,hn:+hn,en:p.en,ok:p.ok}); })]}});
   const is=k=>['==',['get','k'],k], name=(id,k,font,size)=>map.addLayer({id,type:'symbol',source:'names',filter:is(k),
     layout:{'text-field':['format',['get','a'],{'font-scale':1.2},SEP,{},['get','he'],{'font-scale':.94}],'text-font':[font],'text-size':grow(size),'text-max-width':40,'text-variable-anchor':['top','bottom','right','left'],'text-radial-offset':.55,'text-padding':5},paint:{'text-color':'#fff',...halo}});
-  map.addLayer({id:'nm-dot',type:'circle',source:'names',filter:['!=',['get','k'],'town'],minzoom:10,paint:{'circle-radius':2.6,'circle-color':'#f2efe8','circle-stroke-color':'rgba(0,0,0,.8)','circle-stroke-width':1.2}});
+  map.addLayer({id:'nm-dot',type:'circle',source:'names',filter:['!=',['get','k'],'town'],minzoom:10,paint:{'circle-radius':2.8,'circle-color':'#f2efe8'}});
   name('nm-old','old','Noto Sans Regular',['interpolate',['linear'],['zoom'],10,12.5,14,15]);       // the layers above are placed first: towns, then villages, then the old names
   name('nm-vil','vil','Noto Sans Bold',['interpolate',['linear'],['zoom'],9,13,14,16.5]);
   name('nm-town','town','Noto Sans Bold',['interpolate',['linear'],['zoom'],8,14,14,19]);

@@ -393,7 +393,7 @@ function setLayer(k){ introEnd(); ly=k===ly&&lv<2?-1:k; if(ly in SM) sm=SM[ly]; 
 function view(){ if(!map) return; moved=false; OFF=0; map.once('moveend',room);   // a fresh frame; if a band is still out, the map makes room for it again once it has arrived
   if(lv===0) map.fitBounds(NB,{padding:pad(200),duration:1100});
   else if(lv===1) map.flyTo({...HOME,duration:1200});
-  else if(SW) map.fitBounds(sm===2?SW.bbP:SW.bb,{padding:pad(300),duration:1100,maxZoom:15}); }
+  else if(SW) map.fitBounds(SW.bb,{padding:pad(300),duration:1100,maxZoom:15}); }
 // Names in the language of the page. A name whose Arabic spelling is still in doubt carries its question mark on the map.
 function labels(){ if(!map||!map.getLayer('vil')) return; const q=L==='en'?'':(L==='ar'?' ؟':' ?'), nm=['concat',['get',L],['case',['==',['get','ok'],0],q,'']];
   ['b45-v','b45-w','b45-h','b45-p'].forEach(id=>map.setLayoutProperty(id,'text-field',nm)); map.setLayoutProperty('towns','text-field',['get',L]);
@@ -417,7 +417,7 @@ function apply(){ if(!map||!map.getLayer('vil')) return; const v=(ids,on)=>ids.f
   const f=['==',['get','m'],sm], pc=['==',['get','c'],['-','public','open'][sm]];
   ['sw-ring','sw-ring-l','sw-svc','sw-svc-l','sw-ray-l'].forEach(id=>map.setFilter(id,f));
   ['sw-plot','sw-plot-l'].forEach(id=>map.setFilter(id,pc)); map.setFilter('sw-plot-t',['all',pc,['>=',['get','a'],SW.amin[sm]]]);
-  v(['sw-park','sw-park-l','sw-park-t'],sm===2);
+  v(['sw-park','sw-park-l','sw-park-t'],false);   // the nearest existing park stands in Hura; Sa'wa's map stays Sa'wa's (19.12.2026)
   [0,1,2].forEach(m=>{ const on=m===sm?1:0; map.setPaintProperty('sw-ray-'+m,'line-opacity',on); map.setPaintProperty('sw-bld-'+m,'circle-opacity',on); map.setPaintProperty('sw-fp-'+m,'fill-opacity',on); });
   swText(); }
 // A name, on demand: how the 1940s sheet printed it, how today's map writes it, and how far our spelling is checked. The sheet itself was our reference; it is not shown.
@@ -497,11 +497,14 @@ async function init(){
   map.addSource('vil',{type:'geojson',data:F(meta.villages.map(v=>P(v.c,{ar:v.name.ar,he:v.name.he,en:v.name.en,n:v.n,att:v.att})))});
   map.addLayer({id:'vil',type:'symbol',source:'vil',layout:{visibility:'none','text-field':['get','ar'],'text-font':['Noto Sans Bold'],'symbol-sort-key':['-',0,['get','n']],
     'text-size':12,'text-max-width':9,'text-padding':3},paint:{'text-color':'#ffffff',...SOFT}});
-  // Everything outside the Naqab is dimmed so the eye stays inside it. The Naqab here is the Be'er Sheva sub-district;
-  // the veil lies over the data and the words too, heavy enough that only the Naqab is read; the ground's switches can lift it.
+  // Nothing outside the Naqab is seen: no words and no data (her instruction, 19.12.2026; it all stays in the code, switched off). The Naqab here is the
+  // Be'er Sheva sub-district. The veil is solid and lies over the data and the words too; the switch under the layers icon can still lift it.
+  // The Naqab itself is drawn by its outline, quieter than the limits inside it.
   const ng=nafa.features[0].geometry, holes=ng.type==='Polygon'?[ng.coordinates[0]]:ng.coordinates.map(q=>q[0]);
   map.addSource('dim',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]],...holes]}}});
-  map.addLayer({id:'dim',type:'fill',source:'dim',paint:{'fill-color':'#0d0d0d','fill-opacity':.88}});
+  map.addLayer({id:'dim',type:'fill',source:'dim',paint:{'fill-color':'#0d0d0d','fill-opacity':1}});
+  map.addSource('nq',{type:'geojson',data:nafa});
+  map.addLayer({id:'nq-line',type:'line',source:'nq',paint:{'line-color':'#e9e6df','line-opacity':.5,'line-width':1}});
   const hit=e=>map.queryRenderedFeatures(e.point,{layers:HIT})[0];
   map.on('click',e=>{ const f=hit(e); if(f) popup(f); });
   map.on('mousemove',e=>{ map.getCanvas().style.cursor=hit(e)?'pointer':''; });
@@ -544,7 +547,7 @@ function swText(){ if(!SW||!map||!map.getLayer('sw-name')) return; const set=(id
   set('sw-svc-l',['get','l'+L]); set('sw-ring-l',T(S.sw.thr[sm])); set('sw-park-t',T(S.sw.park)); set('sw-plot-t',S.sw.plot[sm]?T(S.sw.plot[sm]):'');
   set('sw-ray-l',['case',['>=',['get','d'],1000],['concat',['get','km'],T(S.sw.km)],['concat',['to-string',['*',['round',['/',['get','d'],10]],10]],T(S.sw.m)]]); }
 const circle=(c,r)=>{ const k=111320*Math.cos(c[1]*Math.PI/180), a=[]; for(let i=0;i<=64;i++){ const t=Math.PI*i/32; a.push([c[0]+r*Math.cos(t)/k,c[1]+r*Math.sin(t)/110540]); } return a; };
-// Every building of Sa'wa, the straight line to its nearest stop / school / park, the reach of each service, and the plan's plots on paper.
+// Every building of Sa'wa, the straight line to its nearest stop / school, the reach of each service, and the plan's plots on paper.
 function loadSawa(){ if(swLoad) return swLoad;
   return swLoad=fetch('data/sawa_reach.json').then(r=>{ if(!r.ok) throw new Error('sawa_reach.json '+r.status); return r.json(); }).then(d=>{
     const X=(x,y)=>[d.o[0]+x/d.k,d.o[1]+y/d.k], R=a=>{ const r=[]; for(let i=0;i<a.length;i+=2) r.push(X(a[i],a[i+1])); r.push(r[0]); return r; };
@@ -554,9 +557,10 @@ function loadSawa(){ if(swLoad) return swLoad;
     const bf=[],cf=[],rays=[],lab=[];
     d.bld.forEach((r,i)=>{ const [b,s,p]=d.d[i], c=X(...d.c[i]); ext(c);
       bf.push(G('Polygon',[R(r)],{b,s,p})); cf.push(G('Point',c,{b,s,p}));
-      d.n[i].forEach((j,m)=>rays.push(G('LineString',[c,svc[m][j]],{m,o:d.d[i][m]>=THRS[m]?1:0}))); });
+      // a line runs to the nearest stop and the nearest school. None runs to a park: Sa'wa has no park, and the nearest one stands in Hura, which is another place's map
+      d.n[i].forEach((j,m)=>{ if(m<2) rays.push(G('LineString',[c,svc[m][j]],{m,o:d.d[i][m]>=THRS[m]?1:0})); }); });
     // the length is written on a few lines only: around each service, the longest line in each direction (about 30° apart)
-    [0,1,2].forEach(m=>{ const g={};
+    [0,1].forEach(m=>{ const g={};
       d.d.forEach((x,i)=>{ if(x[m]>=THRS[m]) (g[d.n[i][m]]=g[d.n[i][m]]||[]).push(i); });
       Object.entries(g).forEach(([j,ids])=>{ const t=svc[m][j], seen=[];
         ids.sort((a,b)=>d.d[b][m]-d.d[a][m]).forEach(i=>{ if(seen.length>=4) return; const c=X(...d.c[i]), a=Math.atan2((c[1]-t[1])*1.16,c[0]-t[0]);
@@ -580,7 +584,7 @@ function loadSawa(){ if(swLoad) return swLoad;
     map.addLayer({id:'sw-park-l',type:'line',source:'swPark',layout:off,paint:{'line-color':'#e9e6df','line-width':1.2}},B);
     map.addLayer({id:'sw-ring',type:'line',source:'swRing',layout:off,paint:{'line-color':'#e9e6df','line-width':.8,'line-dasharray':[2,2],'line-opacity':.5}},B);
     // the heavy layers (a line from every building, every building) are laid out once for each measure and only faded in and out;
-    // all the park lines run to one park and overlap, so they take thinner ink
+    // the parks measure has no lines (see above), so its line layer stays empty
     [0,1,2].forEach(m=>map.addLayer({id:'sw-ray-'+m,type:'line',source:'swRay',filter:['==',['get','m'],m],layout:off,
       paint:{'line-color':['case',['==',['get','o'],1],sandA(m===2?.11:.26),'rgba(233,230,223,0.1)'],'line-width':['interpolate',['linear'],['zoom'],12,.25,15,.6,17,1],'line-opacity':0}},B));
     [0,1,2].forEach(m=>{ const out=['>=',['get',['b','s','p'][m]],THRS[m]];

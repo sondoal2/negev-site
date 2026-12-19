@@ -288,7 +288,9 @@ function addAerial(){ map.addSource('sat',{type:'raster',tiles:['https://server.
 // The British sheet the names were read from (Survey of Palestine 1:100,000, 1940s; tiles by Palestine Open Maps). It was our reference; it is one switch under the layers icon,
 // off until asked for. It lies over the aerial photograph and under everything that is drawn, and is toned down so the page stays dark.
 function addOld(){ map.addSource('old',{type:'raster',tiles:['https://palopenmaps.org/tiles/pal100k-1950s/{z}/{x}/{y}.jpg'],tileSize:256,minzoom:7,maxzoom:15,attribution:'Survey of Palestine 1:100,000 (1940s), via Palestine Open Maps'});
-  map.addLayer({id:'old',type:'raster',source:'old',paint:{'raster-brightness-max':.6,'raster-saturation':-.3,'raster-contrast':.1,'raster-fade-duration':250}},'hill'); }
+  map.addLayer({id:'old',type:'raster',source:'old',paint:{'raster-brightness-max':.6,'raster-saturation':-.3,'raster-contrast':.1,'raster-fade-duration':250}},'hill');
+  // its credit makes the credits longer than a phone is wide: they fold, and the i beside them opens them
+  const a=document.querySelector('.maplibregl-ctrl-attrib'); if(a){ a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } }
 // The entrance. The page opens by drawing itself once, in about seven seconds, the way the GIF of exercise 1 does, but on the live map:
 // the ground, then the limits that were drawn (the line), then every home outside them (the stitch), sewn row by row while their number counts up.
 // One thing changes at a time and the map itself stays still. Any touch of the page ends it at once, and it is not played where motion is unwelcome.

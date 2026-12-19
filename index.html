@@ -250,6 +250,7 @@ const T=o=>o[L]||o.en, f0=n=>(+n).toLocaleString('en-US');
 // The play mode: its button, and the words of Sa'wa's scenes. The scenes, their order and what each one marks are the colleague's (her GIF "plan against ground",
 // 18.12.2026); the names are the lines she wrote under her titles, in the three languages of the page.
 const GM={btn:{ar:'عرض',he:'הצגה',en:'Play'},x:{ar:'إيقاف العرض',he:'עצירת ההצגה',en:'Stop playing'},head:{ar:'المخطط مقابل الأرض',he:'תכנית מול שטח',en:'plan against ground'},
+  cap:{ar:'بالبرتقالي الطرق التي نشأت على الأرض، وبالفاتح الطرق حسب المخططات.',he:'בכתום הדרכים שנוצרו בשטח, ובבהיר הדרכים לפי התכניות.',en:'In orange, the roads made on the ground; pale, the roads by the plans.'},
   t:[{ar:'المخطط',he:'התכנית',en:'The plan'},{ar:'المباني',he:'המבנים',en:'The buildings'},{ar:'الطرق حسب المخططات',he:'הדרכים לפי התכניות',en:'The roads by the plans'},
      {ar:'الطرق التي نشأت على الأرض',he:'הדרכים שנוצרו בשטח',en:'The roads made on the ground'},{ar:'الخدمات',he:'השירותים',en:'The services'}],
   k:{hood:{ar:'حيّ في مخطط مفصّل مصادق',he:'שכונה בתכנית מפורטת מאושרת',en:'neighbourhood in an approved detailed plan'},
@@ -287,6 +288,9 @@ let NQ=null, nqRun=false, nqAt=0;
 // and the trips. Sa'wa plays her scenes in her order and at her pace (4.5 s each); her scene of distances along the roads is not here, its numbers are not in her package.
 // The villages have nothing to play yet, so their list has no button. A scene changes what is lit and never the frame, so the eye keeps its place.
 let gm=false, gs=0, gT=0, gly=-1, SP=null, spLoad=null;
+// Sa'wa with no layer open stands still on one scene of the same drawing: the roads made on the ground over the roads of the plans (her words, 19.12.2026: showing the plan's
+// roads and the real ones shows the difference). Its three layers still open Sa'wa's older drawing, the distance from every building; a second press on one closes it again.
+const STILL=3;
 const SPL=['sp-hood','sp-hood-l','sp-plot','sp-rp','sp-pub','sp-pub-l','sp-road','sp-bld','sp-fp','sp-svc','sp-svc-c','sp-hood-t'],
   SCN=()=>lv===2?[
     {d:4500,on:['sp-hood','sp-hood-l','sp-plot','sp-hood-t'],k:n=>[['b',GM.k.hood,n.hoods]]},
@@ -311,7 +315,7 @@ const ROADS=['rd-minor','rd-mid','rd-major','rail','rd-ref'], B45=['b45-v','b45-
 const SAW=new URLSearchParams(location.search).has('sawa'), THRS=[400,1000,500], HOME={center:[34.96,31.225],zoom:10.15}, HAS=['!=',['get','now'],''], NB=[[34.2,29.45],[35.5,31.6]],
       SWL=['sw-plot','sw-plot-l','sw-ring','sw-park','sw-park-l','sw-ray-0','sw-ray-1','sw-ray-2','sw-bld-0','sw-bld-1','sw-bld-2','sw-fp-0','sw-fp-1','sw-fp-2',
            'sw-svc','sw-ring-l','sw-ray-l','sw-plot-t','sw-park-t','sw-svc-l','sw-name'];
-let sm=0, SW=null, swLoad=null, LY=null, lyLoad=null; if(SAW){ lv=2; ly=0; }   // sm: Sa'wa's own measure, 0 bus · 1 school · 2 park
+let sm=0, SW=null, swLoad=null, LY=null, lyLoad=null; if(SAW) lv=2;   // sm: Sa'wa's own measure, 0 bus · 1 school · 2 park
 // room for the corner: beside the map on a wide screen; on a phone above it, measured, so the map never slides under the small maps and their layers
 // On a computer everything written grows by one step (the end of the style sheet says why); BIG is that step and grow() applies it to a text size of the map.
 const BIG=+getComputedStyle(document.documentElement).getPropertyValue('--big')||1,
@@ -424,7 +428,7 @@ function introEnd(){ const was=intro; intro=null; if(!PTS) return;   // pressed 
   paintKey(); }
 // The key: the two marks and what each one is. The number is every building outside every recognized limit (data/offmap_pts.json). Sa'wa has its own labels, so it has no key.
 function paintKey(){ const el=document.getElementById('key');
-  if(gm&&lv===2){ const sc=SP&&SCN()[gs]; el.dataset.l=''; el.className='s';   // a scene of Sa'wa brings its own marks, and how many of each
+  if(lv===2&&(gm||ly<0)){ const sc=SP&&SCN()[gm?gs:STILL]; el.dataset.l=''; el.className='s';   // a scene of Sa'wa brings its own marks, and how many of each
     el.innerHTML=sc?sc.k(SP.n).map(([m,t,n])=>`<p class="in">${m==='a'?'<i class="a"></i>':`<u${m?' class="b"':''}></u>`}${n!==''?`<b>${n}</b>`:''}<span>${T(t)}</span></p>`).join(''):''; return; }
   if(el.dataset.l!==L){ el.dataset.l=L; el.innerHTML=`<p><u></u><span></span></p><p class="g"><u class="a"></u><span>${T(S.grp[0])}</span></p><p class="g"><u class="b"></u><span>${T(S.grp[1])}</span></p><p><i></i><span>${T(S.key[0])}</span></p><p><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1l6 6M1 7l6-6"/></svg><b></b><span>${T(S.key[1])}</span></p>`; }
   const [nk,ga,gb,ka,kb]=el.children, nq=nqOn()&&!!NQ, bus=nq&&ly===0;   // the first line is the mark of the Naqab's own drawing (a dot is a trip, a square is land); it is there only while one is open
@@ -467,8 +471,8 @@ function room(){ if(!map) return; const m=document.getElementById('menu'), h=m&&
 function setLang(l){ L=l; langOpen=false; try{localStorage.setItem('offmap-lang',l);}catch(e){} render(); labels(); }
 // A scale keeps the open layer if it has it, so the same question can be followed from the whole Naqab down to one village. With none open, none opens,
 // except in Sa'wa, which always measures one thing. A second press on the open layer closes it, and the map goes back to the limits and the homes alone.
-function setLevel(i){ introEnd(); gmOff(); lv=i; more=why=false; if(lv===2?!LVL[2].includes(ly):ly>=0&&!LVL[lv].includes(ly)) ly=LVL[lv][0]; if(ly in SM) sm=SM[ly]; render(); apply(); view(); }
-function setLayer(k){ introEnd(); gmOff(); const was=frame(); ly=k===ly&&lv<2?-1:k; if(ly in SM) sm=SM[ly]; render(); apply(); if(lv===2||was!==frame()) view(); }
+function setLevel(i){ introEnd(); gmOff(); lv=i; more=why=false; if(ly>=0&&!LVL[lv].includes(ly)) ly=lv===2?-1:LVL[lv][0]; if(ly in SM) sm=SM[ly]; render(); apply(); view(); }
+function setLayer(k){ introEnd(); gmOff(); const was=frame(); ly=k===ly?-1:k; if(ly in SM) sm=SM[ly]; render(); apply(); if(lv===2||was!==frame()) view(); }
 // each scale has its own frame
 function view(){ if(!map) return; moved=false; OFF=0; map.once('moveend',room);   // a fresh frame; if a band is still out, the map makes room for it again once it has arrived
   if(gm&&lv===2){ if(SP) map.fitBounds(SP.bb,{padding:gpad(),duration:1100,maxZoom:15.5}); return; }   // Sa'wa's scenes: its whole limit
@@ -476,20 +480,22 @@ function view(){ if(!map) return; moved=false; OFF=0; map.once('moveend',room); 
     if(k&&k.height) p.bottom=Math.max(p.bottom,Math.round(innerHeight-k.top)+6);   // on a phone the towns stand above the key, not under it
     map.fitBounds(busOn()?TT:nqOn()?TB:NB,{padding:p,duration:1100}); }
   else if(lv===1) map.flyTo({...HOME,duration:1200});
-  else if(SW) map.fitBounds(SW.bb,{padding:pad(300),duration:1100,maxZoom:15}); }
+  else if(SW){ if(ly<0&&!SP) return;   // with no layer open Sa'wa waits for the plan, which frames it by its whole limit
+    const p=pad(300), k=ly<0&&innerWidth<820&&document.getElementById('key').getBoundingClientRect(); if(k&&k.height) p.bottom=Math.max(p.bottom,Math.round(innerHeight-k.top)+6);
+    map.fitBounds(ly<0?SP.bb:SW.bb,{padding:p,duration:1100,maxZoom:15}); } }
 // Names in the language of the page. A name whose Arabic spelling is still in doubt carries its question mark on the map.
 function labels(){ if(!map||!map.getLayer('vil')) return; const q=L==='en'?'':(L==='ar'?' ؟':' ?'), nm=['concat',['get',L],['case',['==',['get','ok'],0],q,'']];
   ['b45-v','b45-w','b45-h','b45-p'].forEach(id=>map.setLayoutProperty(id,'text-field',nm)); map.setLayoutProperty('towns','text-field',['get',L]);
   map.setLayoutProperty('vil','text-field',['get',L]); ['nq-city','nq-name'].forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'text-field',['get',L])); map.getLayer('sp-hood-t')&&map.setLayoutProperty('sp-hood-t','text-field',hoodT()); swText(); }
 // 1 the Naqab: the open layer over the recognized limits · 2 the villages: the same layer, every home off the map and the villages' names · 3 Sa'wa up close
 function apply(){ if(!map||!map.getLayer('vil')) return; const v=(ids,on)=>ids.forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none'));
-  const ng=lv===0, vl=lv===1, st=lv===2;
+  const ng=lv===0, vl=lv===1, st=lv===2, plan=st&&(gm||ly<0);   // plan: the colleague's drawing of Sa'wa is on show (it plays, or no layer is open)
   // the checked names of the places: on the Naqab and on the villages map they wait until the map is close (names do not grow, more of them come in), around Sa'wa they are all there
-  v(B45,!(gm&&st)); B45.forEach(id=>map.setLayerZoomRange(id,st?(ZMIN[id]||0):11,24));
-  v(NOWL,st&&!gm); v(ST,!st&&!nqOn()); v(['vil'],vl); if(!st) weave(vl?HOME.zoom:undefined); if(nqOn()) v(ST,false);   // the homes are stitched on the Naqab and on the villages; Sa'wa draws its own buildings
+  v(B45,!plan); B45.forEach(id=>map.setLayerZoomRange(id,st?(ZMIN[id]||0):11,24));
+  v(NOWL,st&&!plan); v(ST,!st&&!nqOn()); v(['vil'],vl); if(!st) weave(vl?HOME.zoom:undefined); if(nqOn()) v(ST,false);   // the homes are stitched on the Naqab and on the villages; Sa'wa draws its own buildings
   ground();
   // far out the roads only whisper, so the layer is the one thing that stands out
-  v(ROADS.filter(id=>id!=='rd-major'),!ng&&!(gm&&st)); map.setPaintProperty('rd-major','line-opacity',ng?.3:1); v(['rd-major'],!busOn()&&!(gm&&st));   // no streets at all while the direct trips are drawn
+  v(ROADS.filter(id=>id!=='rd-major'),!ng&&!plan); map.setPaintProperty('rd-major','line-opacity',ng?.3:1); v(['rd-major'],!busOn()&&!plan);   // no streets at all while the direct trips are drawn
   map.setPaintProperty('off-line','line-opacity',limOp());
   if(!st&&ly>=0&&!LY) loadLayers().then(()=>{ render(); apply(); }).catch(e=>console.error(e));   // the layers' files are fetched the first time one is opened
   if(LY){ const nq=nqOn()&&NQL[ly]; v(LYL.flat(),false); v(NQL.flat().filter(Boolean),false); if(!st&&ly>=0) v(nq||LYL[ly],true);
@@ -502,10 +508,11 @@ function apply(){ if(!map||!map.getLayer('vil')) return; const v=(ids,on)=>ids.f
     tw('text-radial-offset',nq?.35:undefined); tw('text-padding',nq?1:4); tw('text-allow-overlap',!!nq); }   // where no side is free the name is written all the same: a town is not left out of a comparison
   if(st&&!SW) loadSawa().then(()=>{ render(); apply(); view(); }).catch(e=>{ console.error(e); cap.innerHTML=`<span>${T(S.fail)}</span>`; });
   if(!SW) return;
-  // the play mode at Sa'wa: the colleague's scenes take the place of Sa'wa's own drawing, the names and the streets of the base map while they play
-  const play=gm&&st; if(play&&!SP) loadPlan().then(()=>{ render(); apply(); view(); }).catch(e=>console.error(e));
-  if(SP){ v(SPL,false); if(play){ v(SCN()[gs].on,true); map.setPaintProperty('sp-hood','fill-opacity',['case',['==',['get','ok'],1],gs?.07:.15,gs?.035:.07]); } }
-  v(SWL,st&&!play); if(!st) return;
+  // the colleague's drawing takes the place of Sa'wa's older one, of the names and of the base map's streets while it plays, and while no layer is open (then it stands on STILL).
+  // If her file does not arrive, Sa'wa falls back on its older drawing.
+  const gi=gm?gs:STILL; if(plan&&!SP) loadPlan().then(()=>{ render(); apply(); view(); }).catch(e=>{ console.error(e); if(lv===2&&ly<0&&!gm){ ly=0; sm=0; render(); apply(); view(); } });
+  if(SP){ v(SPL,false); if(plan){ v(SCN()[gi].on,true); map.setPaintProperty('sp-hood','fill-opacity',['case',['==',['get','ok'],1],gi?.07:.15,gi?.035:.07]); } }
+  v(SWL,st&&!plan); if(!st||plan) return;
   // one measure at a time: its services and their reach, a line from every building, and what the plan holds for it on paper
   const f=['==',['get','m'],sm], pc=['==',['get','c'],['-','public','open'][sm]];
   ['sw-ring','sw-ring-l','sw-svc','sw-svc-l','sw-ray-l'].forEach(id=>map.setFilter(id,f));
@@ -623,7 +630,7 @@ function weave(zz){ if(lv>1||!PTS||!map.getLayer('now-dot')) return; const z=zz?
       map.getLayer('ly-ind')?'ly-ind':'now-dot');   // under the layer's marks and the names
     if(intro&&s){ const from=Math.floor(intro.T*fs.length); for(let i=from;i<fs.length;i++) map.setFeatureState({source:id,id:i},{off:true}); intro.done[k]=from; } }); }   // not sewn yet
 // 04 Sa'wa up close: one number per measure, the share of the village's buildings beyond the reach, and what the plan holds on paper.
-function sawaCap(){ if(!SW) return ''; const s=SW.stats[['bus','school','park'][sm]], ps=SW.plotstats, med=(SW.stats.park.median/1000).toFixed(1);
+function sawaCap(){ if(ly<0) return SP?{n:'',t:GM.cap}:''; if(!SW) return ''; const s=SW.stats[['bus','school','park'][sm]], ps=SW.plotstats, med=(SW.stats.park.median/1000).toFixed(1);
   return {n:Math.round(s.beyond)+'%', t:[
    {ar:'من مباني سعوة أبعد من 400 م عن أقرب محطة باص، بخط مستقيم (بالبرتقالي). كل خط يصل مبنى بأقرب محطة إليه.',
     he:'מהמבנים בסעווה רחוקים יותר מ-400 מ׳ מהתחנה הקרובה, בקו אווירי (בכתום). כל קו מחבר מבנה לתחנה הקרובה אליו.',

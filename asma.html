@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0d0d0d">
+<meta name="robots" content="noindex">
+<title>OFF—MAP · أسماء الأماكن</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;800&family=Alexandria:wght@400;600;800&family=Heebo:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+/* OFF—MAP, the names tool. A temporary page: the people who know the land put the exact names on it (Dr. Nasasra's request).
+   Made for a phone in an elder's hand: the aerial photograph, the names we already hold in Arabic and Hebrew side by side, one large button.
+   Add: choose what the place is, tap where it is, move the pin if needed, write the name, save. Everything is kept on the device as it is typed,
+   so leaving by mistake loses nothing; a deleted name leaves the map and stays in the log. Nothing is sent anywhere until "send" is pressed. */
+:root{--ink:#0d0d0d;--concrete:#8a8a86;--bone:#e9e6df;--line:#3a3a38;--sand:#f76225;
+  --pane:rgba(13,13,13,.93);--hair:rgba(233,230,223,.3);
+  --sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--kb:0px}   /* --kb: the height the on-screen keyboard hides, where the browser does not resize the page itself */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ink);color:var(--bone);
+  font-family:"Alexandria","Heebo","Jost",system-ui,sans-serif;font-size:17px;line-height:1.5;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit} input,textarea{-webkit-user-select:text;user-select:text}
+button{background:none;border:0;padding:0;cursor:pointer} a{color:inherit;text-decoration:none}
+svg *{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+#map{position:fixed;inset:0}
+/* the corners: the way out and the map's own controls down one side, the log on the other. Each is a finger wide. */
+.rnd{position:fixed;z-index:20;height:48px;min-width:48px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--pane);border:1px solid var(--hair);font-weight:600}
+.rnd svg{width:20px;height:20px}
+#x{top:calc(10px + var(--st));left:10px} #zin{top:calc(72px + var(--st));left:10px} #zout{top:calc(119px + var(--st));left:10px} #loc{top:calc(181px + var(--st));left:10px}
+#zin,#zout{font-family:"Jost",sans-serif;font-size:26px;font-weight:500;line-height:1}
+#logBtn{top:calc(10px + var(--st));right:10px;padding:0 14px} #logBtn b{font-family:"Jost",sans-serif;font-weight:800;color:var(--sand);font-variant-numeric:tabular-nums} #logBtn b:empty{display:none}
+/* what to do next, said once, across the top, while a place is being chosen or a pin moved */
+#hint{position:fixed;z-index:21;top:calc(10px + var(--st));left:68px;right:10px;min-height:48px;display:none;align-items:center;justify-content:space-between;gap:10px;padding:5px 14px 5px 5px;background:var(--sand);color:var(--ink);font-weight:800;line-height:1.3}
+#hint.on{display:flex} #hint button{flex:0 0 auto;height:38px;padding:0 14px;border:1.5px solid var(--ink);font-weight:800}
+body[data-m=place] #logBtn,body[data-m=move] #logBtn,body[data-m=type] #logBtn,body[data-m=form] #logBtn{display:none}
+/* the one large button */
+#add{position:fixed;z-index:20;left:10px;right:10px;bottom:calc(10px + var(--sb));height:58px;display:none;align-items:center;justify-content:center;gap:10px;background:var(--sand);color:var(--ink);font-size:20px;font-weight:800}
+#add svg{width:22px;height:22px} #add svg *{stroke-width:2.2}
+body[data-m=idle] #add{display:flex}
+#toast{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(80px + var(--sb));width:max-content;max-width:calc(100% - 24px);padding:10px 16px;background:var(--pane);border:1px solid var(--hair);
+  font-size:16px;font-weight:600;line-height:1.45;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:1} #toast.top{bottom:auto!important;top:calc(70px + var(--st))}
+/* the sheet: everything that is asked or shown comes up from the foot of the screen, and stays above the keyboard */
+#veil{position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.55);display:none} #veil.on{display:block}
+#sheet{position:fixed;z-index:30;left:0;right:0;bottom:var(--kb);max-height:calc(100% - 120px - var(--kb) - var(--st));overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:none;
+  background:var(--pane);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--hair);padding:14px 14px calc(14px + var(--sb))}
+#sheet.on{display:block;animation:up .22s ease-out} #sheet.tall{max-height:calc(100% - 66px - var(--st))}
+@keyframes up{from{opacity:0;translate:0 14px}}
+.h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:19px;font-weight:800;line-height:1.3}
+.h small{font-size:14px;font-weight:400;color:#c9c7c1;margin-inline-start:8px}
+.h .nm{display:flex;align-items:center;gap:10px;min-width:0} .h .nm svg{flex:0 0 auto;width:22px;height:22px} .h .nm bdi{overflow-wrap:anywhere}
+.xb{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--hair)} .xb svg{width:16px;height:16px}
+.ty{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ty button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:6px 2px;border:1px solid var(--hair);font-size:17px;font-weight:600;line-height:1.25}
+.ty button:active,.ty button.on{border-color:var(--sand);color:var(--sand)} .ty svg{width:30px;height:30px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:1px solid var(--hair);font-size:17px;font-weight:600} .chip svg{width:20px;height:20px} .chip i{font-style:normal;font-size:12px;color:var(--concrete)}
+.f{display:block;margin:0 0 10px} .f span{display:block;font-size:14px;color:#c9c7c1;margin-bottom:4px}
+.f input,.f textarea{display:block;width:100%;background:rgba(233,230,223,.09);border:0;border-bottom:2px solid var(--bone);border-radius:0;padding:10px 12px;font-size:20px;font-weight:600;outline:0;color:var(--bone)}
+.f textarea{font-size:17px;font-weight:400;line-height:1.5;resize:none}
+.f input:focus,.f textarea:focus{border-bottom-color:var(--sand)} .f ::placeholder{color:var(--concrete);font-weight:400;opacity:1}
+.f input.bad{animation:bad .35s} @keyframes bad{25%{translate:-6px 0}75%{translate:6px 0}}
+.tip{margin:-4px 0 10px;font-size:14px;line-height:1.5;color:#c9c7c1} .tip.q{margin:0 0 10px;color:var(--sand)}
+.note{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin:0;padding:8px 0;border-top:1px solid rgba(233,230,223,.16)} .kv i{font-style:normal;font-size:14px;color:#c9c7c1;white-space:nowrap} .kv bdi{font-weight:600;text-align:end;overflow-wrap:anywhere}
+.kv:last-of-type{margin-bottom:12px}
+.ph{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px} .ph:empty{display:none}
+.ph .t{position:relative;width:72px;height:72px} .ph img{display:block;width:100%;height:100%;object-fit:cover;background:#1b1b1b}
+.ph .t button{position:absolute;top:-8px;left:-8px;width:30px;height:30px;display:grid;place-items:center;background:var(--ink);border:1px solid var(--hair);border-radius:50%} .ph .t button svg{width:11px;height:11px}
+.ph .addp{width:72px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed var(--hair);font-size:14px;font-weight:600;line-height:1.2} .ph .addp b{font-size:22px;font-weight:400;line-height:1}
+.row{display:flex;gap:8px} .row button{flex:1 1 0;min-width:0;height:54px;border:1px solid var(--hair);font-size:19px;font-weight:800}
+.row .go{flex:2 1 0;background:var(--sand);border-color:var(--sand);color:var(--ink)} .row .warn{border-color:var(--sand);color:var(--sand)}
+/* while the keyboard is up on a phone, only the field being written and the buttons stay, so the pin is still seen above them */
+#sheet.kb .tip,#sheet.kb .ph,#sheet.kb[data-f=fN] .f.o,#sheet.kb[data-f=fO] .f.n{display:none}
+/* the log */
+.send{width:100%;height:54px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--sand);color:var(--ink);font-size:19px;font-weight:800;margin-bottom:8px}
+.send:disabled{background:none;border:1px solid var(--hair);color:var(--concrete)} .send b{font-family:"Jost",sans-serif;min-width:26px;height:26px;padding:0 6px;display:grid;place-items:center;background:var(--ink);color:var(--sand);border-radius:13px;font-size:15px}
+.ls{list-style:none;margin:0 0 6px;padding:0} .ls li{display:flex;align-items:stretch;border-top:1px solid rgba(233,230,223,.16)}
+.it{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 2px;text-align:start} .it svg{flex:0 0 auto;width:22px;height:22px}
+.it span{min-width:0;display:block;font-weight:600;overflow-wrap:anywhere} .it small{display:block;font-size:13px;font-weight:400;color:#c9c7c1}
+.re{flex:0 0 auto;padding:0 14px;font-weight:800;color:var(--sand)} .gone .it{color:var(--concrete)} .gone .it bdi{text-decoration:line-through}
+#sheet h3{margin:16px 0 4px;font-size:14px;font-weight:600;color:#c9c7c1} .empty{margin:14px 0;color:#c9c7c1}
+/* a name someone added: its word, a round head with the mark of what it is, a stem, and the point itself */
+.pin{display:flex;flex-direction:column;align-items:center;padding:6px 8px 0;cursor:pointer;touch-action:none;-webkit-touch-callout:none}
+.pin .lb{max-width:52vw;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600;line-height:1.35;color:var(--bone);text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000,0 0 10px #000}
+.pin .hd{position:relative;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(13,13,13,.9);border:1.5px solid var(--bone);color:var(--bone);transition:transform .15s}
+.pin .hd svg{width:18px;height:18px} .pin .hd u{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--bone);border:2px solid var(--ink)}   /* a dot on the head: the place has a photograph */
+.pin .st{width:1.5px;height:11px;background:var(--bone)} .pin .pt{width:7px;height:7px;margin-top:-1px;border-radius:50%;background:var(--bone);box-shadow:0 0 0 1.5px rgba(13,13,13,.85)}
+.pin.sel,.pin.draft{z-index:5} .pin.sel .hd,.pin.draft .hd{border-color:var(--sand);color:var(--sand)} .pin.sel .st,.pin.sel .pt,.pin.draft .st,.pin.draft .pt{background:var(--sand)} .pin.draft .lb{color:var(--sand)}
+.pin.lift{z-index:6;filter:drop-shadow(0 10px 7px rgba(0,0,0,.65))} .pin.lift .hd{transform:scale(1.22)}
+.me{width:16px;height:16px;border-radius:50%;background:#4aa3ff;border:2.5px solid #fff;box-shadow:0 0 0 6px rgba(74,163,255,.25)}
+#viewer{position:fixed;inset:0;z-index:60;display:none;background:rgba(0,0,0,.95)} #viewer.on{display:block}
+#viewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain} #viewer button{position:absolute;top:calc(10px + var(--st));left:10px;z-index:1;width:48px;height:48px;display:grid;place-items:center;background:var(--pane);border:1px solid var(--hair)} #viewer button svg{width:20px;height:20px}
+.maplibregl-ctrl-bottom-right{bottom:calc(74px + var(--sb))} .maplibregl-ctrl-attrib{background:rgba(13,13,13,.7)!important;color:#c9c7c1;font-family:"Jost",sans-serif;font-size:10px} .maplibregl-ctrl-attrib a{color:#c9c7c1}
+.maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.7}
+/* a short phone: the form gives the map more room */
+@media (max-height:700px){ .tip{display:none} .ph .t,.ph .addp{width:56px;height:56px} .f textarea{height:50px;padding-block:8px} .f{margin-bottom:8px} .ty button{min-height:78px} .row button{height:50px} }
+@media (min-width:700px){ #sheet{left:50%;right:auto;width:460px;margin-left:-230px;border:1px solid var(--hair);border-bottom:0} #add{left:50%;right:auto;width:420px;margin-left:-210px} #hint{left:50%;right:auto;width:460px;margin-left:-230px} }
+</style>
+</head>
+<body data-m="idle">
+<div id="map"></div>
+<a class="rnd" id="x" href="index.html" aria-label="خروج إلى الموقع"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></a>
+<button class="rnd" id="zin" aria-label="تكبير">+</button>
+<button class="rnd" id="zout" aria-label="تصغير">−</button>
+<button class="rnd" id="loc" aria-label="موقعي الآن"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.2"/><path d="M8 1v2.6M8 12.4V15M1 8h2.6M12.4 8H15"/></svg></button>
+<button class="rnd" id="logBtn"><span>السجل</span><b></b></button>
+<div id="hint" role="status"><span></span><button></button></div>
+<button id="add"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg><span>أضف اسم</span></button>
+<div id="veil"></div>
+<section id="sheet" aria-live="polite"></section>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="viewer"><button aria-label="إغلاق"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button><img alt=""></div>
+<script>
+// What a name can be. The six kinds she asked for; a photograph can be put on any of them.
+const TYPES=[['village','قرية'],['area','منطقة'],['wadi','وادي'],['well','بئر'],['hill','جبل'],['arch','موقع أثري']], TN=Object.fromEntries(TYPES);
+const IC={village:'<path d="M2 8.2 8 3l6 5.2"/><path d="M3.8 7.2v6.3h8.4V7.2"/><path d="M6.8 13.5v-3.2h2.4v3.2"/>',
+  area:'<circle cx="8" cy="8" r="5.6" stroke-dasharray="2.4 2.2"/><circle cx="8" cy="8" r=".7"/>',
+  wadi:'<path d="M1.5 5.5c2.2-2.4 3.9 2.4 6.5 0s4.3 2.4 6.5 0"/><path d="M1.5 10.5c2.2-2.4 3.9 2.4 6.5 0s4.3 2.4 6.5 0"/>',
+  well:'<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.1"/>',
+  hill:'<path d="M1.5 13 6 4.6l3 5 1.7-2.5 3.8 5.9z"/>',
+  arch:'<path d="M2.5 13.5h11"/><path d="M4.5 13.5V6.2M8 13.5V4M11.5 13.5V8"/><path d="M3.3 6.2h2.4M6.8 4h2.4"/>'};
+const svg=k=>`<svg viewBox="0 0 16 16" aria-hidden="true">${IC[k]||IC.area}</svg>`, XI='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg>';
+const HINT='اضغط مرتين للتعديل · اضغط مطوّلاً للتحريك';
+const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nid=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), r6=v=>+(+v).toFixed(6);
+
+// ---- what is kept on the device. Names and the draft: localStorage, rewritten at every change. Photographs: IndexedDB (they are too large for the other).
+// item: {id, t kind, ar name, note, lon, lat, ph [photo keys], ref the printed name it corrects, made, mod, del}. A deleted item keeps its record: del is the time it left the map.
+const KEY='offmap-asma-v1', CAMK='offmap-asma-cam';
+let DB=(()=>{ try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d&&d.v===1&&Array.isArray(d.items)) return d; }catch(e){} return {v:1,items:[],draft:null,sent:0}; })();
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(DB)); return true; }catch(e){ console.error(e); toast('تعذّر الحفظ على هذا الجهاز',6000); return false; } }
+const PH=(()=>{ let p=null;
+  const open=()=>p||(p=new Promise((res,rej)=>{ let r; try{ r=indexedDB.open('offmap-asma',1); }catch(e){ return rej(e); }
+    r.onupgradeneeded=()=>r.result.createObjectStore('ph'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }));
+  const run=(m,fn)=>open().then(db=>new Promise((res,rej)=>{ const t=db.transaction('ph',m), q=fn(t.objectStore('ph')); t.oncomplete=()=>res(q.result); t.onerror=t.onabort=()=>rej(t.error); }));
+  return {put:(k,v)=>run('readwrite',s=>s.put(v,k)), get:k=>run('readonly',s=>s.get(k)), del:k=>run('readwrite',s=>s.delete(k))}; })();
+const drop=k=>PH.del(k).catch(e=>console.error(e));
+// A photograph is redrawn smaller before it is kept (longest side 1600 px): lighter to send, and the camera's own record of place and time is left behind.
+function shrink(file,max){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image();
+  im.onload=()=>{ const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(im.naturalWidth*k)); c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c); };
+  im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('not an image')); }; im.src=u; }); }
+async function keepPhoto(file){ const c=await shrink(file,1600), k=Math.min(1,240/Math.max(c.width,c.height)), t=document.createElement('canvas');
+  t.width=Math.max(1,Math.round(c.width*k)); t.height=Math.max(1,Math.round(c.height*k)); t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+  const key='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); await PH.put(key,{d:c.toDataURL('image/jpeg',.82),t:t.toDataURL('image/jpeg',.7)}); return key; }
+function toBlob(d){ const [h,b]=d.split(','), s=atob(b), a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return new Blob([a],{type:(h.match(/:(.*?);/)||[])[1]||'image/jpeg'}); }
+
+// ---- the map: the aerial photograph in colour, the main roads and their numbers, and over them the names
+let cam=null; try{ const c=JSON.parse(localStorage.getItem(CAMK)||'null'); if(Array.isArray(c)&&c.length===3&&c.every(Number.isFinite)) cam=c; }catch(e){}
+const halo={'text-halo-color':'#000','text-halo-width':2,'text-halo-blur':.3}, MAIN=['in',['get','class'],['literal',['motorway','trunk','primary']]];
+maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',true);
+const map=new maplibregl.Map({container:'map',attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,minZoom:7,maxZoom:19,maxBounds:[[33.6,29.2],[36.4,32.3]],
+  ...(cam?{center:[cam[0],cam[1]],zoom:cam[2]}:{bounds:[[34.72,31.04],[35.25,31.42]],fitBoundsOptions:{padding:16}}),
+  style:{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+   sources:{sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery: Esri, Maxar, Earthstar Geographics'},
+            omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},
+   layers:[{id:'bg',type:'background',paint:{'background-color':'#151514'}},
+    {id:'sat',type:'raster',source:'sat',paint:{'raster-brightness-max':.66,'raster-saturation':-.2,'raster-contrast':.08,'raster-fade-duration':200}},
+    {id:'rd',type:'line',source:'omt','source-layer':'transportation',filter:MAIN,paint:{'line-color':'#e9e6df','line-opacity':.3,'line-width':['interpolate',['linear'],['zoom'],8,.8,16,4]}},
+    {id:'rd-ref',type:'symbol',source:'omt','source-layer':'transportation_name',minzoom:8.5,filter:['all',['has','ref'],MAIN],
+     layout:{'symbol-placement':'line','symbol-spacing':420,'text-field':['get','ref'],'text-font':['Noto Sans Bold'],'text-size':12,'text-rotation-alignment':'viewport','text-pitch-alignment':'viewport'},paint:{'text-color':'#e9e6df',...halo}}]}});
+map.touchZoomRotate.disableRotation(); map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
+map.once('idle',()=>{ const a=document.querySelector('.maplibregl-ctrl-attrib'); if(a){ a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } });   // the credits start folded: the corner is small
+map.on('error',e=>console.error(e&&e.error||e));
+let camT; map.on('moveend',()=>{ clearTimeout(camT); camT=setTimeout(()=>{ try{ const c=map.getCenter(); localStorage.setItem(CAMK,JSON.stringify([+c.lng.toFixed(5),+c.lat.toFixed(5),+map.getZoom().toFixed(2)])); }catch(e){} },400); });
+// The names the site already holds, each in Arabic and Hebrew side by side: the towns, the unrecognized villages, and the names read off the 1940s sheets.
+// The Hebrew is today's name where today's map has one in Hebrew (hn), else our own spelling of the Arabic name. A spelling still in doubt carries its question mark.
+// The Arabic is set a little larger than the Hebrew beside it: the map font draws its Arabic letters small.
+const HEB=/[\u0590-\u05FF]/, SEP='  ·  ';
+map.on('load',()=>Promise.all(['b1945_meta.json','b1945.geojson'].map(f=>fetch('data/'+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); }))).then(([meta,b45])=>{
+  const P=(c,p)=>({type:'Feature',geometry:{type:'Point',coordinates:c},properties:{...p,x:c[0],y:c[1],a:p.ar+(p.ok===0?' ؟':'')}});
+  map.addSource('names',{type:'geojson',data:{type:'FeatureCollection',features:[
+    ...meta.towns.map(t=>P(t.c,{k:'town',ar:t.ar,he:t.he,en:t.en})), ...meta.villages.map(v=>P(v.c,{k:'vil',ar:v.name.ar,he:v.name.he,en:v.name.en})),
+    ...b45.features.filter(f=>f.properties.t!=='c').map(f=>{ const p=f.properties, hn=HEB.test(p.now||''); return P(f.geometry.coordinates,{k:'old',id:p.id,t:p.t,ar:p.ar,he:hn?p.now:p.he,hn:+hn,en:p.en,ok:p.ok}); })]}});
+  const is=k=>['==',['get','k'],k], name=(id,k,font,size)=>map.addLayer({id,type:'symbol',source:'names',filter:is(k),
+    layout:{'text-field':['format',['get','a'],{'font-scale':1.2},SEP,{},['get','he'],{'font-scale':.94}],'text-font':[font],'text-size':size,'text-max-width':40,'text-variable-anchor':['top','bottom','right','left'],'text-radial-offset':.55,'text-padding':5},paint:{'text-color':'#fff',...halo}});
+  map.addLayer({id:'nm-dot',type:'circle',source:'names',filter:['!=',['get','k'],'town'],minzoom:10,paint:{'circle-radius':2.6,'circle-color':'#f2efe8','circle-stroke-color':'rgba(0,0,0,.8)','circle-stroke-width':1.2}});
+  name('nm-old','old','Noto Sans Regular',['interpolate',['linear'],['zoom'],10,12.5,14,15]);       // the layers above are placed first: towns, then villages, then the old names
+  name('nm-vil','vil','Noto Sans Bold',['interpolate',['linear'],['zoom'],9,13,14,16.5]);
+  name('nm-town','town','Noto Sans Bold',['interpolate',['linear'],['zoom'],8,14,14,19]);
+}).catch(e=>{ console.error(e); toast('تعذّر تحميل الأسماء. حدّثوا الصفحة.',7000); }));
+
+// ---- one sheet, one hint, one toast
+const S=$('sheet'), V=$('veil'); let mode='idle', sel=null, typeBack=null;
+function setMode(m){ mode=m; document.body.dataset.m=m; if(m!=='place'&&m!=='move') $('hint').classList.remove('on'); }
+function sheet(html,veil,cls){ S.className='on'+(cls?' '+cls:''); S.removeAttribute('data-f'); S.innerHTML=html; S.scrollTop=0; V.classList.toggle('on',!!veil);
+  S.querySelectorAll('[data-a=close]').forEach(b=>b.onclick=dismiss); toastAt(); }
+function closeSheet(){ S.className=''; S.innerHTML=''; V.classList.remove('on'); toastAt(); }
+function dismiss(){   // the ✕ of a sheet, a tap on the veil, the Escape key
+  if(mode==='type'){ const b=typeBack; typeBack=null; closeSheet(); if(b) b(); else setMode('idle'); }
+  else if(mode==='info'){ sel=null; closeSheet(); setMode('idle'); sync(); }
+  else if(mode==='name'||mode==='log'){ closeSheet(); setMode('idle'); } }
+V.onclick=dismiss; document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if($('viewer').classList.contains('on')) $('viewer').classList.remove('on'); else dismiss(); });
+function hint(text,btn,fn){ const h=$('hint'); h.firstElementChild.textContent=text; h.lastElementChild.textContent=btn; h.lastElementChild.onclick=fn; h.classList.add('on'); }
+let toastT; function toast(msg,ms){ const t=$('toast'); t.textContent=msg; toastAt(); t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),ms||4200); }
+function toastAt(){ const t=$('toast'), open=S.classList.contains('on'), h=open?S.offsetHeight:0; t.classList.toggle('top',h>innerHeight*.62); t.style.bottom=open?`calc(${h+12}px + var(--kb))`:''; }
+// The keyboard. Where the browser leaves the page its full height (an iPhone), the sheet is lifted by what the keyboard hides. On a phone, while a field is being written,
+// the sheet keeps only that field and the buttons, and the map moves so the pin stays in the strip that is left above them.
+const vv=window.visualViewport, COARSE=matchMedia('(pointer:coarse)').matches;
+function fit(){ const kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0; document.documentElement.style.setProperty('--kb',Math.round(kb)+'px'); toastAt(); if(mode==='form') seePin(); }
+if(vv){ vv.addEventListener('resize',fit); vv.addEventListener('scroll',fit); } addEventListener('resize',fit);
+S.addEventListener('focusin',e=>{ if(!e.target.matches('input,textarea')) return; S.dataset.f=e.target.id; S.classList.toggle('kb',COARSE); setTimeout(fit,60); setTimeout(fit,420); });
+S.addEventListener('focusout',()=>setTimeout(()=>{ if(S.contains(document.activeElement)&&document.activeElement.matches('input,textarea')) return; S.classList.remove('kb'); S.removeAttribute('data-f'); fit(); },80));
+function seePin(){ const d=DB.draft; if(!d||d.lon==null||dragging) return; const kb=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kb'))||0, top=58, room=innerHeight-kb-S.offsetHeight-top;
+  const p=map.project([d.lon,d.lat]), y0=top+Math.max(60,room*.62); if(room>40&&p.y>top+46&&p.y<top+room-6&&p.x>30&&p.x<innerWidth-30) return;   // already in view above the sheet
+  map.easeTo({center:[d.lon,d.lat],offset:[0,y0-innerHeight/2],duration:300}); }
+
+// ---- the pins. A tap shows the name; two taps open it for editing; a long press lifts it and it follows the finger, held a little above it so the point is seen.
+// The pin of a name being written (the draft) moves at once, with no long press.
+const pins=new Map(); let draftPin=null, dragging=false;
+function makePin(id){ const el=document.createElement('div'); el.className='pin'; el.innerHTML='<div class="lb"><bdi></bdi></div><div class="hd"></div><i class="st"></i><i class="pt"></i>';
+  const p={id,el,mk:new maplibregl.Marker({element:el,anchor:'bottom',offset:[0,3]})}; gestures(p); return p; }
+function paint(p,i){ p.el.querySelector('bdi').textContent=i.ar||''; p.el.querySelector('.lb').style.display=i.ar?'':'none'; p.el.querySelector('.hd').innerHTML=svg(i.t)+(i.ph&&i.ph.length?'<u></u>':''); }
+function sync(){ const want=new Map(DB.items.filter(i=>!i.del&&!(DB.draft&&DB.draft.edit&&DB.draft.id===i.id)).map(i=>[i.id,i]));
+  for(const [id,p] of pins) if(!want.has(id)){ p.mk.remove(); pins.delete(id); }
+  for(const [id,i] of want){ let p=pins.get(id); if(!p){ p=makePin(id); pins.set(id,p); p.mk.setLngLat([i.lon,i.lat]).addTo(map); } else p.mk.setLngLat([i.lon,i.lat]); paint(p,i); p.el.classList.toggle('sel',sel===id); }
+  drawDraft(); badge(); }
+function drawDraft(){ const d=DB.draft; if(!d||d.lon==null){ if(draftPin){ draftPin.mk.remove(); draftPin=null; } return; }
+  if(!draftPin){ draftPin=makePin('#draft'); draftPin.el.classList.add('draft'); draftPin.mk.setLngLat([d.lon,d.lat]).addTo(map); } else draftPin.mk.setLngLat([d.lon,d.lat]); paint(draftPin,d); }
+const unsent=()=>DB.items.filter(i=>i.mod>(DB.sent||0)).length;
+function badge(){ const n=unsent(); $('logBtn').lastElementChild.textContent=n||''; }
+function gestures(p){ const el=p.el; let st=null, timer=null, lastTap=0, tapT=null;
+  const free=()=>p.id==='#draft'||(mode==='move'&&sel===p.id), idle=()=>mode==='idle'||mode==='info'||mode==='name';
+  const begin=long=>{ st.drag=true; st.long=long; dragging=true; el.classList.add('lift'); if(long&&navigator.vibrate) try{ navigator.vibrate(12); }catch(e){} };
+  el.addEventListener('pointerdown',e=>{ if(e.button>0||st) return; e.stopPropagation(); try{ el.setPointerCapture(e.pointerId); }catch(x){}
+    const r=map.getContainer().getBoundingClientRect(), a=map.project(p.mk.getLngLat());
+    st={pid:e.pointerId,x:e.clientX,y:e.clientY,ox:a.x-(e.clientX-r.left),oy:a.y-(e.clientY-r.top),l:r.left,t:r.top,ll:p.mk.getLngLat(),lift:e.pointerType==='touch'?78:0,drag:false,moved:false,went:false};
+    if(!free()&&idle()&&p.id!=='#draft') timer=setTimeout(()=>{ timer=null; if(st&&!st.moved) begin(true); },450); });
+  el.addEventListener('pointermove',e=>{ if(!st||e.pointerId!==st.pid) return; const d=Math.hypot(e.clientX-st.x,e.clientY-st.y);
+    if(!st.drag&&d>8){ st.moved=true; clearTimeout(timer); timer=null; if(free()) begin(false); }
+    if(st.drag&&(d>3||st.went)){ st.went=true; e.preventDefault(); const up=Math.min(st.lift,d*1.4);   // the pin rises above the finger as the finger leaves the spot
+      p.mk.setLngLat(map.unproject([e.clientX-st.l+st.ox,e.clientY-st.t+st.oy-up])); } });
+  const end=e=>{ if(!st||e.pointerId!==st.pid) return; clearTimeout(timer); timer=null; const s=st; st=null; try{ el.releasePointerCapture(e.pointerId); }catch(x){}
+    if(s.drag){ dragging=false; el.classList.remove('lift'); if(e.type==='pointercancel'||!s.went){ p.mk.setLngLat(s.ll); if(s.long&&!s.went) toast('اسحبه وأنت ضاغط، ثم اتركه في مكانه'); return; } moved(p,s.long); return; }
+    if(s.moved||e.type==='pointercancel') return;
+    const now=Date.now(); if(now-lastTap<340){ clearTimeout(tapT); lastTap=0; twice(p.id); } else { lastTap=now; tapT=setTimeout(()=>once(p.id),300); } };
+  el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
+  ['touchstart','mousedown','click','dblclick','contextmenu'].forEach(t=>el.addEventListener(t,e=>{ e.stopPropagation(); if(t==='contextmenu'||t==='dblclick') e.preventDefault(); },{passive:t==='touchstart'})); }
+function moved(p,long){ const ll=p.mk.getLngLat(); if(p.id==='#draft'){ if(!DB.draft) return; DB.draft.lon=r6(ll.lng); DB.draft.lat=r6(ll.lat); save(); return; }
+  const it=DB.items.find(i=>i.id===p.id); if(!it) return; it.lon=r6(ll.lng); it.lat=r6(ll.lat); it.mod=Date.now(); save(); badge(); if(long) toast('انتقل ✓'); }
+function once(id){ if(id==='#draft'||!(mode==='idle'||mode==='info'||mode==='name')) return; openInfo(id); }
+function twice(id){ if(id==='#draft'||!(mode==='idle'||mode==='info'||mode==='name')) return; startEdit(id); }
+
+// ---- adding: what it is, where it is, its name
+function openTypes(cur,pick,back){ setMode('type'); typeBack=back||null;
+  sheet(`<div class="h"><span>اختر نوع المكان</span><button class="xb" data-a="close" aria-label="إغلاق">${XI}</button></div><div class="ty">${TYPES.map(([k,n])=>`<button data-t="${k}"${k===cur?' class="on"':''}>${svg(k)}<span>${n}</span></button>`).join('')}</div>`,true);
+  S.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ typeBack=null; pick(b.dataset.t); }); }
+function startAdd(){ if(DB.draft) return resume(); openTypes(null,t=>{ DB.draft={id:nid(),t,ar:'',note:'',lon:null,lat:null,ph:[],ref:null,edit:false}; save(); closeSheet(); placing(); }); }
+function placing(){ setMode('place'); hint('اضغط على مكانه في الخريطة','إلغاء',()=>{ DB.draft=null; save(); setMode('idle'); sync(); }); }
+function resume(){ const d=DB.draft; if(!d) return; sync(); if(d.lon==null) return placing(); openForm(); }
+function putDraft(ll){ DB.draft.lon=r6(ll.lng); DB.draft.lat=r6(ll.lat); save(); drawDraft(); }
+function openForm(){ const d=DB.draft; setMode('form'); drawDraft();
+  sheet(`<div class="h"><button class="chip" id="fT" aria-label="نوع المكان: ${TN[d.t]}. اضغط للتغيير">${svg(d.t)}<span>${TN[d.t]}</span><i>▼</i></button><small>${d.edit?'تعديل':d.ref?'تصحيح اسم':'اسم جديد'}</small></div>`+
+    `<label class="f n"><span>الاسم</span><input id="fN" type="text" value="${esc(d.ar)}" placeholder="اكتب اسم المكان" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" lang="ar" dir="rtl"></label>`+
+    `<p class="tip">اسم المكان نفسه، لا اسم العائلة. الدبوس يتحرّك بالسحب.</p>`+
+    `<label class="f o"><span>ملاحظة (اختياري)</span><textarea id="fO" rows="2" maxlength="400" placeholder="قصة الاسم، أو كيف يُلفظ" lang="ar" dir="rtl">${esc(d.note)}</textarea></label>`+
+    `<div class="ph" id="fP"></div><input id="fF" type="file" accept="image/*" hidden>`+
+    `<div class="row"><button class="go" id="fS">حفظ</button><button id="fC">إلغاء</button>${d.edit?'<button id="fD">حذف</button>':''}</div>`,false);
+  const N=$('fN'), O=$('fO');
+  N.oninput=()=>{ if(!DB.draft) return; DB.draft.ar=N.value; save(); drawDraft(); }; O.oninput=()=>{ if(!DB.draft) return; DB.draft.note=O.value; save(); };
+  N.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); N.blur(); } };
+  $('fT').onclick=()=>openTypes(DB.draft.t,t=>{ DB.draft.t=t; save(); closeSheet(); openForm(); },openForm);
+  $('fS').onclick=saveDraft; $('fC').onclick=function(){ const dirty=d.edit||d.ar.trim()||d.note.trim()||d.ph.length; if(dirty&&!sure(this,'متأكد؟')) return; cancelDraft(); };
+  if(d.edit) $('fD').onclick=function(){ if(sure(this,'احذف؟')) removeItem(); };
+  $('fF').onchange=async function(){ const fs=[...this.files].slice(0,Math.max(0,6-DB.draft.ph.length)); this.value=''; if(!fs.length) return; toast('نحفظ الصورة…',8000);
+    for(const f of fs){ try{ const k=await keepPhoto(f); if(!DB.draft){ drop(k); return; } DB.draft.ph.push(k); save(); }catch(e){ console.error(e); toast('تعذّر حفظ الصورة على هذا الجهاز',5000); return; } }
+    toast('انحفظت الصورة ✓',2200); thumbs($('fP'),DB.draft.ph,true); drawDraft(); };
+  thumbs($('fP'),d.ph,true); requestAnimationFrame(()=>{ toastAt(); seePin(); }); }
+// A button that asks once before it acts: the first tap turns it into the question, the second within four seconds does it.
+function sure(b,q){ if(b.dataset.q) return true; const was=b.textContent; b.dataset.q=1; b.textContent=q; b.classList.add('warn'); setTimeout(()=>{ if(!b.isConnected) return; delete b.dataset.q; b.textContent=was; b.classList.remove('warn'); },4000); return false; }
+function original(){ const d=DB.draft; return d&&d.edit?DB.items.find(i=>i.id===d.id):null; }
+function saveDraft(){ const d=DB.draft; if(!d) return; const name=(d.ar||'').trim().replace(/\s+/g,' ');
+  if(!name){ const N=$('fN'); N.classList.remove('bad'); void N.offsetWidth; N.classList.add('bad'); toast('اكتب الاسم أولاً'); return; }
+  const now=Date.now(), it=original(), note=(d.note||'').trim();
+  if(it){ it.ph.filter(k=>!d.ph.includes(k)).forEach(drop); Object.assign(it,{t:d.t,ar:name,note,lon:d.lon,lat:d.lat,ph:d.ph.slice(),mod:now}); }
+  else DB.items.push({id:d.id,t:d.t,ar:name,note,lon:d.lon,lat:d.lat,ph:d.ph.slice(),ref:d.ref||null,made:now,mod:now,del:null});
+  DB.draft=null; save(); if(document.activeElement) document.activeElement.blur(); closeSheet(); setMode('idle'); sync(); toast('انحفظ ✓  '+HINT,6500); }
+function cancelDraft(){ const d=DB.draft; if(!d) return; const it=original(); d.ph.filter(k=>!(it&&it.ph.includes(k))).forEach(drop); DB.draft=null; save(); closeSheet(); setMode('idle'); sync(); }
+function removeItem(){ const d=DB.draft, it=original(); if(!d||!it) return; d.ph.filter(k=>!it.ph.includes(k)).forEach(drop); it.del=it.mod=Date.now(); DB.draft=null; save(); closeSheet(); setMode('idle'); sync(); toast('انحذف من الخريطة · يبقى في السجل',5000); }
+function startEdit(id){ const it=DB.items.find(i=>i.id===id&&!i.del); if(!it) return; sel=null; DB.draft={id:it.id,t:it.t,ar:it.ar,note:it.note||'',lon:it.lon,lat:it.lat,ph:it.ph.slice(),ref:it.ref||null,edit:true}; save(); sync(); openForm(); }
+function startMove(id){ sel=id; closeSheet(); setMode('move'); sync(); hint('اسحب الدبوس إلى مكانه','تمّ',()=>{ sel=null; setMode('idle'); sync(); toast('انحفظ المكان ✓'); }); }
+// thumbnails of a place's photographs; in the form each one can be taken off, and the last square adds another
+async function thumbs(box,keys,edit){ if(!box) return; const th=await Promise.all(keys.map(k=>PH.get(k).then(v=>v&&v.t).catch(()=>null))); if(!box.isConnected) return;
+  box.innerHTML=keys.map((k,i)=>`<div class="t"><img src="${th[i]||''}" alt="صورة ${i+1}" data-v="${i}">${edit?`<button data-r="${k}" aria-label="أزل الصورة">${XI}</button>`:''}</div>`).join('')+(edit&&keys.length<6?'<button class="addp" id="fA"><b>+</b>صورة</button>':'');
+  box.querySelectorAll('[data-v]').forEach(im=>im.onclick=()=>view(keys[+im.dataset.v]));
+  box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ const d=DB.draft, k=b.dataset.r; if(!d) return; d.ph=d.ph.filter(x=>x!==k); const it=original(); if(!(it&&it.ph.includes(k))) drop(k); save(); thumbs(box,d.ph,true); drawDraft(); });
+  const a=$('fA'); if(a) a.onclick=()=>$('fF').click(); toastAt(); }
+function view(k){ PH.get(k).then(v=>{ if(!v) return; const w=$('viewer'); w.querySelector('img').src=v.d; w.classList.add('on'); }).catch(e=>console.error(e)); }
+$('viewer').querySelector('button').onclick=()=>$('viewer').classList.remove('on');
+
+// ---- a tap on a pin, or on a name the map already carries
+function openInfo(id){ const it=DB.items.find(i=>i.id===id&&!i.del); if(!it) return; sel=id; setMode('info'); sync();
+  sheet(`<div class="h"><span class="nm">${svg(it.t)}<bdi>${esc(it.ar)}</bdi><small>${TN[it.t]}</small></span><button class="xb" data-a="close" aria-label="إغلاق">${XI}</button></div>`+
+    (it.note?`<p class="note">${esc(it.note)}</p>`:'')+`<div class="ph" id="iP"></div><div class="row"><button class="go" id="iE">تعديل</button><button id="iM">تحريك</button></div>`,false);
+  $('iE').onclick=()=>startEdit(id); $('iM').onclick=()=>startMove(id); thumbs($('iP'),it.ph,false); toast(HINT); }
+const kind=p=>p.k!=='old'?'village':p.t==='w'?'well':p.t==='v'?'wadi':(p.t==='s'||/^(خربة|خريبة|تل|قصر)\s/.test(p.ar))?'arch':'area';
+function openName(p){ setMode('name');
+  sheet(`<div class="h"><span class="nm"><bdi>${esc(p.ar)}</bdi></span><button class="xb" data-a="close" aria-label="إغلاق">${XI}</button></div>`+
+    `<p class="kv"><i>${p.hn?'بالعبرية على خرائط اليوم':'بالعبرية'}</i><bdi lang="he">${esc(p.he)}</bdi></p>`+(p.k==='old'?`<p class="kv"><i>كما طُبع في الأربعينات</i><bdi dir="ltr">${esc(p.en)}</bdi></p>`:'')+
+    (p.ok===0?'<p class="tip q">الكتابة العربية لهذا الاسم غير مؤكدة بعد.</p>':'')+`<div class="row"><button class="go" id="nC">صحّح هذا الاسم</button></div>`,false);
+  $('nC').onclick=()=>{ DB.draft={id:nid(),t:kind(p),ar:p.ar,note:'',lon:r6(p.x),lat:r6(p.y),ph:[],ref:p.id||(p.k+':'+p.en),edit:false}; save(); closeSheet(); openForm(); }; }
+map.on('click',e=>{ if(mode==='place'){ putDraft(e.lngLat); openForm(); return; }
+  if(mode==='form'){ if(DB.draft&&!DB.draft.edit){ putDraft(e.lngLat); seePin(); } return; }   // a new name's pin also goes where the map is tapped again
+  if(mode!=='idle'&&mode!=='info'&&mode!=='name') return;
+  const q=e.point, f=map.getLayer('nm-town')?map.queryRenderedFeatures([[q.x-14,q.y-14],[q.x+14,q.y+14]],{layers:['nm-town','nm-vil','nm-old','nm-dot']})[0]:null;
+  if(f){ sel=null; sync(); openName(f.properties); } else if(mode!=='idle') dismiss(); });
+
+// ---- the log: every name on this device, the deleted ones too, and the way to send them. The files are made ready when the log opens,
+// so the phone's share sheet can follow the tap at once (a browser refuses to share after a wait).
+let pack=null;
+const when=t=>new Date(t).toLocaleString('ar-u-nu-latn',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+function openLog(){ setMode('log'); const live=DB.items.filter(i=>!i.del).sort((a,b)=>b.mod-a.mod), gone=DB.items.filter(i=>i.del).sort((a,b)=>b.del-a.del), n=unsent();
+  const row=(i,g)=>`<li><button class="it" data-go="${i.id}"${g?' disabled':''}>${svg(i.t)}<span><bdi>${esc(i.ar)}</bdi><small>${TN[i.t]} · ${when(g?i.del:i.mod)}${i.ph.length?' · صور: '+i.ph.length:''}</small></span></button>${g?`<button class="re" data-re="${i.id}">رجّع</button>`:''}</li>`;
+  sheet(`<div class="h"><span>السجل<small>${live.length} على الخريطة</small></span><button class="xb" data-a="close" aria-label="إغلاق">${XI}</button></div>`+
+    `<button class="send" id="lS" disabled><span>أرسل الأسماء</span>${n?`<b>${n}</b>`:''}</button><p class="tip" style="margin-top:0">الأسماء محفوظة على هذا الجهاز فقط. «أرسل» يبعثها ملفاً بالواتساب أو غيره.</p>`+
+    (live.length?`<ul class="ls">${live.map(i=>row(i)).join('')}</ul>`:'<p class="empty">لا أسماء بعد. أغلق السجل واضغط «أضف اسم».</p>')+
+    (gone.length?`<h3>محذوفة · تبقى في السجل</h3><ul class="ls gone">${gone.map(i=>row(i,true)).join('')}</ul>`:''),true,'tall');
+  S.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ const it=DB.items.find(i=>i.id===b.dataset.go); if(!it) return; closeSheet(); setMode('idle'); map.easeTo({center:[it.lon,it.lat],zoom:Math.max(map.getZoom(),14),duration:500}); openInfo(it.id); });
+  S.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{ const it=DB.items.find(i=>i.id===b.dataset.re); if(!it) return; it.del=null; it.mod=Date.now(); save(); sync(); openLog(); toast('رجع إلى الخريطة ✓'); });
+  pack=null; if(DB.items.length) build().then(p=>{ pack=p; const b=$('lS'); if(b){ b.disabled=false; b.onclick=send; } }).catch(e=>{ console.error(e); toast('تعذّر تجهيز الملف',5000); }); }
+async function build(){ const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,''), q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"', iso=t=>t?new Date(t).toISOString():'', fn=(i,j)=>`${i.id}-${j+1}.jpg`;
+  const rows=[['id','type','النوع','الاسم','ملاحظة','lat','lon','صور','يصحّح','أضيف','عُدّل','حُذف']].concat(DB.items.map(i=>[i.id,i.t,TN[i.t],i.ar,i.note,i.lat,i.lon,i.del?'':i.ph.map((k,j)=>fn(i,j)).join(' '),i.ref||'',iso(i.made),iso(i.mod),iso(i.del)]));
+  const files=[new File(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],`asma-${stamp}.csv`,{type:'text/csv'})], photos={};
+  for(const i of DB.items) if(!i.del) for(let j=0;j<i.ph.length;j++){ const v=await PH.get(i.ph[j]).catch(()=>null); if(!v) continue; photos[fn(i,j)]=v.d; files.push(new File([toBlob(v.d)],fn(i,j),{type:'image/jpeg'})); }
+  return {files,photos,stamp}; }
+async function send(){ const p=pack; if(!p) return; const n=DB.items.filter(i=>!i.del).length, sent=m=>{ DB.sent=Date.now(); save(); badge(); if(mode==='log') openLog(); toast(m,6000); };
+  if(navigator.canShare&&navigator.canShare({files:p.files})){ try{ await navigator.share({files:p.files,title:'أسماء أماكن',text:`أسماء أماكن: ${n}`}); sent('أُرسلت ✓'); }
+    catch(e){ if(e&&e.name==='AbortError') return; console.error(e); down(p); sent('نزل ملف الأسماء على الجهاز. ابعثوه لنا.'); } }
+  else{ down(p); sent('نزل ملف الأسماء على الجهاز. ابعثوه لنا.'); } }
+// where a phone cannot share files, one file comes down instead: every record, with its photographs inside
+function down(p){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'offmap-asma',v:1,exported:new Date().toISOString(),items:DB.items,photos:p.photos})],{type:'application/json'}));
+  a.download=`asma-${p.stamp}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
+
+// ---- the corners
+$('add').onclick=startAdd; $('logBtn').onclick=openLog; $('zin').onclick=()=>map.zoomIn(); $('zout').onclick=()=>map.zoomOut();
+let me=null; $('loc').onclick=()=>{ if(!navigator.geolocation) return toast('الموقع غير متاح على هذا الجهاز'); toast('نحدّد موقعك…',9000);
+  navigator.geolocation.getCurrentPosition(g=>{ const ll=[g.coords.longitude,g.coords.latitude]; if(!me){ const el=document.createElement('div'); el.className='me'; me=new maplibregl.Marker({element:el}); } me.setLngLat(ll).addTo(map);
+    map.easeTo({center:ll,zoom:Math.max(map.getZoom(),15),duration:600}); toast('أنت هنا',2500); },()=>toast('تعذّر تحديد الموقع. فعّلوا خدمة الموقع في الهاتف.',6000),{enableHighAccuracy:true,timeout:15000,maximumAge:30000}); };
+// The page opens where it was left: the saved names, and the name that was being written when the page closed.
+sync(); fit();
+if(DB.draft){ const d=DB.draft; if(d.lon!=null&&!cam) map.jumpTo({center:[d.lon,d.lat],zoom:14}); resume(); toast('رجّعنا المسودة: كمّلوا من حيث توقفتم',5500); }
+</script>
+</body>
+</html>

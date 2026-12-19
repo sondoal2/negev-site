@@ -109,6 +109,9 @@ html[dir=ltr] #menu{direction:ltr}
 #key i{flex:0 0 auto;width:14px;border-top:1.2px solid var(--bone)}
 #key svg{flex:0 0 auto;width:14px;height:9px;overflow:visible} #key path{fill:none;stroke:var(--sand);stroke-width:1.5}
 #key b{font-family:"Jost",sans-serif;font-weight:800;color:var(--bone);font-variant-numeric:tabular-nums}
+/* the way into the names tool, above the scale bar: a plus and its words, with no edge, like the key */
+#nmAdd{display:flex;align-items:center;gap:6px;padding:5px 0;color:var(--bone);font-family:var(--font);font-size:var(--t3);font-weight:600;line-height:1.2;text-decoration:none;text-shadow:0 0 3px var(--ink),0 0 6px var(--ink);transition:color .3s}
+#nmAdd:hover{color:var(--sand)} #nmAdd:focus-visible{outline:1px solid var(--bone);outline-offset:2px} #nmAdd svg{flex:0 0 auto;width:12px;height:12px} #nmAdd path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .maplibregl-ctrl-scale{background:rgba(0,0,0,.65)!important;color:var(--bone)!important;border-color:var(--bone)!important;font-family:"Jost",sans-serif;font-size:var(--t1)}
 .maplibregl-popup-content{background:rgba(13,13,13,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--bone);border-radius:0;border-top:1px solid rgba(233,230,223,.3);padding:0;font-family:var(--font);box-shadow:none}
 .maplibregl-popup-tip{display:none}
@@ -154,7 +157,8 @@ const S={
  ly:[{ar:'المواصلات',he:'תחבורה',en:'Transit'},{ar:'المدارس',he:'בתי ספר',en:'Schools'},{ar:'الشرطة',he:'משטרה',en:'Police'},{ar:'الحدائق',he:'גנים',en:'Parks'},{ar:'الصناعة',he:'תעשייה',en:'Industry'}],
  more:{ar:'المزيد',he:'עוד',en:'More'}, level:{ar:'المستوى',he:'רמה',en:'Level'}, lang:{ar:'اللغة',he:'שפה',en:'Language'}, lgn:{ar:'العربية',he:'עברית',en:'English'},
  base:{ar:'الأرضية',he:'מפת הבסיס',en:'Base map'}, bs:{dim:{ar:'تعتيم خارج النقب',he:'עמעום מחוץ לנגב',en:'Dim outside the Naqab'},hill:{ar:'التضاريس',he:'טופוגרפיה',en:'Terrain'},wadi:{ar:'الوديان',he:'ואדיות',en:'Wadis'},
-     sat:{ar:'تصوير جوي',he:'תצלום אוויר',en:'Aerial photo'},color:{ar:'بالألوان',he:'בצבע',en:'In colour'}}, gif:{ar:'الخرائط المتحركة',he:'המפות המונפשות',en:'the animated maps'},
+     sat:{ar:'تصوير جوي',he:'תצלום אוויר',en:'Aerial photo'},color:{ar:'بالألوان',he:'בצבע',en:'In colour'},old:{ar:'الخريطة البريطانية',he:'המפה הבריטית',en:'British map (1940s)'}}, gif:{ar:'الخرائط المتحركة',he:'המפות המונפשות',en:'the animated maps'},
+ add:{ar:'أضف اسم مكان',he:'הוספת שם מקום',en:'Add a place name'},
  fs:{ar:'ملء الشاشة',he:'מסך מלא',en:'Full screen'}, fsx:{ar:'الخروج من ملء الشاشة',he:'יציאה ממסך מלא',en:'Exit full screen'},
  // the key at the foot of the map (the line, the stitch), and the door at the end of the thread
  key:[{ar:'حدّ بلدة معترف فيها',he:'גבול יישוב מוכר',en:'limit of a recognized locality'},{ar:'مبنى خارج كل حدّ',he:'מבנים מחוץ לכל גבול',en:'buildings outside every limit'}],
@@ -200,7 +204,7 @@ let lv=0, ly=-1, more=false, map=null, META=null, DASH=null;   // lv: 0 the Naqa
 const TOK=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(), SAND=TOK('--sand'),
       sandA=a=>`rgba(${[1,3,5].map(i=>parseInt(SAND.slice(i,i+2),16)).join(',')},${a})`;
 // the ground under the data: everything outside the Naqab is dimmed; the relief, the wadis and the aerial photograph stay off until asked for
-const BASE={dim:true,hill:false,wadi:false,sat:false,color:false}; let baseOpen=false, langOpen=false, wadiLoad=null, moved=false;   // moved: the reader has moved the map since its scale was last framed
+const BASE={dim:true,hill:false,wadi:false,sat:false,color:false,old:false}; let baseOpen=false, langOpen=false, wadiLoad=null, moved=false;   // moved: the reader has moved the map since its scale was last framed
 // the layers each scale has: 0 transit · 1 schools · 2 police · 3 parks · 4 industry. Sa'wa measures three of them itself (SM).
 const LVL=[[0,1,2,3,4],[0,1,2,3],[0,1,3]], SM={0:0,1:1,3:2}, LYL=[['ly-bus'],['ly-sch'],['ly-pol'],['ly-park','ly-park-d'],['ly-ind','ly-ind-d']];
 // The homes are drawn in cross-stitch on a square weave. WEAVE is the side of a square in metres at each step of the zoom, halving from one step to the next;
@@ -253,7 +257,7 @@ function fsToggle(){ const d=document, p=fsOn()?(d.exitFullscreen||d.webkitExitF
 ['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,()=>{ const had=document.activeElement&&document.activeElement.id==='fsBtn';
   renderBase(); if(had&&FS) document.getElementById('fsBtn').focus();
   setTimeout(()=>{ if(!map) return; map.resize(); if(!moved) view(); },150); }));
-function renderBase(){ const el=document.getElementById('base'), fs=fsOn(), rows=['dim','hill','wadi','sat'].concat(BASE.sat?['color']:[]);
+function renderBase(){ const el=document.getElementById('base'), fs=fsOn(), rows=['dim','hill','wadi','sat'].concat(BASE.sat?['color']:[],['old']);
   el.className=baseOpen?'on':'';
   el.innerHTML=`<div class="tool"><button class="ic${baseOpen?' on':''}" id="baseBtn" title="${T(S.base)}" aria-label="${T(S.base)}" aria-expanded="${baseOpen}">`+
     `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 14.6 5.4 8 9 1.4 5.4Z"/><path d="M1.4 8.2 8 11.8 14.6 8.2"/><path d="M1.4 11 8 14.6 14.6 11"/></svg></button>`+
@@ -267,7 +271,8 @@ function renderBase(){ const el=document.getElementById('base'), fs=fsOn(), rows
   el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
   el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ BASE[b.dataset.b]=!BASE[b.dataset.b]; renderBase(); ground(); }); }
 function ground(){ if(!map||!map.getLayer('dim')) return; const v=(id,on)=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none');
-  v('dim',BASE.dim); v('hill',BASE.hill); v('wadis',BASE.wadi); v('b45-v',BASE.wadi&&lv>0);   // a wadi's name shows with its wadi
+  v('dim',BASE.dim); v('hill',BASE.hill); v('wadis',BASE.wadi); v('b45-v',BASE.wadi);   // a wadi's name shows with its wadi
+  if(BASE.old&&!map.getLayer('old')) addOld(); v('old',BASE.old);
   if(BASE.wadi&&!map.getLayer('wadis')) loadWadis().then(ground).catch(e=>console.error(e));
   if(BASE.sat&&!map.getLayer('sat')) addAerial();
   if(!map.getLayer('sat')) return;
@@ -279,7 +284,11 @@ function loadWadis(){ return wadiLoad=wadiLoad||fetch('data/wadis.geojson').then
 // The aerial photograph, the same source the archive page uses. It is asked for only when it is switched on, lies under everything that is drawn,
 // and comes in black and white and darkened, so the data stays the light on the page; colour is one more switch.
 function addAerial(){ map.addSource('sat',{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery: Esri, Maxar, Earthstar Geographics'});
-  map.addLayer({id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-1,'raster-brightness-max':.62,'raster-contrast':.12,'raster-fade-duration':250}},'hill'); }
+  map.addLayer({id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-1,'raster-brightness-max':.62,'raster-contrast':.12,'raster-fade-duration':250}},map.getLayer('old')?'old':'hill'); }
+// The British sheet the names were read from (Survey of Palestine 1:100,000, 1940s; tiles by Palestine Open Maps). It was our reference; it is one switch under the layers icon,
+// off until asked for. It lies over the aerial photograph and under everything that is drawn, and is toned down so the page stays dark.
+function addOld(){ map.addSource('old',{type:'raster',tiles:['https://palopenmaps.org/tiles/pal100k-1950s/{z}/{x}/{y}.jpg'],tileSize:256,minzoom:7,maxzoom:15,attribution:'Survey of Palestine 1:100,000 (1940s), via Palestine Open Maps'});
+  map.addLayer({id:'old',type:'raster',source:'old',paint:{'raster-brightness-max':.6,'raster-saturation':-.3,'raster-contrast':.1,'raster-fade-duration':250}},'hill'); }
 // The entrance. The page opens by drawing itself once, in about seven seconds, the way the GIF of exercise 1 does, but on the live map:
 // the ground, then the limits that were drawn (the line), then every home outside them (the stitch), sewn row by row while their number counts up.
 // One thing changes at a time and the map itself stays still. Any touch of the page ends it at once, and it is not played where motion is unwelcome.
@@ -310,7 +319,7 @@ function paintKey(){ const el=document.getElementById('key');
   el.className=lv===2?'off':''; el.children[0].classList.toggle('in',KEY.a); el.children[1].classList.toggle('in',KEY.b&&KEY.n>0); el.querySelector('b').textContent=f0(KEY.n); }
 function render(){
   document.documentElement.lang=L; document.documentElement.dir=L==='en'?'ltr':'rtl';
-  renderBase(); paintKey();
+  renderBase(); paintKey(); { const a=document.getElementById('nmAdd'); if(a) a.lastElementChild.textContent=T(S.add); }
   const c=caption();
   slips.className=more?'open':'';
   slips.innerHTML=`<div class="brand">OFF<b>—</b>MAP</div>`+
@@ -347,8 +356,8 @@ function labels(){ if(!map||!map.getLayer('vil')) return; const q=L==='en'?'':(L
 // 1 the Naqab: the open layer over the recognized limits · 2 the villages: the same layer, every home off the map and the villages' names · 3 Sa'wa up close
 function apply(){ if(!map||!map.getLayer('vil')) return; const v=(ids,on)=>ids.forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none'));
   const ng=lv===0, vl=lv===1, st=lv===2;
-  // the checked names of the places: on the villages map they wait until the map is close, around Sa'wa they are all there
-  v(B45,!ng); B45.forEach(id=>map.setLayerZoomRange(id,vl?11:(ZMIN[id]||0),24));
+  // the checked names of the places: on the Naqab and on the villages map they wait until the map is close (names do not grow, more of them come in), around Sa'wa they are all there
+  v(B45,true); B45.forEach(id=>map.setLayerZoomRange(id,st?(ZMIN[id]||0):11,24));
   v(NOWL,st); v(ST,!st); v(['vil'],vl); if(!st) weave(vl?HOME.zoom:undefined);   // the homes are stitched on the Naqab and on the villages; Sa'wa draws its own buildings
   ground();
   // far out the roads only whisper, so the layer is the one thing that stands out
@@ -401,6 +410,9 @@ async function init(){
   // are still coming in, so asking it after the data arrives can wait for ever on a slow connection: no layers, no names.
   const styleReady=new Promise(r=>{ map.once('style.load',r); const t=setInterval(()=>{ if(map.style&&map.style._loaded){ clearInterval(t); r(); } },250); });
   map.addControl(new maplibregl.ScaleControl({maxWidth:110,unit:'metric'}),'bottom-right');
+  // the way into the names tool (asma.html, a temporary page where the people of the place add the exact names), above the scale bar
+  map.addControl({onAdd(){ const a=this.el=document.createElement('a'); a.id='nmAdd'; a.className='maplibregl-ctrl'; a.href='asma.html';
+    a.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg><span></span>'; a.lastElementChild.textContent=T(S.add); return a; }, onRemove(){ this.el.remove(); }},'bottom-right');
   const get=f=>fetch('data/'+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
   const [meta,names,off,pts,nafa]=await Promise.all([get('b1945_meta.json'),get('b1945.geojson'),get('official.geojson'),get('offmap_pts.json'),get('negev_nafa.geojson')]);
   META=meta; render();

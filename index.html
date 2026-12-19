@@ -154,7 +154,7 @@ dialog.wide{max-width:1040px} dialog.wide .in{max-height:86vh}
 .gt small{font-size:var(--t1);font-weight:600;color:var(--concrete)} .gt b{font-size:var(--t4);font-weight:700;line-height:1.25}
 body.gm #base,body.gm #nmAdd{display:none}
 #key i.a{border-top-color:var(--sand)} #key.s p{opacity:1}
-#key u.n{width:11px;height:11px;margin:0 1.5px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 70%)} #key i.r{border-top:1px solid #8a8a86}
+#key u.n{width:11px;height:11px;margin:0 1.5px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 70%)} #key i.r{border-top:1.2px solid #a8997f}
 /* a phone: narrower columns, and the band of "more" runs the width of the screen */
 @media (max-width:820px){ #slips{right:8px;grid-template-columns:max-content repeat(3,58px) max-content;column-gap:5px} #base{left:6px}
   #menu{right:-8px;padding-inline:10px}
@@ -730,7 +730,7 @@ function loadVil(){ if(vsLoad) return vsLoad;
     map.addSource('vlNight',{type:'image',url:'data/night_villages.png',coordinates:nv.coordinates});
     map.addSource('vlName',{type:'geojson',data:F(d.rv.map(r=>({type:'Feature',properties:{...r.n},geometry:{type:'Point',coordinates:r.c}})))});
     map.addLayer({id:'vl-night',type:'raster',source:'vlNight',layout:hid,paint:{'raster-opacity':.7,'raster-saturation':-1,'raster-brightness-min':.85,'raster-fade-duration':0}},'off-line');   // the image was made in the archive's red: here it is light, so it never reads as the stitches' orange
-    map.addLayer({id:'vl-road',type:'line',source:'vlRoad',layout:{...hid,'line-cap':'round','line-join':'round'},paint:{'line-color':'#8a8a86','line-width':['interpolate',['linear'],['zoom'],9,.35,13,.9,16,1.8],'line-opacity':.75}},'off-line');
+    map.addLayer({id:'vl-road',type:'line',source:'vlRoad',layout:{...hid,'line-cap':'round','line-join':'round'},paint:{'line-color':'#a8997f','line-width':['interpolate',['linear'],['zoom'],9,.7,11,1.1,13,1.6,16,2.4],'line-opacity':.95}},'off-line');   // she asked where they were: a grey hairline under the glow did not show, so they are wider and earth-toned (not the bone of the limits), and still under the stitches
     map.addLayer({id:'vl-rname',type:'symbol',source:'vlName',layout:{...hid,'text-field':['get',L],'text-font':['Noto Sans Regular'],'text-size':grow(11),'text-padding':3},paint:{'text-color':'#e9e6df',...SOFT}},'now-dot');
     VS={km:d.km,f:['in',['get','en'],['literal',d.rv.map(r=>r.f)]]}; }); }
 // Sa'wa's plan against its ground, as the colleague drew it: the neighbourhoods of the detailed plans and their plots, the roads of the plans, the roads on the ground that

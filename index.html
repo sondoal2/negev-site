@@ -188,8 +188,8 @@ const S={
       en:'Each patch is an industrial zone at its true size; from far away each zone is a dot. Only what lies inside the limits of 18 towns of the Naqab is drawn (the team’s ArcGIS layers).'},
  // The Naqab's own drawings of a number (a trial, 19.12.2026): what the mark is, at the foot of the map; the cities, where the ways leave the Naqab;
  // and what the strip brings out. The towns and their numbers in those sentences are read from data/naqab_marks.json, not typed here.
- nqk:[{ar:'رحلة مباشرة باليوم إلى تل أبيب أو القدس',he:'נסיעה ישירה ביום לתל אביב או לירושלים',en:'a direct trip a day to Tel Aviv or Jerusalem'},
-      {ar:'أرض الصناعة في البلدة، بمقياس الخريطة',he:'שטח התעשייה ביישוב, בקנה המידה של המפה',en:'the town’s industrial land, at the scale of the map'}],
+ nqk:[{ar:'رحلة مباشرة باليوم',he:'נסיעה ישירה ביום',en:'a direct trip a day'},   // the cities are written on the map, where the ways leave; a short line stays clear of the names tool on a phone
+      {ar:'أرض الصناعة، بمقياس الخريطة',he:'שטח תעשייה, בקנה המידה של המפה',en:'industrial land, at the scale of the map'}],
  city:{ta:{ar:'تل أبيب',he:'תל אביב',en:'Tel Aviv'},jm:{ar:'القدس',he:'ירושלים',en:'Jerusalem'}}, sep:{ar:'، ',he:', ',en:', '},
  nq:[(none,has,day)=>({ar:`رحلة مباشرة باليوم إلى تل أبيب أو القدس تطلع من داخل حدّ: ${none}. من البلدات الأخرى: ${has}. كل نقطة على الخريطة رحلة تطلع من بلدتها على الطريق الذي يسلكه الخط، وتختفي بعد 9 كم؛ والخط الطالع من البلدة أعرض كلما زادت رحلاته. الدورة يوم واحد، والنقط موزّعة عليه بالتساوي (الملف فيه العدد لا التوقيت). العدّ: رحلات تقف في محطة داخل حدّ البلدة وتصل المدينة بدون تبديل، والقطار محسوب؛ محطة «لهافيم–رهط» داخل حدّ لهافيم. وزارة المواصلات، GTFS، ${day}.`,
          he:`נסיעות ישירות ביום לתל אביב או לירושלים יוצאות מתוך הגבול של: ${none}. משאר היישובים: ${has}. כל נקודה במפה היא נסיעה שיוצאת מהיישוב שלה בדרך שבה נוסע הקו, ונעלמת אחרי 9 ק״מ; הקו שיוצא מהיישוב רחב יותר ככל שיש בו יותר נסיעות. סיבוב אחד הוא יום, והנקודות מפוזרות בו במרווחים שווים (בקובץ יש מספר, לא שעות). הספירה: נסיעות שעוצרות בתחנה בתוך גבול היישוב ומגיעות לעיר בלי החלפה, כולל רכבת; תחנת «להבים–רהט» נמצאת בתוך גבול להבים. משרד התחבורה, GTFS, ${day}.`,
@@ -417,7 +417,9 @@ function setLevel(i){ introEnd(); lv=i; more=why=false; if(lv===2?!LVL[2].includ
 function setLayer(k){ introEnd(); const was=nqOn(); ly=k===ly&&lv<2?-1:k; if(ly in SM) sm=SM[ly]; render(); apply(); if(lv===2||was!==nqOn()) view(); }
 // each scale has its own frame
 function view(){ if(!map) return; moved=false; OFF=0; map.once('moveend',room);   // a fresh frame; if a band is still out, the map makes room for it again once it has arrived
-  if(lv===0) map.fitBounds(nqOn()?TB:NB,{padding:pad(200),duration:1100});   // the whole Naqab; the towns, while a number is drawn on them
+  if(lv===0){ const p=pad(200), k=nqOn()&&innerWidth<820&&document.getElementById('key').getBoundingClientRect();   // the whole Naqab; the towns, while a number is drawn on them
+    if(k&&k.height) p.bottom=Math.max(p.bottom,Math.round(innerHeight-k.top)+6);   // on a phone the towns stand above the key, not under it
+    map.fitBounds(nqOn()?TB:NB,{padding:p,duration:1100}); }
   else if(lv===1) map.flyTo({...HOME,duration:1200});
   else if(SW) map.fitBounds(SW.bb,{padding:pad(300),duration:1100,maxZoom:15}); }
 // Names in the language of the page. A name whose Arabic spelling is still in doubt carries its question mark on the map.

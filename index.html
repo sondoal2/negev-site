@@ -140,6 +140,15 @@ dialog.wide{max-width:1040px} dialog.wide .in{max-height:86vh}
   .bs{padding-top:76px}   /* the ground's switches start below the row of small maps and clear of the languages; their thread still runs up to the icon */
   .lg,.lg .alt{flex-direction:column}
   #key{left:10px;bottom:48px} }   /* no room beside the letter here, so the other two languages come out under it */
+/* A computer is read from further away than a phone, so there everything written on the page grows by one step; the phone keeps its sizes.
+   The corners, the key and the notes on the map grow whole, words and drawings together. The scale bar keeps its true length and only its words grow.
+   The names on the map grow by the same step in the script (BIG). A length in vw or vh inside a grown corner grows too, hence the division. */
+:root{--big:1}
+@media (hover:hover) and (pointer:fine) and (min-width:560px){ :root{--big:1.4}
+  #slips,#base,#key,#cap,#nmAdd,.maplibregl-popup-content{zoom:var(--big)}
+  #menu{width:min(430px,calc(100vw / var(--big)))}
+  .maplibregl-ctrl-scale{font-size:calc(var(--t1)*var(--big))}
+  dialog{--t1:15px;--t2:17px;--t3:20px;--t4:24px} }
 </style>
 </head>
 <body>
@@ -220,7 +229,15 @@ const SAW=new URLSearchParams(location.search).has('sawa'), THRS=[400,1000,500],
            'sw-svc','sw-ring-l','sw-ray-l','sw-plot-t','sw-park-t','sw-svc-l','sw-name'];
 let sm=0, SW=null, swLoad=null, LY=null, lyLoad=null; if(SAW){ lv=2; ly=0; }   // sm: Sa'wa's own measure, 0 bus · 1 school · 2 park
 // room for the corner: beside the map on a wide screen; on a phone above it, measured, so the map never slides under the small maps and their layers
-const pad=r=>innerWidth<820?{top:Math.min(Math.round(slips.getBoundingClientRect().bottom||200)+14,Math.round(innerHeight*.45)),bottom:44,left:16,right:16}:{top:40,bottom:40,left:40,right:r};
+// On a computer everything written grows by one step (the end of the style sheet says why); BIG is that step and grow() applies it to a text size of the map.
+const BIG=+getComputedStyle(document.documentElement).getPropertyValue('--big')||1,
+      grow=s=>typeof s==='number'?Math.round(s*BIG*10)/10:Array.isArray(s)&&s[0]==='interpolate'?s.map((v,i)=>i>3&&i%2===0&&typeof v==='number'?Math.round(v*BIG*10)/10:v):s;
+const pad=r=>{ if(innerWidth>=820) return {top:40,bottom:40,left:40,right:Math.round(r*BIG)};
+  if(BIG>1){   // a narrow window on a computer: the corners are a step larger there, so the map stands beside the hanging list and above the key, not under the list
+    const box=q=>[...document.querySelectorAll(q)].map(e=>e.getBoundingClientRect()).filter(b=>b.width), row=Math.max(0,...box('#slips .nm').map(b=>b.bottom)),
+          list=Math.min(innerWidth,...box('#slips .ly button,#slips .ly .out').map(b=>b.left)), key=Math.min(innerHeight-44,...box('#key').map(b=>b.top));
+    if(list>300&&key-row>260) return {top:Math.round(row)+12,bottom:Math.round(innerHeight-key)+12,left:16,right:Math.round(innerWidth-list)+12}; }
+  return {top:Math.min(Math.round(slips.getBoundingClientRect().bottom||200)+14,Math.round(innerHeight*.45)),bottom:44,left:16,right:16}; };
 
 // One number and one sentence for the open layer; they wait behind "more". The same measure for every layer:
 // the share of buildings in the unrecognized villages within reach of the service, beside the seven recognized Bedouin towns.
@@ -380,7 +397,7 @@ function apply(){ if(!map||!map.getLayer('vil')) return; const v=(ids,on)=>ids.f
 // A name, on demand: how the 1940s sheet printed it, how today's map writes it, and how far our spelling is checked. The sheet itself was our reference; it is not shown.
 function popup(f){ const p=f.properties, ok=+p.ok, q=ok||L==='en'?'':(L==='ar'?' ؟':' ?'), note=L==='ar'?p.note:p['note_'+L];
   const alt=[p.nc==='b'?T(S.other):'', p.now_ar&&p.now_ar!==p.now&&p.now_ar!==p.ar?p.now_ar:'', p.now_en].filter(Boolean).join(' · ');
-  new maplibregl.Popup({maxWidth:'320px'}).setLngLat(f.geometry.coordinates).setHTML(`<div class="pp"><div class="bd"><b>${p[L]||p.ar}${q}</b>`+
+  new maplibregl.Popup({maxWidth:Math.round(320*BIG)+'px'}).setLngLat(f.geometry.coordinates).setHTML(`<div class="pp"><div class="bd"><b>${p[L]||p.ar}${q}</b>`+
     `<p><i>${T(S.printed)}</i><span dir="ltr">${p.en}</span></p>`+
     `<p class="${p.nc==='b'?'nb':''}"><i>${T(S.today)}</i><span>${p.now?`${p.now}<small>${alt}</small>`:T(S.nonow)}</span></p>`+
     `<p class="s${ok}"><i>${T(S.check)}</i><span>${T(S.st[ok])}${note?`<small>${note}</small>`:''}</span></p></div></div>`).addTo(map); }
@@ -402,12 +419,14 @@ function style(){ return {version:8,glyphs:'https://tiles.openfreemap.org/fonts/
    {id:'rd-major',type:'line',source:'omt','source-layer':'transportation',filter:['in',['get','class'],['literal',['motorway','trunk','primary']]],paint:{'line-color':'#6d6d68','line-width':['interpolate',['linear'],['zoom'],7,.6,16,6]}},
    {id:'rail',type:'line',source:'omt','source-layer':'transportation',filter:['==',['get','class'],'rail'],paint:{'line-color':'#6d6d68','line-width':1,'line-dasharray':[3,2]}},
    {id:'rd-ref',type:'symbol',source:'omt','source-layer':'transportation_name',minzoom:8.5,filter:['all',['has','ref'],['in',['get','class'],['literal',['motorway','trunk','primary']]]],
-    layout:{'symbol-placement':'line','symbol-spacing':480,'text-field':['get','ref'],'text-font':['Noto Sans Bold'],'text-size':10,'text-rotation-alignment':'viewport','text-pitch-alignment':'viewport'},
+    layout:{'symbol-placement':'line','symbol-spacing':480,'text-field':['get','ref'],'text-font':['Noto Sans Bold'],'text-size':grow(10),'text-rotation-alignment':'viewport','text-pitch-alignment':'viewport'},
     paint:{'text-color':'#0d0d0d','text-halo-color':'#8a8a86','text-halo-width':3.5}}]}; }
 async function init(){
   render();
   maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js', true);
   map=new maplibregl.Map({container:'map',style:style(),...(lv===0?{bounds:NB,fitBoundsOptions:{padding:pad(200)}}:HOME),minZoom:6.5,maxPitch:0,attributionControl:{compact:true}});
+  // every layer added from here on has its names grown by the same step
+  if(BIG>1){ const add=map.addLayer.bind(map); map.addLayer=(l,b)=>add(l.layout&&l.layout['text-size']!=null?{...l,layout:{...l.layout,'text-size':grow(l.layout['text-size'])}}:l,b); }
   // Registered before anything asynchronous. 'style.load' fires once only, and isStyleLoaded() stays false for as long as tiles
   // are still coming in, so asking it after the data arrives can wait for ever on a slow connection: no layers, no names.
   const styleReady=new Promise(r=>{ map.once('style.load',r); const t=setInterval(()=>{ if(map.style&&map.style._loaded){ clearInterval(t); r(); } },250); });

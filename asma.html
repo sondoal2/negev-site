@@ -97,6 +97,8 @@ body[data-m=idle] #add{display:flex}
 .maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.7}
 /* a short phone: the form gives the map more room */
 @media (max-height:700px){ .tip{display:none} .ph .t,.ph .addp{width:56px;height:56px} .f textarea{height:50px;padding-block:8px} .f{margin-bottom:8px} .ty button{min-height:78px} .row button{height:50px} }
+/* a computer: the name over a pin grows with the names on the photograph */
+@media (hover:hover) and (pointer:fine) and (min-width:560px){ .pin .lb{font-size:18px} }
 @media (min-width:700px){ #sheet{left:50%;right:auto;width:460px;margin-left:-230px;border:1px solid var(--hair);border-bottom:0} #add{left:50%;right:auto;width:420px;margin-left:-210px} #hint{left:50%;right:auto;width:460px;margin-left:-230px} }
 </style>
 </head>
@@ -170,13 +172,15 @@ let camT; map.on('moveend',()=>{ clearTimeout(camT); camT=setTimeout(()=>{ try{ 
 // The Hebrew is today's name where today's map has one in Hebrew (hn), else our own spelling of the Arabic name. A spelling still in doubt carries its question mark.
 // The Arabic is set a little larger than the Hebrew beside it: the map font draws its Arabic letters small.
 const HEB=/[\u0590-\u05FF]/, SEP='  ·  ';
+// A computer is read from further away than a phone, so there the names on the photograph grow by one step (BIG); the phone keeps its sizes.
+const BIG=matchMedia('(hover:hover) and (pointer:fine) and (min-width:560px)').matches?1.25:1, grow=s=>s.map((v,i)=>i>3&&i%2===0?Math.round(v*BIG*10)/10:v);
 map.on('load',()=>Promise.all(['b1945_meta.json','b1945.geojson'].map(f=>fetch('data/'+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); }))).then(([meta,b45])=>{
   const P=(c,p)=>({type:'Feature',geometry:{type:'Point',coordinates:c},properties:{...p,x:c[0],y:c[1],a:p.ar+(p.ok===0?' ؟':'')}});
   map.addSource('names',{type:'geojson',data:{type:'FeatureCollection',features:[
     ...meta.towns.map(t=>P(t.c,{k:'town',ar:t.ar,he:t.he,en:t.en})), ...meta.villages.map(v=>P(v.c,{k:'vil',ar:v.name.ar,he:v.name.he,en:v.name.en})),
     ...b45.features.filter(f=>f.properties.t!=='c').map(f=>{ const p=f.properties, hn=HEB.test(p.now||''); return P(f.geometry.coordinates,{k:'old',id:p.id,t:p.t,ar:p.ar,he:hn?p.now:p.he,hn:+hn,en:p.en,ok:p.ok}); })]}});
   const is=k=>['==',['get','k'],k], name=(id,k,font,size)=>map.addLayer({id,type:'symbol',source:'names',filter:is(k),
-    layout:{'text-field':['format',['get','a'],{'font-scale':1.2},SEP,{},['get','he'],{'font-scale':.94}],'text-font':[font],'text-size':size,'text-max-width':40,'text-variable-anchor':['top','bottom','right','left'],'text-radial-offset':.55,'text-padding':5},paint:{'text-color':'#fff',...halo}});
+    layout:{'text-field':['format',['get','a'],{'font-scale':1.2},SEP,{},['get','he'],{'font-scale':.94}],'text-font':[font],'text-size':grow(size),'text-max-width':40,'text-variable-anchor':['top','bottom','right','left'],'text-radial-offset':.55,'text-padding':5},paint:{'text-color':'#fff',...halo}});
   map.addLayer({id:'nm-dot',type:'circle',source:'names',filter:['!=',['get','k'],'town'],minzoom:10,paint:{'circle-radius':2.6,'circle-color':'#f2efe8','circle-stroke-color':'rgba(0,0,0,.8)','circle-stroke-width':1.2}});
   name('nm-old','old','Noto Sans Regular',['interpolate',['linear'],['zoom'],10,12.5,14,15]);       // the layers above are placed first: towns, then villages, then the old names
   name('nm-vil','vil','Noto Sans Bold',['interpolate',['linear'],['zoom'],9,13,14,16.5]);

@@ -155,6 +155,48 @@ dialog.wide{max-width:1040px} dialog.wide .in{max-height:86vh}
 body.gm #base,body.gm #nmAdd{display:none}
 #key i.a{border-top-color:var(--sand)} #key.s p{opacity:1}
 #key u.n{width:11px;height:11px;margin:0 1.5px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 70%)} #key i.r{border-top:1.2px solid #a8997f}
+/* The dashboards (course exercise 2, 27.12.2026). Her decision, 20.12.2026: every scale and every layer has one, twelve in all, in one frame, so the eye learns it once:
+   the question in one line; the page's own map for "where"; a pyramid of the units for "how much" (her «اهرامات»: the people or the buildings on one side, the measure
+   on the other, ranked); the measures of the layer as words; the cut by the scale's own gap; a line of proportion for each group (her «نسبة وتناسب»); and the source,
+   date and limits of every measure behind «شرح». A phone holds it at the foot of the screen, under the map; a computer beside the map. It has no edge but the hairline
+   the other bands have, and nothing in it is white. */
+:root{--dbh:46vh}
+#dash{position:fixed;left:0;right:0;bottom:0;z-index:19;height:var(--dbh);display:none;flex-direction:column;background:rgba(13,13,13,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-top:1px solid rgba(233,230,223,.3);font-size:var(--t2);line-height:1.45;color:#c9c7c1}
+body.db #dash{display:flex}
+#dash button{text-align:start;transition:color .3s} #dash button:focus-visible{outline:1px solid var(--bone);outline-offset:1px}
+#dash .dh{flex:0 0 auto;display:flex;align-items:flex-start;padding:2px 2px 0}
+#dash .dt{flex:1 1 auto;display:flex;flex-wrap:wrap}
+#dash .dt button{display:flex;align-items:center;gap:6px;padding:7px;white-space:nowrap;color:var(--concrete)}
+#dash .dt button:hover,#dash .dt button.on{color:var(--bone)} #dash .dt button.on{font-weight:600}
+#dash .dx{flex:0 0 auto;width:36px;height:34px;font-size:var(--t5);line-height:1;color:var(--bone);text-align:center} #dash .dx:hover{color:var(--sand)}
+#dash .dbb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 12px 16px}
+#dash .dq{margin:2px 0 8px;font-size:var(--t3);font-weight:600;line-height:1.4;color:var(--bone)}
+#dash .dg{margin:0 0 8px;display:flex;flex-direction:column;gap:3px}
+#dash .dg p{margin:0;display:flex;align-items:baseline;gap:7px}
+#dash .dg u{flex:0 0 auto;width:8px;height:8px;background:var(--bone);opacity:.6} #dash .dg u.a{background:var(--sand);opacity:1}
+#dash b{font-family:"Jost",sans-serif;font-weight:800;color:var(--bone);font-variant-numeric:tabular-nums}
+#dash .di,#dash .dfl{display:flex;flex-wrap:wrap;gap:0 14px;margin:0 0 4px}
+#dash .di button,#dash .dfl button{padding:4px 0;color:var(--concrete)}
+#dash .di button:hover,#dash .dfl button:hover{color:var(--bone)}
+#dash .di button.on{color:var(--sand);font-weight:600} #dash .dfl button.on{color:var(--bone);font-weight:600} #dash .dfl{font-size:var(--t1)}
+#dash .dhd,#dash .dr{display:grid;grid-template-columns:1fr 88px 1fr;align-items:center;column-gap:6px;width:100%}
+#dash .dhd{margin-top:6px;padding-bottom:3px;font-size:var(--t1)}
+#dash .dhd button{color:var(--concrete);padding:2px 0} #dash .dhd button.on{color:var(--bone);font-weight:600} #dash .dhd button:first-child{text-align:end}
+#dash .dr{min-height:19px;padding:1px 0;color:var(--bone)} #dash .dr.a{color:var(--sand)}
+#dash .dpp{display:flex;justify-content:flex-end} #dash .dpp i{display:block;height:5px;background:currentColor;opacity:.3}
+#dash .dun{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;font-size:var(--t1);color:#c9c7c1} #dash .dr:hover .dun{color:var(--bone)}
+#dash .dvv{display:flex;align-items:center;gap:5px;min-width:0} #dash .dvv i{flex:0 0 auto;display:block;height:8px;background:currentColor} #dash .dr.b .dvv i{opacity:.75}
+#dash .dvv small{font-family:"Jost",sans-serif;font-size:10px;color:#c9c7c1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#dash .dr.on{background:rgba(233,230,223,.07)} #dash .dr.on .dun{color:var(--bone);font-weight:700}
+#dash .drx{margin:0 0 6px;padding:2px 6px 4px;background:rgba(233,230,223,.07);font-size:var(--t1);line-height:1.6;text-align:center}
+#dash .dsrc{margin:10px 0 0;font-size:var(--t1);line-height:1.5;color:var(--concrete)} #dash .dsrc button{color:var(--sand);font-weight:600}
+#dash .dlim{margin:6px 0 0;padding:0;list-style:none;font-size:var(--t1);line-height:1.55} #dash .dlim li{margin-bottom:6px} #dash .dlim b{font-family:var(--font);font-weight:600}
+/* the word that opens it hangs beside "play": three small bars */
+.ly .gb svg{flex:0 0 auto;width:9px;height:9px;overflow:visible} .ly .gb path{fill:none;stroke:currentColor;stroke-width:1.6} .ly .gb.on{color:var(--sand)}
+/* on a phone its own words take the place of the hanging list, and the key and the map's corner stand above it */
+body.db.ph #slips .ly{display:none} body.db.ph #slips::before{height:150px}
+body.db.ph #key{bottom:calc(var(--dbh) + 8px)} body.db.ph .maplibregl-ctrl-bottom-right{bottom:var(--dbh)}
 /* a phone: narrower columns, and the band of "more" runs the width of the screen */
 @media (max-width:820px){ #slips{right:8px;grid-template-columns:max-content repeat(3,58px) max-content;column-gap:5px} #base{left:6px}
   #menu{right:-8px;padding-inline:10px}
@@ -170,6 +212,10 @@ body.gm #base,body.gm #nmAdd{display:none}
   #menu{width:min(430px,calc(100vw / var(--big)))}
   .maplibregl-ctrl-scale{font-size:calc(var(--t1)*var(--big))}
   dialog{--t1:15px;--t2:17px;--t3:20px;--t4:24px} }
+/* on a computer the dashboard stands beside the map, under the ground's icons, one step larger like the corners; the key moves over to stay in sight */
+@media (hover:hover) and (pointer:fine) and (min-width:560px){
+  #dash{zoom:var(--big);left:14px;right:auto;bottom:auto;top:44px;width:330px;height:calc(100vh / var(--big) - 62px)}
+  body.db #key{left:362px} }
 </style>
 </head>
 <body>
@@ -179,6 +225,7 @@ body.gm #base,body.gm #nmAdd{display:none}
 <div id="map"></div>
 <div id="cap"></div>
 <div id="key"></div>
+<div id="dash" role="region" aria-label="dashboard"></div>
 <dialog id="src"></dialog>
 <script>
 const S={
@@ -332,7 +379,7 @@ let sm=0, SW=null, swLoad=null, LY=null, lyLoad=null; if(SAW) lv=2;   // sm: Sa'
 // On a computer everything written grows by one step (the end of the style sheet says why); BIG is that step and grow() applies it to a text size of the map.
 const BIG=+getComputedStyle(document.documentElement).getPropertyValue('--big')||1,
       grow=s=>typeof s==='number'?Math.round(s*BIG*10)/10:Array.isArray(s)&&s[0]==='interpolate'?s.map((v,i)=>i>3&&i%2===0&&typeof v==='number'?Math.round(v*BIG*10)/10:v):s;
-const pad=r=>{ if(innerWidth>=820) return {top:40,bottom:40,left:40,right:Math.round(r*BIG)};
+const pad=r=>dbPad(pad0(r)), pad0=r=>{ if(innerWidth>=820) return {top:40,bottom:40,left:40,right:Math.round(r*BIG)};
   if(BIG>1){   // a narrow window on a computer: the corners are a step larger there, so the map stands beside the hanging list and above the key, not under the list
     const box=q=>[...document.querySelectorAll(q)].map(e=>e.getBoundingClientRect()).filter(b=>b.width), row=Math.max(0,...box('#slips .nm').map(b=>b.bottom)),
           list=Math.min(innerWidth,...box('#slips .ly button[data-k]').map(b=>b.left)), key=Math.min(innerHeight-44,...box('#key').map(b=>b.top));
@@ -460,7 +507,7 @@ function render(){
     // everything that is not the map waits behind "more" (a plus that turns to a minus while it is out)
     `<div class="more${more?' on':''}"><button class="nm" id="moreBtn" aria-expanded="${more}"><em><svg viewBox="0 0 14 14" style="width:21px;height:21px" aria-hidden="true"><path d="${more?'':'M7 3.5v7'}M3.5 7h7"/></svg></em><span><bdi>${T(S.more)}</bdi></span></button></div>`+
     // the layers of the open scale, in the column of its small drawing
-    `<div class="ly" style="grid-column:${lv+2}">${SCN()?`<button class="gb" id="gmBtn" title="GIF"><i></i><bdi>${T(GM.btn)}</bdi></button>`:''}${LVL[lv].map(k=>`<button class="${k===ly?'on':''}" data-k="${k}" aria-pressed="${k===ly}"><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></button>`).join('')}`+
+    `<div class="ly" style="grid-column:${lv+2}">${SCN()?`<button class="gb" id="gmBtn" title="GIF"><i></i><bdi>${T(GM.btn)}</bdi></button>`:''}<button class="gb${db?' on':''}" id="dbBtn" aria-pressed="${db}"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M1 9V4M4.5 9V0M8 9V6"/></svg><bdi>${T(DB.btn)}</bdi></button>${LVL[lv].map(k=>`<button class="${k===ly?'on':''}" data-k="${k}" aria-pressed="${k===ly}"><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></button>`).join('')}`+
       // the thread ends at the strip
       `<button class="tag${why?' on':''}" id="whyBtn" aria-expanded="${why}" aria-controls="menu"><bdi>${T(S.why)}</bdi></button></div>`+
     // one dark band, two things it can hold. Pulled out by the strip: the number and the sentence of what the map is drawing now.
@@ -469,7 +516,7 @@ function render(){
      more?`<div id="menu"><div class="mi">`+S.menu.map(([h,t,d],i)=>`<a href="${h}" title="${T(d)}">${GLY[i]}<span>${T(t)}</span></a>`).join('')+
         `<button id="gifBtn" title="${T(S.gif)}">${GLY[4]}<span>GIF</span></button><button id="srcBtn">${GLY[5]}<span>${T(S.sources)}</span></button></div></div>`:'');
   slips.querySelectorAll('.lv .nm').forEach(b=>b.onclick=()=>setLevel(+b.dataset.i));
-  slips.querySelectorAll('.ly button[data-k]').forEach(b=>b.onclick=()=>setLayer(+b.dataset.k)); { const g=document.getElementById('gmBtn'); if(g) g.onclick=gmStart; }
+  slips.querySelectorAll('.ly button[data-k]').forEach(b=>b.onclick=()=>setLayer(+b.dataset.k)); { const g=document.getElementById('gmBtn'); if(g) g.onclick=gmStart; } document.getElementById('dbBtn').onclick=()=>db?dbClose():dbOpen(); dbRender();
   document.getElementById('whyBtn').onclick=()=>{ why=!why; more=false; render(); };
   document.getElementById('moreBtn').onclick=()=>{ more=!more; why=false; render(); };
   room();
@@ -484,15 +531,17 @@ function room(){ if(!map) return; const m=document.getElementById('menu'), h=m&&
 function setLang(l){ L=l; langOpen=false; try{localStorage.setItem('offmap-lang',l);}catch(e){} render(); labels(); }
 // A scale keeps the open layer if it has it, so the same question can be followed from the whole Naqab down to one village. With none open, none opens,
 // except in Sa'wa, which always measures one thing. A second press on the open layer closes it, and the map goes back to the limits and the homes alone.
-function setLevel(i){ introEnd(); gmOff(); lv=i; more=why=false; if(lv===1) ly=-1; else if(ly>=0&&!LVL[lv].includes(ly)) ly=lv===2?-1:LVL[lv][0]; if(ly in SM) sm=SM[ly]; render(); apply(); view(); }
-function setLayer(k){ introEnd(); gmOff(); const was=frame(); ly=k===ly?-1:k; if(ly in SM) sm=SM[ly]; render(); apply(); if(lv===2||was!==frame()) view(); }
+function setLevel(i){ introEnd(); gmOff(); lv=i; more=why=false; if(lv===1) ly=-1; else if(ly>=0&&!LVL[lv].includes(ly)) ly=lv===2?-1:LVL[lv][0];
+  if(db){ if(!LVL[lv].includes(ly)) ly=LVL[lv][0]; dbI=0; dbF=0; dbSel=null; }   // the dashboard stays open from scale to scale, on the same layer where the scale has it
+  if(ly in SM) sm=SM[ly]; render(); apply(); view(); }
+function setLayer(k){ if(db&&k===ly) return; introEnd(); gmOff(); const was=frame(); ly=k===ly?-1:k; if(db){ dbI=0; dbSel=null; } if(ly in SM) sm=SM[ly]; render(); apply(); if(lv===2||was!==frame()) view(); }
 // each scale has its own frame
 function view(){ if(!map) return; moved=false; OFF=0; map.once('moveend',room);   // a fresh frame; if a band is still out, the map makes room for it again once it has arrived
   if(gm&&lv===2){ if(SP) map.fitBounds(SP.bb,{padding:gpad(),duration:1100,maxZoom:15.5}); return; }   // Sa'wa's scenes: its whole limit
   if(lv===0){ const p=gm?gpad():pad(200), k=!gm&&nqOn()&&innerWidth<820&&document.getElementById('key').getBoundingClientRect();   // the whole Naqab; the towns, while a number is drawn on them
     if(k&&k.height) p.bottom=Math.max(p.bottom,Math.round(innerHeight-k.top)+6);   // on a phone the towns stand above the key, not under it
     map.fitBounds(busOn()?TT:nqOn()?TB:NB,{padding:p,duration:1100}); }
-  else if(lv===1) map.flyTo({...HOME,duration:1200});
+  else if(lv===1) map.flyTo({...HOME,duration:1200,offset:dbOff()});
   else if(SW){ if(ly<0&&!SP) return;   // with no layer open Sa'wa waits for the plan, which frames it by its whole limit
     const p=pad(300), k=ly<0&&innerWidth<820&&document.getElementById('key').getBoundingClientRect(); if(k&&k.height) p.bottom=Math.max(p.bottom,Math.round(innerHeight-k.top)+6);
     map.fitBounds(ly<0?SP.bb:SW.bb,{padding:p,duration:1100,maxZoom:15}); } }
@@ -501,7 +550,7 @@ function labels(){ if(!map||!map.getLayer('vil')) return; const q=L==='en'?'':(L
   ['b45-v','b45-w','b45-h','b45-p'].forEach(id=>map.setLayoutProperty(id,'text-field',nm)); map.setLayoutProperty('towns','text-field',['get',L]);
   map.setLayoutProperty('vil','text-field',['get',L]); ['nq-city','nq-name'].forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'text-field',['get',L])); map.getLayer('sp-hood-t')&&map.setLayoutProperty('sp-hood-t','text-field',hoodT()); map.getLayer('vl-rname')&&map.setLayoutProperty('vl-rname','text-field',['get',L]); swText(); }
 // 1 the Naqab: the open layer over the recognized limits · 2 the villages: the same layer, every home off the map and the villages' names · 3 Sa'wa up close
-function apply(){ if(!map||!map.getLayer('vil')) return; const v=(ids,on)=>ids.forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none'));
+function apply(){ if(!map||!map.getLayer('vil')) return; const v=(ids,on)=>ids.forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none')); dbPaint();
   const ng=lv===0, vl=lv===1, st=lv===2, plan=st&&(gm||ly<0), vs=vl&&ly<0;   // vs: the villages' own drawing is on show (no layer open)   // plan: the colleague's drawing of Sa'wa is on show (it plays, or no layer is open)
   // the checked names of the places: on the Naqab and on the villages map they wait until the map is close (names do not grow, more of them come in), around Sa'wa they are all there
   v(B45,!plan); B45.forEach(id=>map.setLayerZoomRange(id,st?(ZMIN[id]||0):11,24));
@@ -623,9 +672,9 @@ async function init(){
   map.addSource('nq',{type:'geojson',data:nafa});
   map.addLayer({id:'nq-line',type:'line',source:'nq',paint:{'line-color':'#e9e6df','line-opacity':.5,'line-width':1}});
   const hit=e=>map.queryRenderedFeatures(e.point,{layers:HIT})[0];
-  map.on('click',e=>{ const f=hit(e); if(f) popup(f); });
+  map.on('click',e=>{ if(dbHit(e)) return; const f=hit(e); if(f) popup(f); });
   map.on('mousemove',e=>{ map.getCanvas().style.cursor=hit(e)?'pointer':''; });
-  enter(); labels(); apply();
+  enter(); labels(); apply(); if(DBQ) dbOpen();
 }
 // Every home outside the limits, in cross-stitch. The map is a cloth with a square weave: a square with a home in it takes one stitch, brighter where more homes share it.
 // The weave halves with every zoom level, so a stitch stays between five and ten pixels wide; from zoom 14.9 on, every home has its own stitch, the size of a house.
@@ -820,12 +869,12 @@ function nqCap(){ const by=k=>[...NQ.towns].sort((a,b)=>k(b)-k(a)), sep=T(S.sep)
   if(ly===0) return {n:'0',t:S.nq[0](NQ.towns.filter(t=>!tr(t)).map(T).join(sep), by(t=>t.bs).filter(t=>!tr(t)).map(t=>`${T(t)} ${t.bs}`).join(sep), by(tr).filter(tr).map(t=>`${T(t)} ${tr(t)}`).join(sep), `${d.slice(6,8)}.${d.slice(4,6)}.${d.slice(0,4)}`)};
   return {n:'',t:S.nq[1](by(t=>t.ind).map(t=>`${T(t)} ${f0(t.ind)}`).join(sep))}; }
 // The play mode: on, the next scene, off. On the Naqab it opens the direct trips, and gives back the layer that was open when it stops. Escape stops it too.
-function gmStart(){ if(gm||!SCN()) return; introEnd(); gm=true; gs=0; gly=ly; more=why=false; if(lv===0) ly=0; document.body.classList.add('gm');
+function gmStart(){ if(gm||!SCN()) return; if(db) dbClose(true); introEnd(); gm=true; gs=0; gly=ly; more=why=false; if(lv===0) ly=0; document.body.classList.add('gm');
   { const a=document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact'); if(a){ a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } }   // the sources fold to their button, as they do when the map is moved, so they do not lie on the key
   render(); apply(); view(); gmTick(); }
 function gmTick(){ clearTimeout(gT); const sc=SCN(); if(!gm||!sc) return; gT=setTimeout(()=>{ gs=(gs+1)%sc.length; render(); apply(); gmTick(); },sc[gs].d); }
 function gmStop(){ if(!gm) return; gmOff(); if(lv===0) ly=gly; render(); apply(); view(); }
-addEventListener('keydown',e=>{ if(e.key==='Escape'&&gm) gmStop(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&gm) gmStop(); else if(e.key==='Escape'&&db) dbClose(); });
 // The GIFs the team already made, one at a time. It opens on the one that shows the layer on the map.
 const GIFS=['00-layer-on-layer','01-homes-off-the-map','02-new-localities-since-1948','03-business-tax','03-industrial-land','04-bus-stop-walking-distance','05-bagrut-university','05-elementary-school-1km',
             '05-sport-facilities-per-youth','05-sport-facility-1km','05b-parks-paper-vs-ground','06-lethal-violence','06-police-station-2km','07-no-approved-plan'];
@@ -833,6 +882,124 @@ function gifs(i){ if(i==null) i=ly<0?1:[5,7,12,10,4][ly];
   src.className='wide'; src.innerHTML=`<h2>GIF<button onclick="src.close()" style="color:var(--bone);font-size:var(--t4);line-height:1">×</button></h2><div class="in gf"><img src="gifs/${L}/${GIFS[i]}.gif" alt="">`+
     `<div class="gn">${GIFS.map((g,k)=>`<button class="${k===i?'on':''}" data-k="${k}">${k+1}</button>`).join('')}</div></div>`;
   src.querySelectorAll('.gn button').forEach(b=>b.onclick=()=>gifs(+b.dataset.k)); if(!src.open) src.showModal(); }
+// ------------------------------------------------------------------------------------------------------------------------------------------------
+// The dashboards (course exercise 2, 27.12.2026). Her decision, 20.12.2026: «اوك لكل طبقة وسكايل من ال3 لها داشبورد», and then «سوي كل شي بعدين نشوف المشاكل ونعدل».
+// Twelve in one frame (the Naqab 5, the villages 4, Sa'wa 3): the question in the course's template; the page's own map for "where"; a pyramid of the units for
+// "how much" (her «اهرامات»: people or buildings on one side, the measure on the other, ranked); more than one measure, as words; the cut by the scale's own gap
+// (Bedouin or Jewish towns · recognized or not · inside or outside the plan, her words); a line of proportion for each group (her «نسبة وتناسب»); and the source,
+// date and limits of every measure. A row lights its place on the map, and a place on the map lights its row. The word that opens it hangs beside "play".
+// The numbers: data/dash12.json, which scripts/dash12.py arranges from files already in data/; nothing new was fetched.
+const DB={btn:{ar:'داشبورد',he:'דשבורד',en:'Dashboard'}, x:{ar:'إغلاق الداشبورد',he:'סגירת הדשבורד',en:'Close the dashboard'}, all:{ar:'الكل',he:'הכול',en:'All'},
+  g:[[{ar:'البلدات البدوية',he:'היישובים הבדואיים',en:'Bedouin towns'},{ar:'البلدات اليهودية',he:'היישובים היהודיים',en:'Jewish towns'}],
+     [{ar:'غير المعترف فيها',he:'הלא מוכרים',en:'unrecognized'},{ar:'المعترف فيها',he:'המוכרים',en:'recognized'}],
+     [{ar:'خارج المخطط',he:'מחוץ לתכנית',en:'outside the plan'},{ar:'داخل المخطط',he:'בתוך התכנית',en:'inside the plan'}]],
+  X:[{ar:'الوصول إلى المواصلات العامة',he:'בנגישות לתחבורה ציבורית',en:'access to public transport'},{ar:'القرب من المدارس',he:'בקרבה לבתי ספר',en:'nearness to schools'},
+     {ar:'القرب من الشرطة',he:'בקרבה למשטרה',en:'nearness to the police'},{ar:'القرب من الحدائق',he:'בקרבה לגנים',en:'nearness to parks'},
+     {ar:'أرض الصناعة والعمل',he:'בשטחי התעשייה ובתעסוקה',en:'industrial land and work'}],
+  Xpk:{ar:'مساحة الحدائق والقرب منها',he:'בשטח הגנים ובקרבה אליהם',en:'park area and nearness to parks'},
+  Y:[{ar:'بلدات النقب الـ16',he:'16 יישובי הנגב',en:'the Naqab’s 16 towns'},{ar:'القرى',he:'הכפרים',en:'the villages'},{ar:'أحياء سعوة',he:'שכונות סעווה',en:'Sa’wa’s neighbourhoods'}],
+  Z:[{ar:'كون البلدة بدوية أو يهودية',he:'היות היישוב בדואי או יהודי',en:'whether a town is Bedouin or Jewish'},{ar:'الاعتراف',he:'ההכרה',en:'recognition'},{ar:'المخطط',he:'התכנית',en:'the plan'}],
+  q:(x,y,z)=>({ar:`هل هناك فرق في ${x.ar} بين ${y.ar}، وهل يسير مع ${z.ar}؟`,he:`האם יש הבדל ${x.he} בין ${y.he}, והאם הוא הולך יחד עם ${z.he}?`,en:`Is there a gap in ${x.en} between ${y.en}, and does it follow ${z.en}?`}),
+  made:{ar:'كل الأرقام مرتّبة من ملفات الموقع نفسها (scripts/dash12.py، ‏20.12.2026)، بلا مصدر جديد.',he:'כל המספרים סודרו מהקבצים שכבר באתר (scripts/dash12.py, ‏20.12.2026), בלי מקור חדש.',
+        en:'Every number is arranged from files already in the site (scripts/dash12.py, 20.12.2026), with no new source.'},
+  wait:{ar:'يحمّل…',he:'נטען…',en:'Loading…'}};
+// db: open · dbI: the measure on show · dbF: the cut (0 all, 1 the first group, 2 the second) · dbSort: 0 by the measure, 1 by the people · dbSel: the unit lit · dbWhy: the notes out
+const DBQ=new URLSearchParams(location.search).has('db'), DESK=matchMedia('(hover:hover) and (pointer:fine) and (min-width:560px)'), PH=()=>!DESK.matches;   // ?db opens the page on the dashboard
+let db=false, D12=null, d12Load=null, dbI=0, dbF=0, dbSort=0, dbSel=null, dbWhy=false;
+const fp=v=>v==null?'—':`${+(+v).toFixed(1)}%`,
+      fv=(m,v)=>v==null?'—':m.f==='pct'?`${+(+v).toFixed(1)}%`:m.f==='m'?(v>=15000?'15+'+T(S.sw.km):v>=1000?(v/1000).toFixed(1)+T(S.sw.km):Math.round(v/10)*10+T(S.sw.m))
+        :m.f==='nis'?'₪'+f0(v):m.f==='dec'?String(+(+v).toFixed(1)):f0(v);
+function loadD12(){ return d12Load=d12Load||fetch('data/dash12.json').then(r=>{ if(!r.ok) throw new Error('dash12.json '+r.status); return r.json(); }).then(d=>{ D12=d; }); }
+// A dashboard always has a layer open: the one that was open, or the scale's first.
+function dbOpen(){ if(gm) gmStop(); introEnd(); db=true; more=why=false; dbI=0; dbF=0; dbSel=null; dbWhy=false;
+  if(!LVL[lv].includes(ly)) ly=LVL[lv][0]; if(ly in SM) sm=SM[ly];
+  document.body.classList.add('db'); document.body.classList.toggle('ph',PH());
+  // the sources fold to their button, as they do for "play", so they do not lie on the key; on a first load they arrive later, so once more when the map comes to rest
+  const fold=()=>{ const a=document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact'); if(a){ a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } }; fold(); if(map) map.once('idle',fold);
+  render(); apply(); view();
+  loadD12().then(()=>{ if(db){ render(); apply(); } }).catch(e=>console.error(e)); }
+function dbClose(quiet){ if(!db) return; db=false; dbSel=null; document.body.classList.remove('db','ph'); dbPaint(); if(quiet) return; render(); apply(); view(); }
+addEventListener('resize',()=>{ if(db) document.body.classList.toggle('ph',PH()); });
+// the map keeps clear of it: on a phone above it, on a computer beside it
+function dbPad(p){ if(!db) return p; const e=document.getElementById('dash').getBoundingClientRect(); if(!e.height) return p;
+  if(PH()) p.bottom+=Math.round(e.height); else p.left=Math.max(p.left,Math.round(e.right)+24); return p; }
+function dbOff(){ if(!db) return [0,0]; const e=document.getElementById('dash').getBoundingClientRect(); if(!e.height) return [0,0];
+  return PH()?[0,Math.round(((slips.getBoundingClientRect().bottom||0)-e.height)/2)]:[Math.round(e.right/2),0]; }
+function dbRender(sel){ const el=document.getElementById('dash'); if(!el) return; if(!db||gm){ if(el.innerHTML) el.innerHTML=''; return; }
+  const ob=el.querySelector('.dbb'), top=ob?ob.scrollTop:0, s=D12&&D12.s[lv], I=s&&s.L[ly]||[], ix=Math.min(dbI,Math.max(0,I.length-1)), m=I[ix], G=DB.g[lv];
+  let h='';
+  if(!m) h=`<p class="dq">${T(DB.wait)}</p>`;
+  else { const one=dbF?(dbF===1?'a':'b'):null, X=lv===0&&ly===3?DB.Xpk:DB.X[ly];
+    h+=`<p class="dq"><bdi>${T(DB.q(X,DB.Y[lv],DB.Z[lv]))}</bdi></p>`;
+    h+=`<div class="di">`+I.map((q,i)=>`<button class="${i===ix?'on':''}" data-i="${i}" aria-pressed="${i===ix}"><bdi>${T(q.n)}</bdi></button>`).join('')+`</div>`;
+    // her proportion: each group's share of the people against its share of the thing; or, for a share or a distance, the group's own value
+    h+=`<div class="dg">`+['a','b'].filter(g=>!one||g===one).map(g=>{ const q=m.g[g]; return `<p><u class="${g}"></u><span><bdi>${T(G[g==='a'?0:1])}</bdi>: `+
+      (m.t==='sum'?`<bdi>${T(s.ppl)}</bdi> <b dir="ltr">${fp(q.p)}</b> · <bdi>${T(m.x||m.n)}</bdi> <b dir="ltr">${fp(q.x)}</b>`:`<b dir="ltr">${fv(m,q)}</b>`)+`</span></p>`; }).join('')+`</div>`;
+    h+=`<div class="dfl">`+[DB.all,G[0],G[1]].map((t,i)=>`<button class="${i===dbF?'on':''}" data-f="${i}" aria-pressed="${i===dbF}"><bdi>${T(t)}</bdi></button>`).join('')+`</div>`;
+    // the pyramid: one row a unit, ranked by the measure (or by the people), the first group in the accent
+    const val=u=>m.v[u.k], us=s.units.filter(u=>!one||u.g===one).sort((a,b)=>dbSort?b.s-a.s:((val(b)??-1)-(val(a)??-1))||b.s-a.s),
+          ms=Math.max(1,...us.map(u=>u.s)), mv=m.f==='pct'?100:Math.max(1e-9,...us.map(u=>val(u)||0));
+    h+=`<div class="dhd"><button class="${dbSort?'on':''}" data-s="1"><bdi>${T(s.ppl)}</bdi>${dbSort?' ▾':''}</button><span></span>`+
+       `<button class="${dbSort?'':'on'}" data-s="0"><bdi>${T(m.n)}${m.u?' '+T(m.u):''}</bdi>${dbSort?'':' ▾'}</button></div>`;
+    h+=us.map(u=>{ const v=val(u), on=u.k===dbSel, w=v==null?0:Math.min(1,Math.max(v>0?.015:0,v/mv));
+      return `<button class="dr ${u.g}${on?' on':''}" data-u="${u.k}" aria-pressed="${on}"><span class="dpp"><i style="width:${(100*u.s/ms).toFixed(1)}%"></i></span>`+
+        `<span class="dun"><bdi>${T(u)}</bdi></span><span class="dvv"><i style="width:calc((100% - 46px) * ${w.toFixed(3)})"></i><small dir="ltr">${fv(m,v)}</small></span></button>`+
+        (on?`<p class="drx"><bdi>${T(s.ppl)}</bdi> <b dir="ltr">${f0(u.s)}</b> · `+I.map(q=>`<bdi>${T(q.n)}</bdi> <b dir="ltr">${fv(q,q.v[u.k])}</b>`).join(' · ')+`</p>`:''); }).join('');
+    h+=`<p class="dsrc"><bdi>${m.src.map(T).join(' · ')}</bdi> · <button id="dbWhy" aria-expanded="${dbWhy}">${T(S.why)}</button></p>`+
+      (dbWhy?`<ul class="dlim">`+I.map(q=>`<li><b><bdi>${T(q.n)}</bdi>:</b> ${q.src.map(T).join(' · ')}. ${q.lim.map(T).join(' ')}</li>`).join('')+`<li>${T(DB.made)}</li></ul>`:''); }
+  el.innerHTML=`<div class="dh"><div class="dt">`+LVL[lv].map(k=>`<button class="${k===ly?'on':''}" data-k="${k}" aria-pressed="${k===ly}"><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></button>`).join('')+
+    `</div><button class="dx" aria-label="${T(DB.x)}" title="${T(DB.x)}">×</button></div><div class="dbb">${h}</div>`;
+  el.querySelectorAll('.dt button').forEach(b=>b.onclick=()=>setLayer(+b.dataset.k));
+  el.querySelector('.dx').onclick=()=>dbClose();
+  el.querySelectorAll('.di button').forEach(b=>b.onclick=()=>{ dbI=+b.dataset.i; dbRender(); });
+  el.querySelectorAll('.dfl button').forEach(b=>b.onclick=()=>{ dbF=+b.dataset.f; const u=s&&s.units.find(x=>x.k===dbSel); if(u&&dbF&&u.g!==(dbF===1?'a':'b')) dbSel=null; dbRender(); dbPaint(); });
+  el.querySelectorAll('.dhd button').forEach(b=>b.onclick=()=>{ dbSort=+b.dataset.s; dbRender(); });
+  el.querySelectorAll('.dr').forEach(b=>b.onclick=()=>{ const k=b.dataset.u; dbSel=dbSel===k?null:k; dbRender(); dbPaint(); if(dbSel!=null) dbShow(s.units.find(x=>x.k===k)); });
+  { const w=el.querySelector('#dbWhy'); if(w) w.onclick=()=>{ dbWhy=!dbWhy; dbRender(); }; }
+  const nb=el.querySelector('.dbb'); nb.scrollTop=top; if(sel){ const r=el.querySelector('.dr.on'); if(r) r.scrollIntoView({block:'nearest'}); } }
+// On the map: the chosen unit's area lit pale (a town, a recognized village, a neighbourhood of Sa'wa) with a soft light where it stands, Sa'wa's buildings lit by
+// their own place, and, when the cut keeps one group, a soft dot of its colour on each of its places. Nothing is outlined. Invisible areas answer a tap.
+function dbLayers(){ if(!map||!D12||!map.getLayer('vil')) return; const F=a=>({type:'FeatureCollection',features:a}), hid={visibility:'none'};
+  if(!map.getSource('db-pts')){ map.addSource('db-pts',{type:'geojson',data:F([])}); map.addSource('db-sel',{type:'geojson',data:F([])});
+    map.addSource('db-hood',{type:'geojson',data:F(D12.s[2].hoods.map(h=>({type:'Feature',geometry:{type:'MultiPolygon',coordinates:h.p},properties:{i:h.i}})))});
+    map.addLayer({id:'db-hit',type:'fill',source:'off',layout:hid,paint:{'fill-color':'#000000','fill-opacity':.004}},'now-dot');
+    map.addLayer({id:'db-area',type:'fill',source:'off',layout:hid,filter:['boolean',false],paint:{'fill-color':'#e9e6df','fill-opacity':.42}},'now-dot');
+    map.addLayer({id:'db-hoodhit',type:'fill',source:'db-hood',layout:hid,paint:{'fill-color':'#000000','fill-opacity':.004}},'now-dot');
+    map.addLayer({id:'db-hood',type:'fill',source:'db-hood',layout:hid,filter:['boolean',false],paint:{'fill-color':'#e9e6df','fill-opacity':.2}},'now-dot');
+    map.addLayer({id:'db-grp',type:'circle',source:'db-pts',layout:hid,paint:{'circle-radius':9*BIG,'circle-color':['case',['==',['get','g'],'a'],SAND,'#e9e6df'],'circle-opacity':.45,'circle-blur':.9}},'now-dot');
+    map.addLayer({id:'db-glow',type:'circle',source:'db-sel',layout:hid,paint:{'circle-radius':26*BIG,'circle-color':'#e9e6df','circle-opacity':.5,'circle-blur':1}},'now-dot');
+    map.addLayer({id:'db-name',type:'symbol',source:'db-sel',layout:{...hid,'text-field':['get','ar'],'text-font':['Noto Sans Bold'],'text-size':13,'text-allow-overlap':true,'text-ignore-placement':true},
+      paint:{'text-color':'#ffffff',...SOFT}}); }
+  if(SW&&!map.getSource('db-bld')){ const bu=D12.s[2].bu;
+    map.addSource('db-bld',{type:'geojson',data:F(SW.cf.map((f,i)=>({type:'Feature',geometry:f.geometry,properties:{u:bu[i]}})))});
+    map.addLayer({id:'db-bld',type:'circle',source:'db-bld',layout:hid,filter:['boolean',false],paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,2.6,13,3.8,15,6.5],'circle-color':'#e9e6df','circle-opacity':.42,'circle-blur':.5}},'now-dot'); } }
+function dbPaint(){ if(!map||!D12||!map.getLayer('vil')) return; dbLayers(); if(!map.getSource('db-pts')) return;
+  const on=db&&!gm, v=(id,x)=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',x?'visible':'none'), F=a=>({type:'FeatureCollection',features:a}),
+        P=(c,p)=>({type:'Feature',geometry:{type:'Point',coordinates:c},properties:p}), s=D12.s[lv], us=s.units, g=dbF?(dbF===1?'a':'b'):null,
+        u=on&&dbSel!=null?us.find(x=>x.k===dbSel):null, m=u&&u.m||{};
+  map.getSource('db-pts').setData(F(on&&g?us.filter(x=>x.c&&x.g===g).map(x=>P(x.c,{g:x.g})):[]));
+  map.getSource('db-sel').setData(F(u&&u.c?[P(u.c,{ar:u.ar,he:u.he,en:u.en})]:[]));
+  map.setLayoutProperty('db-name','text-field',['get',L]);
+  const he=us.filter(x=>x.m&&x.m.he).map(x=>x.m.he), en=us.filter(x=>x.m&&x.m.en).map(x=>x.m.en);
+  map.setFilter('db-hit',['any',['in',['get','he'],['literal',he]],['in',['get','en'],['literal',en]]]);
+  map.setFilter('db-area',m.he||m.en?['any',['==',['get','he'],m.he||'~'],['==',['get','en'],m.en||'~']]:['boolean',false]);
+  map.setFilter('db-hood',m.hood!=null?['==',['get','i'],m.hood]:['boolean',false]);
+  if(map.getLayer('db-bld')) map.setFilter('db-bld',u&&lv===2?['==',['get','u'],s.code[u.k]]:['boolean',false]);
+  v('db-hit',on&&lv<2); v('db-area',on&&!!(m.he||m.en)); v('db-hoodhit',on&&lv===2); v('db-hood',on&&m.hood!=null); v('db-bld',on&&lv===2&&!!u);
+  v('db-grp',on&&!!g); v('db-glow',on&&!!(u&&u.c)); v('db-name',on&&lv===2&&!!(u&&u.c));   // a town's or a village's name is already on the map; a neighbourhood's is not while a layer is open
+  ['db-hit','db-area','db-hoodhit','db-hood','db-bld','db-grp','db-glow'].forEach(id=>map.getLayer(id)&&map.moveLayer(id,'now-dot')); map.moveLayer('db-name'); }
+// a tap on the map: the town, the recognized village or the neighbourhood under the finger; else the nearest named place within reach; in Sa'wa, outside every neighbourhood
+function dbHit(e){ if(!db||!D12||gm) return false; const s=D12.s[lv], q=id=>map.getLayer(id)&&map.getLayoutProperty(id,'visibility')==='visible'?map.queryRenderedFeatures(e.point,{layers:[id]})[0]:null;
+  let k=null;
+  if(lv<2){ const f=q('db-hit'); if(f){ const u=s.units.find(x=>x.m&&((x.m.he&&x.m.he===f.properties.he)||(x.m.en&&x.m.en===f.properties.en))); if(u) k=u.k; } }
+  else { const f=q('db-hoodhit'); if(f) k=String(f.properties.i); }
+  if(k==null){ let best=30*BIG; s.units.forEach(u=>{ if(!u.c) return; const p=map.project(u.c), d=Math.hypot(p.x-e.point.x,p.y-e.point.y); if(d<best){ best=d; k=u.k; } }); }
+  if(k==null&&lv===2&&SW){ const [[w,so],[ea,n]]=SW.bb, c=e.lngLat; if(c.lng>=w&&c.lng<=ea&&c.lat>=so&&c.lat<=n) k='out'; }
+  if(k==null||!s.units.some(u=>u.k===k)) return false;
+  dbSel=k; if(dbF&&s.units.find(u=>u.k===k).g!==(dbF===1?'a':'b')) dbF=0; dbRender(true); dbPaint(); return true; }
+// a unit out of sight is brought into the part of the map that shows, at the same zoom
+function dbShow(u){ if(!u||!u.c||!map) return; const p=map.project(u.c), d=pad(200);
+  if(p.x<d.left||p.x>innerWidth-d.right||p.y<d.top||p.y>innerHeight-d.bottom){ const e=.002; map.fitBounds([[u.c[0]-e,u.c[1]-e],[u.c[0]+e,u.c[1]+e]],{padding:d,maxZoom:map.getZoom(),duration:700}); } }
 init().catch(e=>{ console.error(e); cap.innerHTML=`<span>${T(S.fail)}</span>`; });
 </script>
 </body>

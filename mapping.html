@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0d">
+<title>MAPPING · OFF—MAP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700;800&family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+/* OFF—MAP, the mapping tool. A temporary page, to teach the village-roads skill where the roads are (21.12.2026, her words:
+   «زر خاص لل MAPPING مثلا مؤقت بس لبناء المهارة»). On the aerial photograph it shows the skill's first pass of one village:
+   its lines (OpenStreetMap and Microsoft's road detections), a ring where homes have no line within 100 m, and the ways in from the main road.
+   She says of each whether it is there, draws the roads it missed, and sends the file; the skill learns from the file, not from this page.
+   Everything is kept on the device as it is done, and nothing leaves it until "احفظي". The village is ?v=<slug> (Sa'wa by default). */
+:root{--ink:#0d0d0d;--concrete:#8a8a86;--bone:#e9e6df;--sand:#f76225;--pane:rgba(13,13,13,.93);--hair:rgba(233,230,223,.3);--dim:#c9c7c1;
+  --sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+html{font-size:16px}
+/* a computer: one step larger, by the kind of device and not by the width (phone sizes were too small on her laptop) */
+@media (hover:hover) and (pointer:fine) and (min-width:560px){ html{font-size:19px} }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ink);color:var(--bone);
+  font-family:"Alexandria","Jost",system-ui,sans-serif;line-height:1.45;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer} button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+svg *{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#map{position:fixed;inset:0}
+.n{font-family:"Jost",sans-serif;font-variant-numeric:tabular-nums}
+/* the top: the village, how far she is, and what the marks say */
+#top{position:fixed;z-index:20;top:calc(10px + var(--st));right:10px;max-width:calc(100% - 2.9rem - 30px);padding:.45rem .8rem .5rem;background:var(--pane);border:1px solid var(--hair)}
+#top .t{display:flex;align-items:baseline;gap:.6rem;font-size:1rem;font-weight:800;line-height:1.3;white-space:nowrap}
+#prog{font-size:.8rem;font-weight:400;color:var(--dim)} #prog b{color:var(--sand);font-weight:700}
+#key{display:flex;flex-wrap:wrap;gap:.1rem .75rem;margin-top:.3rem;font-size:.72rem;color:var(--dim)} #key span{white-space:nowrap}
+#key i{display:inline-block;width:.95rem;height:3px;margin-inline-end:.3rem;vertical-align:middle;border-radius:2px}
+#key i.o{width:.72rem;height:.72rem;border:2px solid var(--bone);border-radius:50%;background:none} #key i.d{width:.5rem;height:.5rem;border-radius:50%}
+/* the left side: the whole village again, and the drawing off for a moment, to see the ground under it */
+.sq{position:fixed;z-index:20;left:10px;width:2.9rem;height:2.9rem;display:grid;place-items:center;background:var(--pane);border:1px solid var(--hair)}
+.sq svg{width:1.25rem;height:1.25rem} #fit{top:calc(10px + var(--st))} #eye{top:calc(10px + var(--st) + 3.3rem)} #eye.off{color:var(--sand);border-color:var(--sand)}
+/* the foot: next, draw, save */
+#bar,#dbar{position:fixed;z-index:20;bottom:calc(10px + var(--sb));left:10px;right:10px;display:none;gap:8px}
+body[data-m=idle] #bar,body[data-m=draw] #dbar{display:flex}
+#bar button,#dbar button,.row button{flex:1 1 0;min-width:0;height:3.3rem;display:flex;align-items:center;justify-content:center;gap:.45rem;background:var(--pane);border:1px solid var(--hair);font-size:1rem;font-weight:800;line-height:1.2}
+#bar .go,.row .go{flex:1.25 1 0;background:var(--sand);border-color:var(--sand);color:var(--ink)} #bar button{white-space:nowrap;padding:0 .3rem}
+#badge{min-width:1.45rem;height:1.45rem;padding:0 .35rem;display:grid;place-items:center;border-radius:.73rem;background:var(--sand);color:var(--ink);font-size:.82rem;font-weight:700} #badge:empty{display:none}
+/* the sheet: one thing at a time, its question and two answers */
+#sheet{position:fixed;z-index:30;left:0;right:0;bottom:0;display:none;padding:.85rem .9rem calc(.9rem + var(--sb));background:var(--pane);border-top:1px solid var(--hair)}
+body[data-m=sheet] #sheet{display:block;animation:up .2s ease-out} @keyframes up{from{opacity:0;translate:0 12px}}
+.h{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem}
+.h b{font-size:1.12rem;font-weight:800;line-height:1.35;padding-top:.15rem}
+.x{flex:0 0 auto;width:2.75rem;height:2.75rem;display:grid;place-items:center;border:1px solid var(--hair)} .x svg{width:.85rem;height:.85rem}
+.sub{margin:.15rem 0 .8rem;font-size:.88rem;color:var(--dim)} .sub .ok{color:var(--sand)}
+.row{display:flex;gap:8px} .row button.on{border-color:var(--sand);color:var(--sand)} .row .warn{border-color:var(--sand);color:var(--sand)}
+.skip{display:block;margin:.5rem auto 0;padding:.35rem 1rem;font-size:.88rem;color:var(--dim)}
+/* drawing: what to do next, said once across the top, in the accent */
+#hint{position:fixed;z-index:21;top:calc(10px + var(--st));left:10px;right:10px;min-height:3rem;display:none;align-items:center;justify-content:space-between;gap:.6rem;
+  padding:.3rem .9rem .3rem .3rem;background:var(--sand);color:var(--ink);font-weight:800;line-height:1.3}
+body[data-m=draw] #hint{display:flex} body[data-m=draw] #top,body[data-m=draw] .sq{display:none}
+#hint button{flex:0 0 auto;height:2.4rem;padding:0 1.1rem;border:1.5px solid var(--ink);font-weight:800}
+#toast{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(4.6rem + var(--sb));width:max-content;max-width:calc(100% - 24px);padding:.6rem 1rem;
+  background:var(--pane);border:1px solid var(--hair);font-size:.95rem;font-weight:600;line-height:1.45;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:1} body[data-m=sheet] #toast{bottom:auto;top:calc(10px + var(--st) + 5.2rem)}
+.maplibregl-ctrl-bottom-left{bottom:calc(3.3rem + 14px + var(--sb))} body[data-m=sheet] .maplibregl-ctrl-bottom-left{display:none}
+.maplibregl-ctrl-attrib{background:rgba(13,13,13,.7)!important;color:var(--dim);font-family:"Jost",sans-serif;font-size:10px} .maplibregl-ctrl-attrib a{color:var(--dim)}
+.maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.7}
+/* a wide screen: the foot and the sheet keep a phone's width, in the middle */
+@media (min-width:700px){ #bar,#dbar,#sheet,#hint{left:calc(50% - 15rem);right:calc(50% - 15rem)} #sheet{border:1px solid var(--hair);border-bottom:0} }
+</style>
+</head>
+<body data-m="load">
+<div id="map"></div>
+<div id="top">
+  <div class="t"><bdi id="vname">MAPPING</bdi><span id="prog">بتحمّل…</span></div>
+  <div id="key"><span><i style="background:var(--bone)"></i>لسا</span><span><i style="background:var(--sand)"></i>في طريق</span><span><i style="background:var(--concrete)"></i>ما في</span><span><i class="o"></i>ناقص طريق؟</span><span><i class="d" style="background:var(--bone)"></i>مدخل</span></div>
+</div>
+<button class="sq" id="fit" aria-label="كل القرية"><svg viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>
+<button class="sq" id="eye" aria-label="خبّي الخطوط" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M1.5 10S5 4 10 4s8.5 6 8.5 6-3.5 6-8.5 6S1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.6"/></svg></button>
+<div id="bar"><button class="go" id="next">التالي</button><button id="draw">ارسمي طريق</button><button id="save">احفظي <b class="n" id="badge"></b></button></div>
+<div id="hint"><span id="htx"></span><button id="done" disabled>خلص</button></div>
+<div id="dbar"><button id="undo" disabled>ارجعي نقطة</button><button id="cancel">إلغاء</button></div>
+<div id="sheet" role="dialog" aria-live="polite"></div>
+<div id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id), B=document.body;
+const C={ink:'#0d0d0d',bone:'#e9e6df',sand:'#f76225',concrete:'#8a8a86'};
+const SLUG=(new URLSearchParams(location.search).get('v')||'sawa').replace(/[^a-z0-9_-]/gi,''), KEY='offmap-mapping:'+SLUG+':v1', CAMK=KEY+':cam';
+const touch=matchMedia('(pointer:coarse)').matches;
+// ---- what is kept on the device: her answer for each line (L), ring (M) and entrance (E), and the roads she drew (R)
+function read(){ try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.v===1) return s; }catch(e){} return {v:1,L:{},M:{},E:{},R:[],n:0,ch:0,sent:0}; }
+let D=null, S=read(), sel=null, run=false, draft=null, ITEMS=[], byId={L:{},M:{},E:{}};
+const skipped=new Set();
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ toast('ما انحفظ على الجهاز',5000); } }
+let tT; function toast(t,ms){ const e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(tT); tT=setTimeout(()=>e.classList.remove('on'),ms||2600); }
+const mode=m=>{ B.dataset.m=m; }, fmt=n=>Number(n).toLocaleString('en-US');
+const homesTxt=n=>n===1?'بيت واحد':n===2?'بيتين':n<=10?n+' بيوت':n+' بيت';
+const fc=f=>({type:'FeatureCollection',features:f}), pt=(c,p)=>({type:'Feature',properties:p||{},geometry:{type:'Point',coordinates:c}});
+const line=c=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:c}});
+function len(c){ let s=0; for(let i=1;i<c.length;i++){ const k=Math.cos((c[i][1]+c[i-1][1])/2*Math.PI/180); s+=Math.hypot((c[i][0]-c[i-1][0])*k*111320,(c[i][1]-c[i-1][1])*110574); } return s; }
+
+// ---- the map: the aerial photograph in its own colours, because the roads are read from it.
+//      Esri has nothing finer than level 18 over the village (level 19 is its "Map data not yet available" tile), so 18 is enlarged past that.
+let cam=null; try{ cam=JSON.parse(localStorage.getItem(CAMK)||'null'); }catch(e){}
+const map=new maplibregl.Map({container:'map',attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,minZoom:10,maxZoom:19.5,
+  center:cam?[cam[0],cam[1]]:[34.975,31.255],zoom:cam?cam[2]:13,
+  style:{version:8,sources:{sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,attribution:'Imagery: Esri, Maxar, Earthstar Geographics'}},
+    layers:[{id:'bg',type:'background',paint:{'background-color':C.ink}},{id:'sat',type:'raster',source:'sat',paint:{'raster-fade-duration':200}}]}});
+map.touchZoomRotate.disableRotation(); if(map.keyboard.disableRotation) map.keyboard.disableRotation();
+map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Lines: © OpenStreetMap contributors, Microsoft Road Detections · Homes: Microsoft Building Footprints (ODbL)'}),'bottom-left');
+let camT; map.on('moveend',()=>{ clearTimeout(camT); camT=setTimeout(()=>{ const c=map.getCenter(); try{ localStorage.setItem(CAMK,JSON.stringify([+c.lng.toFixed(5),+c.lat.toFixed(5),+map.getZoom().toFixed(2)])); }catch(e){} },400); });
+Promise.all([fetch('data/mapping_'+SLUG+'.json').then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))),new Promise(r=>map.once('load',r))])
+  .then(([d])=>{ D=d; build(); }).catch(e=>{ console.error(e); $('prog').textContent='ما انفتحت داتا هالقرية'; });
+
+const SRC={L:'lines',M:'marks',E:'ents',R:'roads'};
+function src(id,data,promoteId){ map.addSource(id,promoteId?{type:'geojson',data,promoteId}:{type:'geojson',data}); }
+function build(){
+  document.title='MAPPING · '+D.ar; $('vname').textContent=D.ar;
+  for(const l of D.lines) byId.L[l.id]=l; for(const m of D.marks) byId.M[m.id]=m; for(const e of D.entrances) byId.E[e.id]=e;
+  // outside the village goes dark; the village has no line drawn round it
+  const world=[[33.5,29],[36.5,29],[36.5,33],[33.5,33],[33.5,29]], sa=r=>{ let s=0; for(let i=0;i<r.length-1;i++) s+=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1]; return s; };
+  const holes=D.area.map(p=>{ const r=p[0].slice(); return Math.sign(sa(r))===Math.sign(sa(world))?r.reverse():r; });
+  src('mask',{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[world,...holes]}});
+  const h=[]; for(let i=0;i<D.homes.length;i+=2) h.push(pt([34+D.homes[i]/1e5,30+D.homes[i+1]/1e5]));
+  src('homes',fc(h));
+  src('lines',fc(D.lines.map(l=>({type:'Feature',properties:{id:l.id},geometry:{type:'LineString',coordinates:l.c}}))),'id');
+  src('roads',fc([]),'id'); src('sel',fc([])); src('selh',fc([])); src('draft',fc([]));
+  src('marks',fc(D.marks.map(m=>pt(m.c,{id:m.id,homes:m.homes}))),'id');
+  src('ents',fc(D.entrances.map(e=>pt(e.c,{id:e.id}))),'id');
+  const V=['coalesce',['feature-state','v'],''], SEL=['boolean',['feature-state','sel'],false], LJ={'line-cap':'round','line-join':'round'};
+  const W=['interpolate',['linear'],['zoom'],13,1.6,16,2.6,19,3.6], SH=['interpolate',['linear'],['zoom'],13,4,19,8];
+  // a ring grows with the homes in it, and stays small while the whole village is in view, so the rings do not cover it
+  const Rh=['interpolate',['linear'],['sqrt',['get','homes']],1,9,10,22], R=['interpolate',['linear'],['zoom'],13,['*',.3,Rh],16,Rh];
+  map.addLayer({id:'mask',type:'fill',source:'mask',paint:{'fill-color':C.ink,'fill-opacity':.6}});
+  map.addLayer({id:'homes',type:'circle',source:'homes',paint:{'circle-color':C.sand,'circle-radius':['interpolate',['linear'],['zoom'],12,1,15,1.8,18,3],'circle-opacity':['interpolate',['linear'],['zoom'],14,.9,17,.35]}});
+  // a soft shadow under each line, so it reads on pale ground; the selected one fades, so the ground under it shows between two rails
+  map.addLayer({id:'lines-sh',type:'line',source:'lines',layout:LJ,paint:{'line-color':C.ink,'line-opacity':['case',SEL,0,.5],'line-width':SH,'line-blur':3}});
+  map.addLayer({id:'lines',type:'line',source:'lines',layout:LJ,paint:{'line-color':['match',V,'y',C.sand,'n',C.concrete,C.bone],'line-width':W,'line-opacity':['case',SEL,.3,['==',V,'n'],.7,.95]}});
+  map.addLayer({id:'roads-sh',type:'line',source:'roads',layout:LJ,paint:{'line-color':C.ink,'line-opacity':['case',SEL,0,.5],'line-width':SH,'line-blur':3}});
+  map.addLayer({id:'roads',type:'line',source:'roads',layout:LJ,paint:{'line-color':C.sand,'line-width':W,'line-opacity':['case',SEL,.3,1]}});
+  for(const [id,o] of [['sel-a',11],['sel-b',-11]]) map.addLayer({id,type:'line',source:'sel',layout:LJ,paint:{'line-color':C.sand,'line-width':2,'line-offset':o}});
+  map.addLayer({id:'selh',type:'circle',source:'selh',paint:{'circle-radius':['interpolate',['linear'],['zoom'],13,2.5,18,5.5],'circle-color':C.bone,'circle-stroke-color':C.ink,'circle-stroke-width':1.5}});
+  map.addLayer({id:'marks-sh',type:'circle',source:'marks',paint:{'circle-radius':R,'circle-color':'rgba(0,0,0,0)','circle-stroke-color':C.ink,'circle-stroke-width':5,'circle-stroke-opacity':['match',V,'road',0,.45]}});
+  map.addLayer({id:'marks',type:'circle',source:'marks',paint:{'circle-radius':R,'circle-color':'rgba(0,0,0,0)','circle-stroke-width':['case',SEL,3.5,2.5],
+    'circle-stroke-color':['case',SEL,C.sand,['==',V,'no'],C.concrete,C.bone],'circle-stroke-opacity':['match',V,'road',0,1]}});
+  map.addLayer({id:'ents',type:'circle',source:'ents',paint:{'circle-radius':['case',SEL,10,7],'circle-color':['match',V,'y',C.sand,'n',C.concrete,C.bone],'circle-stroke-color':['case',SEL,C.sand,C.ink],'circle-stroke-width':2.5}});
+  map.addLayer({id:'draft',type:'line',source:'draft',filter:['==',['geometry-type'],'LineString'],layout:LJ,paint:{'line-color':C.sand,'line-width':3,'line-dasharray':[2,1.2]}});
+  map.addLayer({id:'draft-pts',type:'circle',source:'draft',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':5,'circle-color':C.bone,'circle-stroke-color':C.ink,'circle-stroke-width':2}});
+  // wide and unseen: what a finger hits
+  map.addLayer({id:'lines-hit',type:'line',source:'lines',paint:{'line-color':'#000','line-opacity':0,'line-width':24}});
+  map.addLayer({id:'roads-hit',type:'line',source:'roads',paint:{'line-color':'#000','line-opacity':0,'line-width':24}});
+  setRoads();
+  for(const [k,T] of [['lines',S.L],['marks',S.M],['ents',S.E]]) for(const id in T) map.setFeatureState({source:k,id:+id},{v:T[id]});
+  ITEMS=[...D.entrances.map(e=>({k:'E',id:e.id})),...D.marks.map(m=>({k:'M',id:m.id})),...D.lines.map(l=>({k:'L',id:l.id}))];
+  if(!cam) fitVillage(false);
+  prog(); badge(); mode('idle');
+  const at=document.querySelector('.maplibregl-ctrl-attrib'); if(at&&touch) at.classList.remove('maplibregl-compact-show');   // credits folded on a phone; the i opens them
+  if(!S.seen){ S.seen=1; save(); toast('اكبسي «التالي»، أو على أي خط أو دائرة',5000); }
+}
+function setRoads(){ map.getSource('roads').setData(fc(S.R.map(r=>({type:'Feature',properties:{id:r.id},geometry:{type:'LineString',coordinates:r.c}})))); }
+function geo(it){ return it.k==='R'?(S.R.find(r=>r.id===it.id)||{c:[[0,0],[0,0]]}).c:byId[it.k][it.id].c; }
+const isDone=it=>it.k!=='R'&&!!({L:S.L,M:S.M,E:S.E}[it.k][it.id]);
+function prog(){ const n=ITEMS.filter(isDone).length;
+  $('prog').innerHTML=`راجعتِ <b class="n">${fmt(n)}</b> من <span class="n">${fmt(ITEMS.length)}</span>`+(S.R.length?` · رسمتِ <b class="n">${S.R.length}</b>`:''); }
+function badge(){ $('badge').textContent=S.ch?String(S.ch):''; }
+function fitVillage(anim){ const P=D.area.flatMap(p=>p[0]), b=P.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(P[0],P[0]));
+  map.fitBounds(b,{padding:{top:touch?96:120,bottom:touch?76:96,left:16,right:16},duration:anim?600:0}); }
+
+// ---- one thing at a time
+function setSel(it){ if(sel&&(sel.k!=='R'||S.R.some(r=>r.id===sel.id))) map.setFeatureState({source:SRC[sel.k],id:sel.id},{sel:false});
+  sel=it||null; if(sel) map.setFeatureState({source:SRC[sel.k],id:sel.id},{sel:true});
+  map.getSource('sel').setData(fc(sel&&(sel.k==='L'||sel.k==='R')?[line(geo(sel))]:[]));
+  map.getSource('selh').setData(fc(sel&&sel.k==='M'?ringHomes(sel.id).map(c=>pt(c)):[])); }
+const home=i=>[34+D.homes[2*i]/1e5,30+D.homes[2*i+1]/1e5], ringHomes=id=>(byId.M[id].h||[]).map(home);
+function select(it,fly){ setSel(it); sheet(it); if(fly||!inView(it)) show(it); }
+function inView(it){ const c=geo(it), P=Array.isArray(c[0])?c:[c], bottom=innerHeight-($('sheet').offsetHeight||0)-8;
+  return P.every(p=>{ const q=map.project(p); return q.x>8&&q.x<innerWidth-8&&q.y>70&&q.y<bottom; }); }
+function show(it){ const c=geo(it), P=Array.isArray(c[0])?c:it.k==='M'?[c,...ringHomes(it.id)]:[c], b=P.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(P[0],P[0]));
+  map.fitBounds(b,{padding:{top:Math.min(110,innerHeight*.16),bottom:($('sheet').offsetHeight||0)+28,left:40,right:40},maxZoom:P.length>1?18:Math.max(17,Math.min(18,map.getZoom())),duration:550}); }
+function head(q,sub){ return `<div class="h"><b>${q}</b><button class="x" data-a="close" aria-label="سكّري"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div><p class="sub">${sub}</p>`; }
+function sheet(it){ let h='';
+  if(it.k==='L'){ const l=byId.L[it.id], v=S.L[it.id];
+    h=head('في طريق تحت هالخط؟',`خط من ${l.src}${l.kind?' · '+l.kind:''} · <span class="n">${fmt(l.len)}</span> م`)+
+      `<div class="row"><button data-a="y" class="${v==='y'?'on':''}">آه، في طريق</button><button data-a="n" class="${v==='n'?'on':''}">لا، ما في</button></div>`; }
+  else if(it.k==='M'){ const m=byId.M[it.id], v=S.M[it.id];
+    h=head('هون ناقص طريق؟',`${homesTxt(m.homes)}، وأقرب خط على بعد <span class="n">${fmt(m.road_m)}</span> م`+(v==='road'?' · <span class="ok">رسمتِ طريق ✓</span>':''))+
+      `<div class="row"><button data-a="draw" class="go">${v==='road'?'ارسمي كمان طريق':'ارسمي الطريق'}</button><button data-a="no" class="${v==='no'?'on':''}">مش لازم طريق</button></div>`; }
+  else if(it.k==='E'){ const e=byId.E[it.id], v=S.E[it.id];
+    h=head('في مدخل من الشارع الرئيسي هون؟',`من المسح: ${e.from}`)+
+      `<div class="row"><button data-a="y" class="${v==='y'?'on':''}">آه، في مدخل</button><button data-a="n" class="${v==='n'?'on':''}">لا</button></div>`; }
+  else { const r=S.R.find(r=>r.id===it.id); if(!r){ close(); return; }
+    h=head('طريق رسمتيه',`<span class="n">${fmt(Math.round(len(r.c)))}</span> م`)+
+      `<div class="row"><button data-a="del" class="warn">امسحيه</button><button data-a="close">تمام</button></div>`; }
+  if(run) h+=`<button class="skip" data-a="skip">تخطّي، بعدين</button>`;
+  $('sheet').innerHTML=h; mode('sheet'); }
+function close(){ setSel(null); run=false; mode('idle'); }
+$('sheet').addEventListener('click',ev=>{ const b=ev.target.closest('[data-a]'); if(!b||!sel) return; const a=b.dataset.a, it=sel;
+  if(a==='close') return close();
+  if(a==='skip'){ skipped.add(it.k+it.id); return next(); }
+  if(a==='draw') return startDraw(it.id);
+  if(a==='del'){ const r=S.R.find(x=>x.id===it.id); setSel(null); S.R=S.R.filter(x=>x.id!==it.id);
+    if(r&&r.m&&!S.R.some(x=>x.m===r.m)){ delete S.M[r.m]; map.setFeatureState({source:'marks',id:r.m},{v:null}); }
+    S.ch++; save(); setRoads(); close(); prog(); badge(); return toast('انمسح'); }
+  const T={L:S.L,M:S.M,E:S.E}[it.k]; if(T[it.id]===a) delete T[it.id]; else T[it.id]=a;
+  map.setFeatureState({source:SRC[it.k],id:it.id},{v:T[it.id]||null}); S.ch++; save(); prog(); badge();
+  if(run&&T[it.id]) next(); else sheet(it); });
+// the next thing: the ways in from the main road first, as her method begins; then whatever is nearest, so the map hardly moves
+function next(){ const c0=sel?geo(sel):map.getCenter().toArray(), r=Array.isArray(c0[0])?c0[c0.length-1]:c0, k=Math.cos(r[1]*Math.PI/180);
+  const d2=p=>{ const dx=(p[0]-r[0])*k, dy=p[1]-r[1]; return dx*dx+dy*dy; };
+  const open=ITEMS.filter(it=>!isDone(it)&&!skipped.has(it.k+it.id)&&!(sel&&sel.k===it.k&&sel.id===it.id));
+  const pool=open.some(it=>it.k==='E')?open.filter(it=>it.k==='E'):open;
+  let best=null, bd=Infinity;
+  for(const it of pool){ const c=geo(it), d=Array.isArray(c[0])?Math.min(...c.map(d2)):d2(c); if(d<bd){ bd=d; best=it; } }
+  if(!best&&skipped.size){ skipped.clear(); return next(); }
+  if(!best){ if(sel&&isDone(sel)===false&&sel.k!=='R') return toast('هاد آخر إشي باقي'); close(); return toast('خلصتِ كل شي ✓ اكبسي «احفظي»',6000); }
+  run=true; select(best,true); }
+$('next').onclick=()=>{ if(D){ skipped.clear(); next(); } };
+
+// ---- drawing a road the first pass missed: a tap for each point along it
+function startDraw(markId){ const wasRun=run; setSel(null); draft={c:[],m:markId||null,run:wasRun}; map.doubleClickZoom.disable(); drawDraft(); mode('draw'); }
+function drawDraft(){ const c=draft?draft.c:[];
+  map.getSource('draft').setData(fc([...(c.length>1?[line(c)]:[]),...c.map(p=>pt(p))]));
+  if(!draft) return;
+  $('htx').textContent=c.length===0?'اكبسي على أول الطريق':c.length===1?'وكمان نقطة على طول الطريق':`${c.length} نقاط · كمّلي أو اكبسي «خلص»`;
+  $('done').disabled=c.length<2; $('undo').disabled=!c.length; }
+function endDraw(){ draft=null; drawDraft(); map.doubleClickZoom.enable(); mode('idle'); }
+$('undo').onclick=()=>{ if(draft&&draft.c.length){ draft.c.pop(); drawDraft(); } };
+$('cancel').onclick=()=>{ endDraw(); run=false; };
+$('done').onclick=()=>{ if(!draft||draft.c.length<2) return;
+  const r={id:'r'+(++S.n),c:draft.c,t:Date.now(),m:draft.m}, wasRun=draft.run; S.R.push(r);
+  if(r.m){ S.M[r.m]='road'; map.setFeatureState({source:'marks',id:r.m},{v:'road'}); }
+  S.ch++; save(); setRoads(); endDraw(); prog(); badge(); toast('انحفظ الطريق ✓');
+  if(wasRun){ run=true; next(); } };
+$('draw').onclick=()=>{ if(D){ run=false; startDraw(null); } };
+
+// ---- a tap: a point of the road being drawn, or the nearest thing under the finger
+map.on('click',e=>{ if(!D) return;
+  if(draft){ draft.c.push([+e.lngLat.lng.toFixed(6),+e.lngLat.lat.toFixed(6)]); return drawDraft(); }
+  const it=pick(e.point); if(it){ run=false; skipped.clear(); select(it,false); } else if(sel) close(); });
+function pick(p){ const r=touch?16:8, L=['ents','marks','roads-hit','lines-hit'], K={ents:'E',marks:'M','roads-hit':'R','lines-hit':'L'};
+  let best=null, bd=Infinity;
+  for(const f of map.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],{layers:L})){ const it={k:K[f.layer.id],id:f.properties.id};
+    if(it.k==='M'&&S.M[it.id]==='road') continue;
+    const d=L.indexOf(f.layer.id)*1e4+pxd(p,geo(it)); if(d<bd){ bd=d; best=it; } }
+  return best; }
+function pxd(p,c){ if(!Array.isArray(c[0])){ const q=map.project(c); return Math.hypot(q.x-p.x,q.y-p.y); }
+  let a=map.project(c[0]), m=Infinity; for(let i=1;i<c.length;i++){ const b=map.project(c[i]), dx=b.x-a.x, dy=b.y-a.y, l2=dx*dx+dy*dy;
+    const t=l2?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l2)):0; m=Math.min(m,Math.hypot(a.x+t*dx-p.x,a.y+t*dy-p.y)); a=b; } return m; }
+
+// ---- the corners
+$('fit').onclick=()=>{ if(D) fitVillage(true); };
+let hidden=false; const OVER=['homes','lines-sh','lines','roads-sh','roads','sel-a','sel-b','marks-sh','marks','ents','lines-hit','roads-hit'];
+$('eye').onclick=()=>{ if(!D) return; hidden=!hidden; for(const l of OVER) map.setLayoutProperty(l,'visibility',hidden?'none':'visible');
+  $('eye').classList.toggle('off',hidden); $('eye').setAttribute('aria-pressed',String(hidden)); toast(hidden?'الخطوط مخبّاية. اكبسي كمان مرة وبيرجعوا':'رجعت الخطوط'); };
+addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(draft){ endDraw(); run=false; } else if(sel) close(); });
+
+// ---- the file: every line and ring with her answer (or none yet), and every road she drew. A phone shares it; a computer downloads it.
+function file(){ const f=[];
+  for(const l of D.lines) f.push({type:'Feature',properties:{what:'first_pass_line',id:l.id,src:l.src,kind:l.kind||null,width_m:l.w,len_m:l.len,home_m:l.hm,verdict:S.L[l.id]||null},geometry:{type:'LineString',coordinates:l.c}});
+  for(const r of S.R) f.push({type:'Feature',properties:{what:'drawn_road',id:r.id,from_mark:r.m||null,len_m:Math.round(len(r.c)),made:new Date(r.t).toISOString()},geometry:{type:'LineString',coordinates:r.c}});
+  for(const m of D.marks) f.push({type:'Feature',properties:{what:'missing_road_mark',id:m.id,homes:m.homes,road_m:m.road_m,verdict:S.M[m.id]||null},geometry:{type:'Point',coordinates:m.c}});
+  for(const e of D.entrances) f.push({type:'Feature',properties:{what:'entrance',id:e.id,from:e.from,verdict:S.E[e.id]||null},geometry:{type:'Point',coordinates:e.c}});
+  const now=new Date(), p2=n=>String(n).padStart(2,'0'), name=`mapping-${D.slug}-${now.getFullYear()}${p2(now.getMonth()+1)}${p2(now.getDate())}-${p2(now.getHours())}${p2(now.getMinutes())}.geojson`;
+  return new File([JSON.stringify({type:'FeatureCollection',app:'offmap-mapping',v:1,village:D.slug,name:D.name,first_pass_made:D.made,reach_m:D.reach_m,exported:now.toISOString(),features:f})],name,{type:'application/json'}); }
+function down(f){ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
+$('save').onclick=()=>{ if(!D) return; const f=file(), sent=m=>{ S.ch=0; S.sent=Date.now(); save(); badge(); toast(m,6000); };
+  if(touch&&navigator.canShare&&navigator.canShare({files:[f]})) navigator.share({files:[f],title:f.name}).then(()=>sent('انبعت ✓'))
+    .catch(e=>{ if(e&&e.name==='AbortError') return; down(f); sent('نزل الملف على الجهاز ✓ '+f.name); });
+  else{ down(f); sent('نزل الملف على الجهاز ✓ '+f.name); } };
+</script>
+</body>
+</html>

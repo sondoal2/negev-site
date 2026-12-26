@@ -193,11 +193,26 @@ body.db #dash{display:flex}
 #dash .dsrc{margin:10px 0 0;font-size:var(--t1);line-height:1.5;color:var(--concrete)} #dash .dsrc button{color:var(--sand);font-weight:600}
 #dash .dlim{margin:6px 0 0;padding:0;list-style:none;font-size:var(--t1);line-height:1.55} #dash .dlim li{margin-bottom:6px} #dash .dlim b{font-family:var(--font);font-weight:600}
 /* the services inside each recognized village (26.12.2026): one row a village, every stop, school, clinic, police post and park inside its limit in its own mark, a 0 where there is none */
-#dash .dg .dnk{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:var(--t1);color:#c9c7c1} #dash .dnk span{display:flex;align-items:center;gap:4px}
+#dash p.dnk{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:var(--t1);color:#c9c7c1} #dash .dnk span{display:flex;align-items:center;gap:4px}
 #dash .dnv{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr 1fr;column-gap:3px;align-items:center;min-width:0;width:100%}
 #dash .dnv>span{display:flex;flex-wrap:wrap;align-content:center;gap:1px;min-width:0}
 #dash .dr .dnv .mk{width:4px;height:4px} #dash .dhd .dnv .mk{width:7px;height:7px}
 #dash .dnv small{font-family:"Jost",sans-serif;font-size:10px;line-height:1;color:var(--concrete)}
+/* the villages, rebuilt to the course's dashboard (26.12.2026): the question, the indicators on top, one warning light, the two groups as key and filter, a ranking */
+#dash .dh .dq{flex:1 1 auto;margin:0;padding-block:8px 4px;padding-inline:12px 4px}
+#dash .dk{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 8px;padding:0 12px 4px}
+#dash .dk button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:4px 0;color:var(--concrete)}
+#dash .dk span{display:flex;align-items:center;gap:5px;max-width:100%;overflow:hidden;white-space:nowrap;font-size:var(--t1)}
+#dash .dk b{font-size:var(--t4);line-height:1.15;color:var(--sand)} #dash .dk small{font-family:"Jost",sans-serif;font-size:var(--t1);color:#c9c7c1;font-variant-numeric:tabular-nums}
+#dash .dk button.on span{color:var(--bone);font-weight:600}
+#dash .dw{flex:0 0 auto;display:flex;align-items:baseline;gap:8px;margin:0 12px 2px;padding:3px 0;font-size:var(--t2);color:#c9c7c1}
+#dash .dw b{font-size:var(--t4);color:var(--sand)} #dash .dw:hover,#dash .dw.on{color:var(--bone)} #dash .dw.on{font-weight:600}
+#dash .dc{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:0 14px;padding:0 12px 2px;font-size:var(--t1)}
+#dash .dc button{display:flex;align-items:center;gap:6px;padding:4px 0;color:var(--concrete)} #dash .dc button:hover,#dash .dc button.on{color:var(--bone)} #dash .dc button.on{font-weight:600}
+#dash .dc u{flex:0 0 auto;width:8px;height:8px;background:var(--bone);opacity:.6} #dash .dc .a u{background:var(--sand);opacity:1}
+#dash .dct{margin:6px 0 4px;font-size:var(--t1);color:var(--concrete)}
+#dash .dhd.v,#dash .dr.v{grid-template-columns:96px minmax(0,1fr)} #dash .dr.v .dun{text-align:start}
+@media (max-height:700px){ #dash.v2{overflow-y:auto;overscroll-behavior:contain} #dash.v2 .dbb{flex:0 0 auto;overflow:visible} }
 /* the word that opens it hangs beside "play": three small bars */
 .ly .gb svg{flex:0 0 auto;width:9px;height:9px;overflow:visible} .ly .gb path{fill:none;stroke:currentColor;stroke-width:1.6} .ly .gb.on{color:var(--sand)}
 /* on a phone its own words take the place of the hanging list, and the key and the map's corner stand above it */
@@ -898,7 +913,7 @@ function gifs(i){ if(i==null) i=ly<0?1:[5,7,12,10,4][ly];
 // date and limits of every measure. A row lights its place on the map, and a place on the map lights its row. The word that opens it hangs beside "play".
 // The numbers: data/dash12.json, which scripts/dash12.py arranges from files already in data/; nothing new was fetched.
 // 26.12.2026, her ask «ضيف الخدمات في القرى الي تبع الاعتراف بها…» and her pick «شو في جوّا كل قرية»: every layer of the villages also holds the
-// services inside each recognized village's limit (dbInv).
+// services inside each recognized village's limit (dbInv). The same day, after «لا نريد مليون ألف نص», the villages' dashboard was rebuilt to the lecturer's deck (dbV).
 const DB={btn:{ar:'داشبورد',he:'דשבורד',en:'Dashboard'}, x:{ar:'إغلاق الداشبورد',he:'סגירת הדשבורד',en:'Close the dashboard'}, all:{ar:'الكل',he:'הכול',en:'All'},
   g:[[{ar:'البلدات البدوية',he:'היישובים הבדואיים',en:'Bedouin towns'},{ar:'البلدات اليهودية',he:'היישובים היהודיים',en:'Jewish towns'}],
      [{ar:'غير المعترف فيها',he:'הלא מוכרים',en:'unrecognized'},{ar:'المعترف فيها',he:'המוכרים',en:'recognized'}],
@@ -938,6 +953,7 @@ function dbOff(){ if(!db) return [0,0]; const e=document.getElementById('dash').
 function dbRender(sel){ const el=document.getElementById('dash'); if(!el) return; if(!db||gm){ if(el.innerHTML) el.innerHTML=''; return; }
   const ob=el.querySelector('.dbb'), top=ob?ob.scrollTop:0, s=D12&&D12.s[lv], I=s&&s.L[ly]||[], ix=Math.min(dbI,Math.max(0,I.length-1)), m=I[ix], G=DB.g[lv];
   let h='';
+  if(lv===1&&m) return dbV(el,s,I,ix,m,top,sel);
   if(!m) h=`<p class="dq">${T(DB.wait)}</p>`;
   else { const one=dbF?(dbF===1?'a':'b'):null, X=lv===0&&ly===3?DB.Xpk:DB.X[ly];
     h+=`<p class="dq"><bdi>${T(m.q||DB.q(X,DB.Y[lv],DB.Z[lv]))}</bdi></p>`;
@@ -958,7 +974,7 @@ function dbRender(sel){ const el=document.getElementById('dash'); if(!el) return
         (on?`<p class="drx"><bdi>${T(s.ppl)}</bdi> <b dir="ltr">${f0(u.s)}</b> · `+I.filter(q=>q.t!=='inv').map(q=>`<bdi>${T(q.n)}</bdi> <b dir="ltr">${fv(q,q.v[u.k])}</b>`).join(' · ')+`</p>`:''); }).join(''); }
     h+=`<p class="dsrc"><bdi>${m.src.map(T).join(' · ')}</bdi> · <button id="dbWhy" aria-expanded="${dbWhy}">${T(S.why)}</button></p>`+
       (dbWhy?`<ul class="dlim">`+I.map(q=>`<li><b><bdi>${T(q.n)}</bdi>:</b> ${q.src.map(T).join(' · ')}. ${q.lim.map(T).join(' ')}</li>`).join('')+`<li>${T(DB.made)}</li></ul>`:''); }
-  el.innerHTML=`<div class="dh"><div class="dt">`+LVL[lv].map(k=>`<button class="${k===ly?'on':''}" data-k="${k}" aria-pressed="${k===ly}"><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></button>`).join('')+
+  el.classList.remove('v2'); el.innerHTML=`<div class="dh"><div class="dt">`+LVL[lv].map(k=>`<button class="${k===ly?'on':''}" data-k="${k}" aria-pressed="${k===ly}"><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></button>`).join('')+
     `</div><button class="dx" aria-label="${T(DB.x)}" title="${T(DB.x)}">×</button></div><div class="dbb">${h}</div>`;
   el.querySelectorAll('.dt button').forEach(b=>b.onclick=()=>setLayer(+b.dataset.k));
   el.querySelector('.dx').onclick=()=>dbClose();
@@ -968,19 +984,43 @@ function dbRender(sel){ const el=document.getElementById('dash'); if(!el) return
   el.querySelectorAll('.dr').forEach(b=>b.onclick=()=>{ const k=b.dataset.u; dbSel=dbSel===k?null:k; dbRender(); dbPaint(); if(dbSel!=null) dbShow(s.units.find(x=>x.k===k)); });
   { const w=el.querySelector('#dbWhy'); if(w) w.onclick=()=>{ dbWhy=!dbWhy; dbRender(); }; }
   const nb=el.querySelector('.dbb'); nb.scrollTop=top; if(sel){ const r=el.querySelector('.dr.on'); if(r) r.scrollIntoView({block:'nearest'}); } }
-// The services inside each recognized village (her ask 26.12.2026, «شو في جوّا كل قرية»): a measure of every layer of the villages. One row a village:
-// its buildings on one side, and on the other every stop, school, clinic, police post and park that stands inside its limit, each in its own mark; a 0 where there is none.
+// The services inside each recognized village (her ask 26.12.2026, «شو في جوّا كل قرية»): one row a village, every stop, school, clinic, police post and park
+// that stands inside its limit, each in its own mark; a 0 where there is none. Its line on top says how many villages have each.
 const INVMK=[0,1,5,2,3];   // the marks of m.k: a stop, a school, a clinic, the police, a park
-function dbInv(s,m){ const q=m.g.b, mk=i=>`<i class="mk mk${INVMK[i]}"></i>`,
-    us=s.units.filter(u=>m.c[u.k]).sort((a,b)=>dbSort?b.s-a.s:(m.v[b.k]-m.v[a.k])||b.s-a.s), ms=Math.max(1,...us.map(u=>u.s));
-  let h=`<div class="dg"><p><u class="b"></u><span><bdi>${T(m.all)}</bdi> <b dir="ltr">${q.all}</b> <bdi>${T(m.of)}</bdi> <b dir="ltr">${q.n}</b></span></p>`+
-    `<p class="dnk"><bdi>${T(m.has)}</bdi>`+m.kn.map((n,i)=>`<span>${mk(i)}<bdi>${T(n)}</bdi> <b dir="ltr">${q.has[i]}</b></span>`).join('')+`</p></div>`;
-  h+=`<div class="dhd"><button class="${dbSort?'on':''}" data-s="1"><bdi>${T(s.ppl)}</bdi>${dbSort?' ▾':''}</button><span></span>`+
-     `<button class="dnv${dbSort?'':' on'}" data-s="0">`+m.k.map((k,i)=>`<span>${mk(i)}</span>`).join('')+`</button></div>`;
-  return h+us.map(u=>{ const c=m.c[u.k], on=u.k===dbSel;
-    return `<button class="dr b${on?' on':''}" data-u="${u.k}" aria-pressed="${on}"><span class="dpp"><i style="width:${(100*u.s/ms).toFixed(1)}%"></i></span>`+
-      `<span class="dun"><bdi>${T(u)}</bdi></span><span class="dnv">`+c.map((n,i)=>`<span>${n?mk(i).repeat(n):'<small dir="ltr">0</small>'}</span>`).join('')+`</span></button>`+
-      (on?`<p class="drx"><bdi>${T(s.ppl)}</bdi> <b dir="ltr">${f0(u.s)}</b> · `+m.kn.map((n,i)=>`<bdi>${T(n)}</bdi> <b dir="ltr">${c[i]}</b>`+(i===1&&m.h[u.k]?` <bdi>(${T(m.hs)} ${m.h[u.k]})</bdi>`:'')).join(' · ')+`</p>`:''); }).join(''); }
+function dbInv(s,m){ const q=m.g.b, mk=i=>`<i class="mk mk${INVMK[i]}"></i>`, us=s.units.filter(u=>m.c[u.k]).sort((a,b)=>(m.v[b.k]-m.v[a.k])||b.s-a.s);
+  return `<p class="dct dnk"><bdi>${T(m.has)}</bdi>`+m.kn.map((n,i)=>`<span>${mk(i)}<bdi>${T(n)}</bdi> <b dir="ltr">${q.has[i]}</b></span>`).join('')+`</p>`+
+    `<div class="dhd v"><span></span><span class="dnv">`+m.k.map((k,i)=>`<span>${mk(i)}</span>`).join('')+`</span></div>`+
+    us.map(u=>{ const c=m.c[u.k], on=u.k===dbSel;
+      return `<button class="dr v b${on?' on':''}" data-u="${u.k}" aria-pressed="${on}"><span class="dun"><bdi>${T(u)}</bdi></span><span class="dnv">`+c.map((n,i)=>`<span>${n?mk(i).repeat(n):'<small dir="ltr">0</small>'}</span>`).join('')+`</span></button>`+
+        (on?`<p class="drx"><bdi>${T(s.ppl)}</bdi> <b dir="ltr">${f0(u.s)}</b> · `+m.kn.map((n,i)=>`<bdi>${T(n)}</bdi> <b dir="ltr">${c[i]}</b>`+(i===1&&m.h[u.k]?` <bdi>(${T(m.hs)} ${m.h[u.k]})</bdi>`:'')).join(' · ')+`</p>`:''); }).join(''); }
+// The villages, rebuilt to the course's dashboard (26.12.2026; her «لا نريد مليون ألف نص», and the lecturer's deck «דשבורד מהו ולמה צריך אותו»): one screen read at
+// one glance (slide 02); the main indicators on top, each one clear number against a reference (slide 10, the layout); the map in the centre; the two groups as the
+// key and the filter; a ranking as the chart beside the map (slide 09); one warning light for the exception (slide 03). Two actions: an indicator and a group.
+// The question stays one for the scale. A layer's other measures wait in a row's own line and in the notes.
+const DBX={ar:'الوصول إلى الخدمات',he:'בנגישות לשירותים',en:'access to services'};
+function dbV(el,s,I,ix,m,top,sel){ const dt=el.scrollTop, G=DB.g[lv], inv=m.t==='inv', one=!inv&&dbF?(dbF===1?'a':'b'):null, iv=I.findIndex(q=>q.t==='inv'), W=iv>=0?I[iv]:null,
+    big=q=>q.t==='sum'?[fp(q.g.a.x),fp(q.g.a.p)]:[fv(q,q.g.a),fv(q,q.g.b)], all=[...new Map(LVL[lv].flatMap(k=>s.L[k]||[]).map(q=>[q.id,q])).values()];
+  const hd=`<div class="dh"><p class="dq"><bdi>${T(DB.q(DBX,DB.Y[lv],DB.Z[lv]))}</bdi></p><button class="dx" aria-label="${T(DB.x)}" title="${T(DB.x)}">×</button></div>`+
+    `<div class="dk">`+LVL[lv].map(k=>{ const q=(s.L[k]||[])[0], on=k===ly&&!inv, [x,y]=q?big(q):['—','—'];
+      return `<button class="${on?'on':''}" data-k="${k}" aria-pressed="${on}"><span><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></span><b dir="ltr">${x}</b><small dir="ltr">${y}</small></button>`; }).join('')+`</div>`+
+    (W?`<button class="dw${inv?' on':''}" aria-pressed="${inv}"><b dir="ltr">${W.g.b.all}</b><bdi>${T(W.w)}</bdi></button>`:'')+
+    `<div class="dc">`+['a','b'].map((g,i)=>`<button class="${g}${one===g?' on':''}" data-f="${i+1}" aria-pressed="${one===g}"><u></u><bdi>${T(G[i])}</bdi></button>`).join('')+`</div>`;
+  let h='';
+  if(inv) h+=dbInv(s,m);
+  else { const val=u=>m.v[u.k], us=s.units.filter(u=>!one||u.g===one).sort((a,b)=>((val(b)??-1)-(val(a)??-1))||b.s-a.s), mv=m.f==='pct'?100:Math.max(1e-9,...us.map(u=>val(u)||0));
+    h+=`<p class="dct"><bdi>${T(m.n)}${m.u?' '+T(m.u):''}</bdi></p>`+us.map(u=>{ const v=val(u), on=u.k===dbSel, w=v==null?0:Math.min(1,Math.max(v>0?.015:0,v/mv));
+      return `<button class="dr v ${u.g}${on?' on':''}" data-u="${u.k}" aria-pressed="${on}"><span class="dun"><bdi>${T(u)}</bdi></span><span class="dvv"><i style="width:calc((100% - 46px) * ${w.toFixed(3)})"></i><small dir="ltr">${fv(m,v)}</small></span></button>`+
+        (on?`<p class="drx"><bdi>${T(s.ppl)}</bdi> <b dir="ltr">${f0(u.s)}</b> · `+I.filter(q=>q.t!=='inv').map(q=>`<bdi>${T(q.n)}</bdi> <b dir="ltr">${fv(q,q.v[u.k])}</b>`).join(' · ')+`</p>`:''); }).join(''); }
+  h+=`<p class="dsrc"><bdi>${m.src.map(T).join(' · ')}</bdi> · <button id="dbWhy" aria-expanded="${dbWhy}">${T(S.why)}</button></p>`+
+    (dbWhy?`<ul class="dlim">`+all.map(q=>`<li><b><bdi>${T(q.n)}</bdi>:</b> ${q.src.map(T).join(' · ')}. ${q.lim.map(T).join(' ')}</li>`).join('')+`<li>${T(DB.made)}</li></ul>`:'');
+  el.classList.add('v2'); el.innerHTML=hd+`<div class="dbb">${h}</div>`; el.scrollTop=dt;
+  el.querySelector('.dx').onclick=()=>dbClose();
+  el.querySelectorAll('.dk button').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k; if(k!==ly) setLayer(k); else if(dbI){ dbI=0; dbSel=null; dbRender(); dbPaint(); } });
+  { const w=el.querySelector('.dw'); if(w) w.onclick=()=>{ dbI=inv?0:iv; dbSel=null; dbRender(); dbPaint(); }; }
+  el.querySelectorAll('.dc button').forEach(b=>b.onclick=()=>{ const f=+b.dataset.f; dbF=one&&dbF===f?0:f; dbI=0; const u=s.units.find(x=>x.k===dbSel); if(u&&dbF&&u.g!==(dbF===1?'a':'b')) dbSel=null; dbRender(); dbPaint(); });
+  el.querySelectorAll('.dr').forEach(b=>b.onclick=()=>{ const k=b.dataset.u; dbSel=dbSel===k?null:k; dbRender(); dbPaint(); if(dbSel!=null) dbShow(s.units.find(x=>x.k===k)); });
+  { const w=el.querySelector('#dbWhy'); if(w) w.onclick=()=>{ dbWhy=!dbWhy; dbRender(); }; }
+  const nb=el.querySelector('.dbb'); nb.scrollTop=top; if(sel){ const r=el.querySelector('.dr.on'); if(r) r.scrollIntoView({block:'nearest'}); } }
 // On the map: the chosen unit's area lit pale (a town, a recognized village, a neighbourhood of Sa'wa) with a soft light where it stands, Sa'wa's buildings lit by
 // their own place, and, when the cut keeps one group, a soft dot of its colour on each of its places. Nothing is outlined. Invisible areas answer a tap.
 function dbLayers(){ if(!map||!D12||!map.getLayer('vil')) return; const F=a=>({type:'FeatureCollection',features:a}), hid={visibility:'none'};

@@ -406,7 +406,7 @@ INV = {'id': 'inv', 't': 'inv', 'f': 'int',
        'q': tri('هل في القرى المعترف فيها كل الخدمات؟', 'האם יש בכפרים המוכרים את כל השירותים?', 'Do the recognized villages have all the services?'),
        'k': ['bus', 'sch', 'cli', 'pol', 'park'],
        'kn': [tri('محطات', 'תחנות', 'stops'), tri('مدارس', 'בתי ספר', 'schools'), tri('عيادات', 'מרפאות', 'clinics'), tri('شرطة', 'משטרה', 'police'), tri('حدائق', 'גנים', 'parks')],
-       'all': tri('القرى التي فيها الخدمات الخمس كلها', 'הכפרים שיש בהם את כל חמשת השירותים', 'villages with all five services'), 'of': tri('من', 'מתוך', 'of'),
+       'w': tri('من 11 قرية معترف فيها تتوفّر فيها الخدمات الخمس', 'כפרים מוכרים מתוך 11 עם כל חמשת השירותים', 'of the 11 recognized villages have all five services'),   # the warning light
        'has': tri('قرى فيها:', 'כפרים שיש בהם:', 'villages with:'), 'hs': tri('منها ثانوية', 'מהם תיכון', 'high schools among them'),
        'v': {k: sum(1 for n in c if n) for k, c in inv_c.items()}, 'c': inv_c, 'h': inv_h,
        'g': {'b': {'all': sum(1 for c in inv_c.values() if all(c)), 'n': len(inv_c), 'has': [sum(1 for c in inv_c.values() if c[i]) for i in range(5)]}},

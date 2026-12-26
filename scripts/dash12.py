@@ -116,17 +116,17 @@ SRC = {
     'gtfs': tri('وزارة المواصلات، GTFS، ‏17.11.2026', 'משרד התחבורה, GTFS, ‏17.11.2026', 'Ministry of Transport GTFS, 17.11.2026'),
     'bld': tri('المباني: Microsoft (‏5/2024)', 'המבנים: Microsoft (‏5/2024)', 'buildings: Microsoft (5/2024)'),
     'cbs': tri('السكان: دائرة الإحصاء المركزية 2024', 'אוכלוסייה: הלמ״ס 2024', 'population: CBS 2024'),
-    'sch': tri('المدارس الابتدائية: وزارة التربية (data.gov.il)', 'בתי הספר היסודיים: משרד החינוך (data.gov.il)', 'elementary schools: Ministry of Education (data.gov.il)'),
+    'sch': tri('المدارس الابتدائية: وزارة التربية (data.gov.il، ‏11/2026)', 'בתי הספר היסודיים: משרד החינוך (data.gov.il, ‏11/2026)', 'elementary schools: Ministry of Education (data.gov.il, 11/2026)'),
     'pol': tri('محطات الشرطة: حزمة الفريق (‏20.11.2026، 15 محطة)', 'תחנות המשטרה: חבילת הצוות (‏20.11.2026, 15 תחנות)', 'police stations: the team’s package (20.11.2026, 15 stations)'),
     'osm': tri('الحدائق القائمة: OpenStreetMap (‏11/2026)', 'הגנים הקיימים: OpenStreetMap (‏11/2026)', 'existing parks: OpenStreetMap (11/2026)'),
-    'pk': tri('جدول الحدائق للفريق (على الورق وعلى الأرض)', 'טבלת הגנים של הצוות (על הנייר ובשטח)', 'the team’s parks table (on paper and on the ground)'),
-    'ind': tri('طبقات الفريق (ArcGIS): المناطق الصناعية داخل حدود البلدات', 'שכבות הצוות (ArcGIS): אזורי התעשייה בתוך גבולות היישובים', 'the team’s ArcGIS layers: industrial zones inside the towns’ limits'),
+    'pk': tri('جدول الحدائق للفريق (على الورق وعلى الأرض)، ‏11/2026', 'טבלת הגנים של הצוות (על הנייר ובשטח), ‏11/2026', 'the team’s parks table (on paper and on the ground), 11/2026'),
+    'ind': tri('طبقات الفريق (ArcGIS): المناطق الصناعية داخل حدود البلدات، ‏11/2026', 'שכבות הצוות (ArcGIS): אזורי התעשייה בתוך גבולות היישובים, ‏11/2026', 'the team’s ArcGIS layers: industrial zones inside the towns’ limits, 11/2026'),
     'out': tri('تعداد 2022 (دائرة الإحصاء المركزية)، طبقة الفريق', 'מפקד 2022 (הלמ״ס), שכבת הצוות', 'CBS census 2022, the team’s layer'),
     'moi': tri('التقارير المالية المدقّقة للسلطات المحلية 2024، وزارة الداخلية (data.gov.il)', 'הדוחות הכספיים המבוקרים של הרשויות 2024, משרד הפנים (data.gov.il)', 'audited financial reports of the local authorities 2024, Ministry of Interior (data.gov.il)'),
     'xplan': tri('مخططات الأحياء المصدّقة (Xplan، ‏19.11.2026)', 'תכניות השכונות המאושרות (Xplan, ‏19.11.2026)', 'the approved neighbourhood plans (Xplan, 19.11.2026)'),
     'col': tri('تصنيف المباني والأحياء: طبقات زميلة في الفريق (‏18.12.2026)', 'סיווג המבנים והשכונות: שכבות של חברת צוות (‏18.12.2026)', 'buildings and neighbourhoods: a team member’s layers (18.12.2026)'),
-    'lim': tri('حدود القرى المعترف فيها: اللجان المحلية، iplan (gvulot_retzef)', 'גבולות הכפרים המוכרים: הוועדים המקומיים, iplan (gvulot_retzef)', 'the recognized villages’ limits: the local committees, iplan (gvulot_retzef)'),
-    'sch2': tri('المدارس الابتدائية والثانوية: وزارة التربية (data.gov.il)', 'בתי הספר היסודיים והתיכוניים: משרד החינוך (data.gov.il)', 'elementary and high schools: Ministry of Education (data.gov.il)'),
+    'lim': tri('حدود القرى المعترف فيها: اللجان المحلية، iplan (gvulot_retzef، ‏12/2026)', 'גבולות הכפרים המוכרים: הוועדים המקומיים, iplan (gvulot_retzef, ‏12/2026)', 'the recognized villages’ limits: the local committees, iplan (gvulot_retzef, 12/2026)'),
+    'sch2': tri('المدارس الابتدائية والثانوية: وزارة التربية (data.gov.il، ‏11/2026)', 'בתי הספר היסודיים והתיכוניים: משרד החינוך (data.gov.il, ‏11/2026)', 'elementary and high schools: Ministry of Education (data.gov.il, 11/2026)'),
     'cli': tri('العيادات: OpenStreetMap (‏14.11.2026)', 'המרפאות: OpenStreetMap (‏14.11.2026)', 'clinics: OpenStreetMap (14.11.2026)'),
     'pol2': tri('محطات الشرطة ونقاطها: حزمة الفريق (‏20.11.2026، 15 محطة و10 نقاط)', 'תחנות המשטרה ונקודותיה: חבילת הצוות (‏20.11.2026, 15 תחנות ו-10 נקודות)', 'police stations and posts: the team’s package (20.11.2026, 15 stations and 10 posts)'),
 }
@@ -419,13 +419,50 @@ hood_geo = [{'i': h['i'], 'p': [[[[round(x, 5), round(y, 5)] for x, y in ring] f
 CODE = {k: chr(97 + i) for i, k in enumerate(UK)}   # a, b, c ... one letter per unit
 bu_s = ''.join(CODE[b] if b in CODE else '-' for b in bu)
 
+# ---------------------------------------------------------------- the frame on top of every dashboard (26.12.2026)
+# Her research question, her words: «سؤال بحثنا هو اين لا يوجد خدمات والفجوة». Each scale opens on one tile a layer (the layer's first
+# measure: the group read first, against the other group, or against its own share of the people for a 'sum'), and one warning line.
+# What each tile's big number counts, in a few words (the slide on peer review asks that units be understood at once):
+TU = {
+    'ta': tri('من الرحلات المباشرة لتل أبيب', 'מהנסיעות הישירות לתל אביב', 'of the direct trips to Tel Aviv'),
+    'bus': tri('مبانٍ على 400 م', 'מבנים עד 400 מ׳', 'buildings within 400 m'),
+    'sch': tri('مبانٍ على 1 كم', 'מבנים עד 1 ק״מ', 'buildings within 1 km'),
+    'pol': tri('مبانٍ على 2 كم', 'מבנים עד 2 ק״מ', 'buildings within 2 km'),
+    'park': tri('مبانٍ على 500 م', 'מבנים עד 500 מ׳', 'buildings within 500 m'),
+    'pg': tri('من مساحة الحدائق على الأرض', 'משטח הגנים בשטח', 'of the park area on the ground'),
+    'ind': tri('من أرض الصناعة', 'משטח התעשייה', 'of the industrial land'),
+}
+for L_ in (NAQ, VIL, SAWA):
+    for ms in L_.values():
+        if ms and ms[0]['id'] in TU:
+            ms[0]['tu'] = TU[ms[0]['id']]
+assert all(ms[0].get('tu') for L_ in (NAQ, VIL, SAWA) for ms in L_.values()), 'a tile without its unit'
+
+
+def vsum(ms, ids, units, g=None):
+    """The sum of a measure's own values over a group (both groups when g is None)."""
+    return sum((m['v'].get(u['k']) or 0) for m in ms if m['id'] in ids for u in units if g is None or u['g'] == g)
+
+
+# the warning light of each scale (the deck's car: a measure against a threshold, and a light when something is out of bounds)
+W0 = {'k': 0, 'id': 'ta', 'v': vsum(NAQ[0], ('ta', 'jm'), nqu, 'a'),   # her clearest gap (19.12): no direct bus from the seven towns
+      'w': tri('رحلات مباشرة باليوم من البلدات البدوية السبع إلى تل أبيب أو القدس', 'נסיעות ישירות ביום משבעת היישובים הבדואים לתל אביב או לירושלים',
+               'direct trips a day from the seven Bedouin towns to Tel Aviv or Jerusalem')}
+W1 = {'k': None, 'id': 'inv', 'v': INV['g']['b']['all'], 'w': INV['w']}   # in every layer of the villages
+n_pub, n_pub0 = vsum(SAWA[1], ('pub',), swu), vsum(SAWA[1], ('pub0',), swu)   # her frame for Sa'wa (19.12): the plan against what stands
+W2 = {'k': 1, 'id': 'pub0', 'v': n_pub0,
+      'w': tri(f'من {n_pub} قطعة مبانٍ عامة في المخطط بلا مبنى', f'מתוך {n_pub} מגרשי מבני ציבור בתכנית ללא מבנה', f'of the plan’s {n_pub} public-building plots have no building'),
+      't': tri('قطع مبانٍ عامة في المخطط بلا مبنى', 'מגרשי מבני ציבור בתכנית ללא מבנה', 'public-building plots in the plan with no building')}
+assert W0['v'] == 0 and n_pub > n_pub0 > 0, (W0['v'], n_pub, n_pub0)
+print('warnings: direct trips from the seven', W0['v'], '| villages with all five', W1['v'], '| Sa\'wa empty public plots', n_pub0, 'of', n_pub)
+
 out = {
     'date': '2026-12-26',
-    'note': 'The twelve dashboards (exercise 2). scripts/dash12.py arranges them from files already in data/; the new counts are the police distance (20.12) and what stands inside the 11 recognized limits (26.12; see the script).',
+    'note': 'The twelve dashboards (exercise 2). scripts/dash12.py arranges them from files already in data/; the new counts are the police distance (20.12) and what stands inside the 11 recognized limits (26.12; see the script). Each scale also carries a unit for each tile (tu) and one warning line (w), 26.12.',
     's': [
-        {'ppl': tri('السكان', 'תושבים', 'residents'), 'units': nqu, 'L': NAQ},
-        {'ppl': tri('المباني', 'מבנים', 'buildings'), 'units': vlu, 'L': VIL},
-        {'ppl': tri('المباني', 'מבנים', 'buildings'), 'units': swu, 'L': SAWA, 'hoods': hood_geo, 'bu': bu_s, 'code': CODE},
+        {'ppl': tri('السكان', 'תושבים', 'residents'), 'units': nqu, 'L': NAQ, 'w': W0},
+        {'ppl': tri('المباني', 'מבנים', 'buildings'), 'units': vlu, 'L': VIL, 'w': W1},
+        {'ppl': tri('المباني', 'מבנים', 'buildings'), 'units': swu, 'L': SAWA, 'w': W2, 'hoods': hood_geo, 'bu': bu_s, 'code': CODE},
     ],
 }
 json.dump(out, open(os.path.join(DATA, 'dash12.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

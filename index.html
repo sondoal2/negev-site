@@ -203,7 +203,11 @@ body.db #dash{display:flex}
 #dash .dk{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 8px;padding:0 12px 4px}
 #dash .dk button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:4px 0;color:var(--concrete)}
 #dash .dk span{display:flex;align-items:center;gap:5px;max-width:100%;overflow:hidden;white-space:nowrap;font-size:var(--t1)}
-#dash .dk b{font-size:var(--t4);line-height:1.15;color:var(--sand)} #dash .dk small{font-family:"Jost",sans-serif;font-size:var(--t1);color:#c9c7c1;font-variant-numeric:tabular-nums}
+#dash .dk b{font-size:var(--t4);line-height:1.15;color:var(--sand)} #dash .dk small{display:flex;align-items:center;gap:4px;white-space:nowrap;font-family:"Jost",sans-serif;font-size:var(--t1);color:#c9c7c1;font-variant-numeric:tabular-nums}
+#dash .dk.n3{grid-template-columns:repeat(3,minmax(0,1fr))} #dash .dk.n5{grid-template-columns:repeat(5,minmax(0,1fr));gap:0 5px}
+#dash .dk.n5{padding-inline:10px} #dash .dk.n5 span .mk{display:none} #dash .dk.n5 em{-webkit-line-clamp:3}   /* five tiles in one row: the layer's word without its mark, and room for a longer unit */
+#dash .dk em{font-style:normal;font-size:10px;line-height:1.25;color:var(--concrete);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#dash .dk small u{flex:0 0 auto;width:7px;height:7px;background:var(--bone);opacity:.6}
 #dash .dk button.on span{color:var(--bone);font-weight:600}
 #dash .dw{flex:0 0 auto;display:flex;align-items:baseline;gap:8px;margin:0 12px 2px;padding:3px 0;font-size:var(--t2);color:#c9c7c1}
 #dash .dw b{font-size:var(--t4);color:var(--sand)} #dash .dw:hover,#dash .dw.on{color:var(--bone)} #dash .dw.on{font-weight:600}
@@ -924,9 +928,10 @@ const DB={btn:{ar:'داشبورد',he:'דשבורד',en:'Dashboard'}, x:{ar:'إ�
   Xpk:{ar:'مساحة الحدائق والقرب منها',he:'בשטח הגנים ובקרבה אליהם',en:'park area and nearness to parks'},
   Y:[{ar:'بلدات النقب الـ16',he:'16 יישובי הנגב',en:'the Naqab’s 16 towns'},{ar:'القرى',he:'הכפרים',en:'the villages'},{ar:'أحياء سعوة',he:'שכונות סעווה',en:'Sa’wa’s neighbourhoods'}],
   Z:[{ar:'كون البلدة بدوية أو يهودية',he:'היות היישוב בדואי או יהודי',en:'whether a town is Bedouin or Jewish'},{ar:'الاعتراف',he:'ההכרה',en:'recognition'},{ar:'المخطط',he:'התכנית',en:'the plan'}],
+  rq:[{ar:'أين لا توجد خدمات بين بلدات النقب الـ16، وما الفجوة؟',he:'איפה אין שירותים ב־16 יישובי הנגב, ומהו הפער?',en:'Where are there no services among the Naqab’s 16 towns, and what is the gap?'},{ar:'أين لا توجد خدمات بين القرى، وما الفجوة؟',he:'איפה אין שירותים בכפרים, ומהו הפער?',en:'Where are there no services among the villages, and what is the gap?'},{ar:'أين لا توجد خدمات بين أحياء سعوة، وما الفجوة؟',he:'איפה אין שירותים בשכונות סעווה, ומהו הפער?',en:'Where are there no services among Sa’wa’s neighbourhoods, and what is the gap?'}],
   q:(x,y,z)=>({ar:`هل هناك فرق في ${x.ar} بين ${y.ar}، وهل يسير مع ${z.ar}؟`,he:`האם יש הבדל ${x.he} בין ${y.he}, והאם הוא הולך יחד עם ${z.he}?`,en:`Is there a gap in ${x.en} between ${y.en}, and does it follow ${z.en}?`}),
-  made:{ar:'كل الأرقام مرتّبة من ملفات الموقع نفسها (scripts/dash12.py، ‏20.12.2026)، بلا مصدر جديد.',he:'כל המספרים סודרו מהקבצים שכבר באתר (scripts/dash12.py, ‏20.12.2026), בלי מקור חדש.',
-        en:'Every number is arranged from files already in the site (scripts/dash12.py, 20.12.2026), with no new source.'},
+  made:{ar:'كل الأرقام مرتّبة من ملفات الموقع نفسها (scripts/dash12.py، ‏26.12.2026)، بلا مصدر جديد.',he:'כל המספרים סודרו מהקבצים שכבר באתר (scripts/dash12.py, ‏26.12.2026), בלי מקור חדש.',
+        en:'Every number is arranged from files already in the site (scripts/dash12.py, 26.12.2026), with no new source.'},
   wait:{ar:'يحمّل…',he:'נטען…',en:'Loading…'}};
 // db: open · dbI: the measure on show · dbF: the cut (0 all, 1 the first group, 2 the second) · dbSort: 0 by the measure, 1 by the people · dbSel: the unit lit · dbWhy: the notes out
 const DBQ=new URLSearchParams(location.search).has('db'), DESK=matchMedia('(hover:hover) and (pointer:fine) and (min-width:560px)'), PH=()=>!DESK.matches;   // ?db opens the page on the dashboard
@@ -953,7 +958,7 @@ function dbOff(){ if(!db) return [0,0]; const e=document.getElementById('dash').
 function dbRender(sel){ const el=document.getElementById('dash'); if(!el) return; if(!db||gm){ if(el.innerHTML) el.innerHTML=''; return; }
   const ob=el.querySelector('.dbb'), top=ob?ob.scrollTop:0, s=D12&&D12.s[lv], I=s&&s.L[ly]||[], ix=Math.min(dbI,Math.max(0,I.length-1)), m=I[ix], G=DB.g[lv];
   let h='';
-  if(lv===1&&m) return dbV(el,s,I,ix,m,top,sel);
+  if(m) return dbV(el,s,I,ix,m,top,sel);
   if(!m) h=`<p class="dq">${T(DB.wait)}</p>`;
   else { const one=dbF?(dbF===1?'a':'b'):null, X=lv===0&&ly===3?DB.Xpk:DB.X[ly];
     h+=`<p class="dq"><bdi>${T(m.q||DB.q(X,DB.Y[lv],DB.Z[lv]))}</bdi></p>`;
@@ -993,31 +998,38 @@ function dbInv(s,m){ const q=m.g.b, mk=i=>`<i class="mk mk${INVMK[i]}"></i>`, us
     us.map(u=>{ const c=m.c[u.k], on=u.k===dbSel;
       return `<button class="dr v b${on?' on':''}" data-u="${u.k}" aria-pressed="${on}"><span class="dun"><bdi>${T(u)}</bdi></span><span class="dnv">`+c.map((n,i)=>`<span>${n?mk(i).repeat(n):'<small dir="ltr">0</small>'}</span>`).join('')+`</span></button>`+
         (on?`<p class="drx"><bdi>${T(s.ppl)}</bdi> <b dir="ltr">${f0(u.s)}</b> · `+m.kn.map((n,i)=>`<bdi>${T(n)}</bdi> <b dir="ltr">${c[i]}</b>`+(i===1&&m.h[u.k]?` <bdi>(${T(m.hs)} ${m.h[u.k]})</bdi>`:'')).join(' · ')+`</p>`:''); }).join(''); }
-// The villages, rebuilt to the course's dashboard (26.12.2026; her «لا نريد مليون ألف نص», and the lecturer's deck «דשבורד מהו ולמה צריך אותו»): one screen read at
-// one glance (slide 02); the main indicators on top, each one clear number against a reference (slide 10, the layout); the map in the centre; the two groups as the
-// key and the filter; a ranking as the chart beside the map (slide 09); one warning light for the exception (slide 03). Two actions: an indicator and a group.
-// The question stays one for the scale. A layer's other measures wait in a row's own line and in the notes.
-const DBX={ar:'الوصول إلى الخدمات',he:'בנגישות לשירותים',en:'access to services'};
-function dbV(el,s,I,ix,m,top,sel){ const dt=el.scrollTop, G=DB.g[lv], inv=m.t==='inv', one=!inv&&dbF?(dbF===1?'a':'b'):null, iv=I.findIndex(q=>q.t==='inv'), W=iv>=0?I[iv]:null,
-    big=q=>q.t==='sum'?[fp(q.g.a.x),fp(q.g.a.p)]:[fv(q,q.g.a),fv(q,q.g.b)], all=[...new Map(LVL[lv].flatMap(k=>s.L[k]||[]).map(q=>[q.id,q])).values()];
-  const hd=`<div class="dh"><p class="dq"><bdi>${T(DB.q(DBX,DB.Y[lv],DB.Z[lv]))}</bdi></p><button class="dx" aria-label="${T(DB.x)}" title="${T(DB.x)}">×</button></div>`+
-    `<div class="dk">`+LVL[lv].map(k=>{ const q=(s.L[k]||[])[0], on=k===ly&&!inv, [x,y]=q?big(q):['—','—'];
-      return `<button class="${on?'on':''}" data-k="${k}" aria-pressed="${on}"><span><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></span><b dir="ltr">${x}</b><small dir="ltr">${y}</small></button>`; }).join('')+`</div>`+
-    (W?`<button class="dw${inv?' on':''}" aria-pressed="${inv}"><b dir="ltr">${W.g.b.all}</b><bdi>${T(W.w)}</bdi></button>`:'')+
+// Every scale in the course's frame (26.12.2026: her «لا نريد مليون ألف نص», the lecturer's deck «דשבורד מהו ולמה צריך אותו», and her research question
+// «سؤال بحثنا هو اين لا يوجد خدمات والفجوة»): one screen read at one glance (slide 02); the main indicators on top, each one clear number against a reference
+// (slide 10): the group read first against the other group, or against its own share of the people for a 'sum'; the map in the centre; the two groups as the
+// key and the filter; a ranking beside the map (slide 09), where the service is least first; one warning light (slide 03, data: s.w). Two actions: a tile and a group.
+// A layer's other measures wait in a row's own line and in the notes.
+const fg=v=>v==null?'—':(v===0?'0':v<1?v.toFixed(1):String(Math.round(v)))+'%';   // a share at a glance: no more precision than the reading needs (Few 2006)
+const HB=q=>q.f==='m'||q.id==='out'||q.id==='pub0';   // the measures where more is worse
+function dbV(el,s,I,ix,m,top,sel){ const dt=el.scrollTop, G=DB.g[lv], inv=m.t==='inv', one=!inv&&dbF?(dbF===1?'a':'b'):null, W=s.w, wk=W?(W.k==null?ly:W.k):-1,
+    wi=W?(s.L[wk]||[]).findIndex(q=>q.id===W.id):-1, won=wi>0&&wk===ly&&dbI===wi, n=LVL[lv].length, pv=(q,v)=>q.f==='pct'?fg(v):fv(q,v),
+    all=[...new Map(LVL[lv].flatMap(k=>s.L[k]||[]).map(q=>[q.id,q])).values()];
+  const tile=k=>{ const q=(s.L[k]||[])[0], on=k===ly&&dbI===0; if(!q) return '';
+      const sum=q.t==='sum', x=sum?fg(q.g.a.x):pv(q,q.g.a), y=sum?`<bdi>${T(s.ppl)}</bdi> <span dir="ltr">${fg(q.g.a.p)}</span>`:`<u></u><span dir="ltr">${pv(q,q.g.b)}</span>`;
+      return `<button class="${on?'on':''}" data-k="${k}" aria-pressed="${on}"><span><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></span><b dir="ltr">${x}</b>`+
+        (q.tu?`<em><bdi>${T(q.tu)}</bdi></em>`:'')+`<small>${y}</small></button>`; };
+  const hd=`<div class="dh"><p class="dq"><bdi>${T(DB.rq[lv])}</bdi></p><button class="dx" aria-label="${T(DB.x)}" title="${T(DB.x)}">×</button></div>`+
+    `<div class="dk n${n}">`+LVL[lv].map(tile).join('')+`</div>`+
+    (wi>=0?`<button class="dw${won?' on':''}" aria-pressed="${won}"><b dir="ltr">${W.v}</b><bdi>${T(W.w)}</bdi></button>`:'')+
     `<div class="dc">`+['a','b'].map((g,i)=>`<button class="${g}${one===g?' on':''}" data-f="${i+1}" aria-pressed="${one===g}"><u></u><bdi>${T(G[i])}</bdi></button>`).join('')+`</div>`;
   let h='';
   if(inv) h+=dbInv(s,m);
-  else { const val=u=>m.v[u.k], us=s.units.filter(u=>!one||u.g===one).sort((a,b)=>((val(b)??-1)-(val(a)??-1))||b.s-a.s), mv=m.f==='pct'?100:Math.max(1e-9,...us.map(u=>val(u)||0));
-    h+=`<p class="dct"><bdi>${T(m.n)}${m.u?' '+T(m.u):''}</bdi></p>`+us.map(u=>{ const v=val(u), on=u.k===dbSel, w=v==null?0:Math.min(1,Math.max(v>0?.015:0,v/mv));
-      return `<button class="dr v ${u.g}${on?' on':''}" data-u="${u.k}" aria-pressed="${on}"><span class="dun"><bdi>${T(u)}</bdi></span><span class="dvv"><i style="width:calc((100% - 46px) * ${w.toFixed(3)})"></i><small dir="ltr">${fv(m,v)}</small></span></button>`+
+  else { const hb=HB(m), val=u=>m.v[u.k], mv=m.f==='pct'?100:Math.max(1e-9,...s.units.map(u=>val(u)||0)),
+      us=s.units.filter(u=>!one||u.g===one).sort((a,b)=>{ const x=val(a), y=val(b); return x==null||y==null?(x==null)-(y==null)||b.s-a.s:(hb?y-x:x-y)||b.s-a.s; });
+    h+=`<p class="dct"><bdi>${won&&W.t?T(W.t):T(m.n)+(m.u?' '+T(m.u):'')}</bdi></p>`+us.map(u=>{ const v=val(u), on=u.k===dbSel, w=v==null?0:Math.min(1,Math.max(v>0?.015:0,v/mv));
+      return `<button class="dr v ${u.g}${on?' on':''}" data-u="${u.k}" aria-pressed="${on}"><span class="dun"><bdi>${T(u)}</bdi></span><span class="dvv"><i style="width:calc((100% - 46px) * ${w.toFixed(3)})"></i><small dir="ltr">${pv(m,v)}</small></span></button>`+
         (on?`<p class="drx"><bdi>${T(s.ppl)}</bdi> <b dir="ltr">${f0(u.s)}</b> · `+I.filter(q=>q.t!=='inv').map(q=>`<bdi>${T(q.n)}</bdi> <b dir="ltr">${fv(q,q.v[u.k])}</b>`).join(' · ')+`</p>`:''); }).join(''); }
   h+=`<p class="dsrc"><bdi>${m.src.map(T).join(' · ')}</bdi> · <button id="dbWhy" aria-expanded="${dbWhy}">${T(S.why)}</button></p>`+
     (dbWhy?`<ul class="dlim">`+all.map(q=>`<li><b><bdi>${T(q.n)}</bdi>:</b> ${q.src.map(T).join(' · ')}. ${q.lim.map(T).join(' ')}</li>`).join('')+`<li>${T(DB.made)}</li></ul>`:'');
   el.classList.add('v2'); el.innerHTML=hd+`<div class="dbb">${h}</div>`; el.scrollTop=dt;
   el.querySelector('.dx').onclick=()=>dbClose();
   el.querySelectorAll('.dk button').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k; if(k!==ly) setLayer(k); else if(dbI){ dbI=0; dbSel=null; dbRender(); dbPaint(); } });
-  { const w=el.querySelector('.dw'); if(w) w.onclick=()=>{ dbI=inv?0:iv; dbSel=null; dbRender(); dbPaint(); }; }
-  el.querySelectorAll('.dc button').forEach(b=>b.onclick=()=>{ const f=+b.dataset.f; dbF=one&&dbF===f?0:f; dbI=0; const u=s.units.find(x=>x.k===dbSel); if(u&&dbF&&u.g!==(dbF===1?'a':'b')) dbSel=null; dbRender(); dbPaint(); });
+  { const w=el.querySelector('.dw'); if(w) w.onclick=()=>{ if(won) dbI=0; else { if(wk!==ly) setLayer(wk); dbI=wi; } dbSel=null; dbRender(); dbPaint(); }; }
+  el.querySelectorAll('.dc button').forEach(b=>b.onclick=()=>{ const f=+b.dataset.f; dbF=one&&dbF===f?0:f; if(inv) dbI=0; const u=s.units.find(x=>x.k===dbSel); if(u&&dbF&&u.g!==(dbF===1?'a':'b')) dbSel=null; dbRender(); dbPaint(); });
   el.querySelectorAll('.dr').forEach(b=>b.onclick=()=>{ const k=b.dataset.u; dbSel=dbSel===k?null:k; dbRender(); dbPaint(); if(dbSel!=null) dbShow(s.units.find(x=>x.k===k)); });
   { const w=el.querySelector('#dbWhy'); if(w) w.onclick=()=>{ dbWhy=!dbWhy; dbRender(); }; }
   const nb=el.querySelector('.dbb'); nb.scrollTop=top; if(sel){ const r=el.querySelector('.dr.on'); if(r) r.scrollIntoView({block:'nearest'}); } }

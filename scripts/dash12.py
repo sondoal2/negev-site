@@ -11,6 +11,9 @@ Nothing is fetched. Everything comes from files already in data/:
   straight-line distances), safety_points.geojson (the team's police stations), sawa_reach.json and sawa_plan.json (Sa'wa).
 The one new calculation is the police: the distance from the centre of every 250 m cell of dash_cells to the nearest of the team's
 15 stations, counted by the cell's buildings (her yes to «كل شي», which held it).
+The second (26.12.2026, her ask «ضيف الخدمات في القرى الي تبع الاعتراف بها لكن مثل سعوة مش عنجد مع كل الخدمات» and her pick
+«شو في جوّا كل قرية»): what stands inside the official limit of each of the 11 recognized villages, counted where it stands, from
+official.geojson, transit_stops.geojson, services_points.geojson, safety_points.geojson and parks_actual.geojson.
 
 Writes data/dash12.json.  Run:  python -I scripts/dash12.py
 """
@@ -122,6 +125,10 @@ SRC = {
     'moi': tri('التقارير المالية المدقّقة للسلطات المحلية 2024، وزارة الداخلية (data.gov.il)', 'הדוחות הכספיים המבוקרים של הרשויות 2024, משרד הפנים (data.gov.il)', 'audited financial reports of the local authorities 2024, Ministry of Interior (data.gov.il)'),
     'xplan': tri('مخططات الأحياء المصدّقة (Xplan، ‏19.11.2026)', 'תכניות השכונות המאושרות (Xplan, ‏19.11.2026)', 'the approved neighbourhood plans (Xplan, 19.11.2026)'),
     'col': tri('تصنيف المباني والأحياء: طبقات زميلة في الفريق (‏18.12.2026)', 'סיווג המבנים והשכונות: שכבות של חברת צוות (‏18.12.2026)', 'buildings and neighbourhoods: a team member’s layers (18.12.2026)'),
+    'lim': tri('حدود القرى المعترف فيها: اللجان المحلية، iplan (gvulot_retzef)', 'גבולות הכפרים המוכרים: הוועדים המקומיים, iplan (gvulot_retzef)', 'the recognized villages’ limits: the local committees, iplan (gvulot_retzef)'),
+    'sch2': tri('المدارس الابتدائية والثانوية: وزارة التربية (data.gov.il)', 'בתי הספר היסודיים והתיכוניים: משרד החינוך (data.gov.il)', 'elementary and high schools: Ministry of Education (data.gov.il)'),
+    'cli': tri('العيادات: OpenStreetMap (‏14.11.2026)', 'המרפאות: OpenStreetMap (‏14.11.2026)', 'clinics: OpenStreetMap (14.11.2026)'),
+    'pol2': tri('محطات الشرطة ونقاطها: حزمة الفريق (‏20.11.2026، 15 محطة و10 نقاط)', 'תחנות המשטרה ונקודותיה: חבילת הצוות (‏20.11.2026, 15 תחנות ו-10 נקודות)', 'police stations and posts: the team’s package (20.11.2026, 15 stations and 10 posts)'),
 }
 LIM = {
     'line': tri('بخط مستقيم، فالطريق الفعلي أطول.', 'בקו אווירי, כך שהדרך בפועל ארוכה יותר.', 'In a straight line, so the real way is longer.'),
@@ -144,6 +151,12 @@ LIM = {
     'vil': tri('القرى: 11 معترف فيها (داخل حدّها) و20 غير معترف فيها باسمها؛ مبنى يأخذ أقرب اسم قرية على بعد 3 كم. خارج القائمة: البيوت حول حدود البلدات والبيوت بلا اسم قرية موثّق.',
                'הכפרים: 11 מוכרים (בתוך גבולם) ו-20 לא מוכרים בשמם; מבנה מקבל את שם הכפר הקרוב עד 3 ק״מ. מחוץ לרשימה: הבתים סביב גבולות העיירות והבתים בלי שם כפר מתועד.',
                'The villages: 11 recognized (inside their limit) and 20 unrecognized by name; a building takes the nearest village name within 3 km. Not listed: the homes around the towns’ limits and the homes with no recorded village name.'),
+    'inv': tri('عدّ من الموقع (‏26.12.2026): ما يقف داخل الحدّ الرسمي للقرية فقط، في مكانه لا حسب اسم البلدة في قائمة الوزارة: مدرسة باسم القرية تقف خارج حدّها ما تنعدّ. الحديقة تنعدّ بمركزها.',
+               'ספירה של האתר (‏26.12.2026): רק מה שעומד בתוך הגבול הרשמי של הכפר, לפי מקומו ולא לפי שם היישוב ברשימת המשרד: בית ספר על שם הכפר שעומד מחוץ לגבולו לא נספר. גן נספר לפי מרכזו.',
+               'The site’s own count (26.12.2026): only what stands inside the village’s official limit, where it stands and not by the locality named in the Ministry’s list: a school under the village’s name that stands outside its limit is not counted. A park counts by its centre.'),
+    'osm2': tri('العيادات والحدائق من OpenStreetMap، وفي القرى قد تكون ناقصة، فصفرها أضعف من صفر المحطات والمدارس.',
+                'המרפאות והגנים מ-OpenStreetMap, ובכפרים ייתכן שהם חסרים, ולכן האפס שלהם חלש מהאפס של התחנות ובתי הספר.',
+                'Clinics and parks come from OpenStreetMap and may be missing in the villages, so their zero is weaker than that of the stops and schools.'),
 }
 
 
@@ -353,14 +366,62 @@ SAWA = {
         ind_('open', tri('قطع مساحة مفتوحة على الورق', 'מגרשי שצ״פ על הנייר', 'open-space plots, on paper'), 'sum', 'int', PLV('open'),
              prop(swu, {k: (pl[k]['open'] or 0) for k in UK}), ['xplan', 'col'], ['plot', 'sawa'], x=tri('القطع', 'המגרשים', 'plots'))],
 }
+# ================================================================= the villages: what stands inside each recognized village's limit (26.12.2026)
+# Her ask: «ضيف الخدمات في القرى الي تبع الاعتراف بها لكن مثل سعوة مش عنجد مع كل الخدمات», and her pick «شو في جوّا كل قرية»: the stops,
+# schools, clinics, police and parks that stand inside the official limit of each of the 11, counted where they stand. One more measure in every
+# layer of the villages; the page draws it as one row a village, every one of them in its own mark, and a 0 where there is none.
+LIMV = {f['properties']['en']: f['geometry'] for f in J('official.geojson')['features'] if f['properties']['k'] == 'v'}
+
+
+def in_lim(pt, g, bb):
+    if not (bb[0] <= pt[0] <= bb[2] and bb[1] <= pt[1] <= bb[3]):
+        return False
+    return any(inside(pt, p[0]) and not any(inside(pt, h) for h in p[1:]) for p in (g['coordinates'] if g['type'] == 'MultiPolygon' else [g['coordinates']]))
+
+
+def ring_mid(r):   # the centre of a park: the area centroid of its outer ring
+    a = cx = cy = 0.0
+    for i in range(len(r) - 1):
+        k = r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]
+        a, cx, cy = a + k, cx + (r[i][0] + r[i + 1][0]) * k, cy + (r[i][1] + r[i + 1][1]) * k
+    return (cx / (3 * a), cy / (3 * a)) if abs(a) > 1e-14 else (sum(q[0] for q in r) / len(r), sum(q[1] for q in r) / len(r))
+
+
+PT = lambda f: [(x['geometry']['coordinates'], x['properties']) for x in J(f)['features']]
+i_stop, i_svc, i_saf = PT('transit_stops.geojson'), PT('services_points.geojson'), PT('safety_points.geojson')
+i_park = [ring_mid(x['geometry']['coordinates'][0] if x['geometry']['type'] == 'Polygon' else x['geometry']['coordinates'][0][0]) for x in J('parks_actual.geojson')['features']]
+inv_c, inv_h = {}, {}
+for u in vlu:
+    if u['g'] == 'b':
+        g = LIMV[u['m']['en']]
+        xy = [q for p in (g['coordinates'] if g['type'] == 'MultiPolygon' else [g['coordinates']]) for q in p[0]]
+        bb = (min(q[0] for q in xy), min(q[1] for q in xy), max(q[0] for q in xy), max(q[1] for q in xy))
+        sv = [p for c, p in i_svc if in_lim(c, g, bb)]
+        inv_c[u['k']] = [sum(1 for c, p in i_stop if in_lim(c, g, bb)), sum(1 for p in sv if p['k'] in ('e', 'h')), sum(1 for p in sv if p['k'] == 'c'),
+                         sum(1 for c, p in i_saf if p['k'] in ('st', 'pt') and in_lim(c, g, bb)), sum(1 for c in i_park if in_lim(c, g, bb))]
+        inv_h[u['k']] = sum(1 for p in sv if p['k'] == 'h')
+assert len(inv_c) == 11, len(inv_c)
+INV = {'id': 'inv', 't': 'inv', 'f': 'int',
+       'n': tri('الخدمات داخل حدّ القرية', 'השירותים בתוך גבול הכפר', 'the services inside the village’s limit'),
+       'q': tri('هل في القرى المعترف فيها كل الخدمات؟', 'האם יש בכפרים המוכרים את כל השירותים?', 'Do the recognized villages have all the services?'),
+       'k': ['bus', 'sch', 'cli', 'pol', 'park'],
+       'kn': [tri('محطات', 'תחנות', 'stops'), tri('مدارس', 'בתי ספר', 'schools'), tri('عيادات', 'מרפאות', 'clinics'), tri('شرطة', 'משטרה', 'police'), tri('حدائق', 'גנים', 'parks')],
+       'all': tri('القرى التي فيها الخدمات الخمس كلها', 'הכפרים שיש בהם את כל חמשת השירותים', 'villages with all five services'), 'of': tri('من', 'מתוך', 'of'),
+       'has': tri('قرى فيها:', 'כפרים שיש בהם:', 'villages with:'), 'hs': tri('منها ثانوية', 'מהם תיכון', 'high schools among them'),
+       'v': {k: sum(1 for n in c if n) for k, c in inv_c.items()}, 'c': inv_c, 'h': inv_h,
+       'g': {'b': {'all': sum(1 for c in inv_c.values() if all(c)), 'n': len(inv_c), 'has': [sum(1 for c in inv_c.values() if c[i]) for i in range(5)]}},
+       'src': [SRC[x] for x in ('lim', 'gtfs', 'sch2', 'cli', 'pol2', 'osm')], 'lim': [LIM[x] for x in ('inv', 'stop', 'osm2')]}
+for L_ in VIL.values():
+    L_.append(INV)
+
 # the neighbourhoods drawn for the map (to light the one chosen), and every building's unit, in the order of sawa_reach.json
 hood_geo = [{'i': h['i'], 'p': [[[[round(x, 5), round(y, 5)] for x, y in ring] for ring in poly] for poly in h['polys']]} for h in HOODS]
 CODE = {k: chr(97 + i) for i, k in enumerate(UK)}   # a, b, c ... one letter per unit
 bu_s = ''.join(CODE[b] if b in CODE else '-' for b in bu)
 
 out = {
-    'date': '2026-12-20',
-    'note': 'The twelve dashboards (exercise 2). scripts/dash12.py arranges them from files already in data/; the one new count is the police distance (see the script).',
+    'date': '2026-12-26',
+    'note': 'The twelve dashboards (exercise 2). scripts/dash12.py arranges them from files already in data/; the new counts are the police distance (20.12) and what stands inside the 11 recognized limits (26.12; see the script).',
     's': [
         {'ppl': tri('السكان', 'תושבים', 'residents'), 'units': nqu, 'L': NAQ},
         {'ppl': tri('المباني', 'מבנים', 'buildings'), 'units': vlu, 'L': VIL},
@@ -376,6 +437,7 @@ print('police B group (team: 34.7% within 2 km, median 2872 m):', pol_group([nli
 print('police V_u (team unrecognized):', J('safety_stats.json')['groups']['unrecognized'].get('station_pct_le2km'), J('safety_stats.json')['groups']['unrecognized'].get('station_median_m'),
       '| mine, 20 named:', pol_group([u['k'] for u in vlu if u['g'] == 'a']))
 print('villages', len(vlu), 'recognized', sum(u['g'] == 'b' for u in vlu))
+print('inside the 11 limits [stops, schools, clinics, police, parks]:', {u['ar']: inv_c[u['k']] for u in vlu if u['g'] == 'b'}, '| high schools', inv_h, '| group', INV['g']['b'])
 print('sawa units', [(u['k'], u['ar'], u['s']) for u in swu], '| in other plans', n_in, '| outside', len(outs))
 print('sawa plots per unit', pl)
 print('sawa bus within 400 (page: 24.6% of all):', round(100 * sum(1 for x in sr['d'] if x[0] < 400) / len(sr['d']), 1))

@@ -118,8 +118,8 @@ html[dir=ltr] #menu{direction:ltr}
 #key u{flex:0 0 auto;width:8px;height:8px;margin:0 3px;background:var(--sand)} #key u.d{width:6px;height:6px;margin:0 4px;border-radius:50%;background:var(--bone)} #key u.a{background:var(--sand)} #key u.b{background:var(--bone);opacity:.4}
 #key p.g{display:none} #key p.g.in{display:flex} #key.t p:not(.g):not(:first-child){display:none}   /* the direct trips: the dot and the two colours of the towns, nothing else */
 /* the way into the names tool, above the scale bar: a plus and its words, with no edge, like the key */
-#nmAdd,#nmMap{display:flex;align-items:center;gap:6px;padding:5px 0;color:var(--bone);font-family:var(--font);font-size:var(--t3);font-weight:600;line-height:1.2;text-decoration:none;text-shadow:0 0 3px var(--ink),0 0 6px var(--ink);transition:color .3s}
-#nmAdd:hover,#nmMap:hover{color:var(--sand)} #nmAdd:focus-visible,#nmMap:focus-visible{outline:1px solid var(--bone);outline-offset:2px} #nmAdd svg{flex:0 0 auto;width:12px;height:12px} #nmAdd path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round} #nmMap{padding-inline-start:18px}
+#nmAdd,#nmMap,#nmRoads{display:flex;align-items:center;gap:6px;padding:5px 0;color:var(--bone);font-family:var(--font);font-size:var(--t3);font-weight:600;line-height:1.2;text-decoration:none;text-shadow:0 0 3px var(--ink),0 0 6px var(--ink);transition:color .3s}
+#nmAdd:hover,#nmMap:hover{color:var(--sand)} #nmRoads{color:var(--sand)} #nmRoads:hover{color:var(--bone)} #nmAdd:focus-visible,#nmMap:focus-visible,#nmRoads:focus-visible{outline:1px solid var(--bone);outline-offset:2px} #nmAdd svg{flex:0 0 auto;width:12px;height:12px} #nmAdd path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round} #nmMap,#nmRoads{padding-inline-start:18px}
 .maplibregl-ctrl-scale{background:rgba(0,0,0,.65)!important;color:var(--bone)!important;border-color:var(--bone)!important;font-family:"Jost",sans-serif;font-size:var(--t1)}
 .maplibregl-popup-content{background:rgba(13,13,13,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--bone);border-radius:0;border-top:1px solid rgba(233,230,223,.3);padding:0;font-family:var(--font);box-shadow:none}
 .maplibregl-popup-tip{display:none}
@@ -152,7 +152,7 @@ dialog.wide{max-width:1040px} dialog.wide .in{max-height:86vh}
 .gx{flex:0 0 auto;width:36px;height:36px;font-size:var(--t5);line-height:1;color:var(--bone);transition:color .3s} .gx:hover{color:var(--sand)}
 .gt{display:flex;flex-direction:column;gap:3px;padding-top:7px;text-shadow:0 0 3px var(--ink),0 0 6px var(--ink)}
 .gt small{font-size:var(--t1);font-weight:600;color:var(--concrete)} .gt b{font-size:var(--t4);font-weight:700;line-height:1.25}
-body.gm #base,body.gm #nmAdd,body.gm #nmMap{display:none}
+body.gm #base,body.gm #nmAdd,body.gm #nmMap,body.gm #nmRoads{display:none}
 #key i.a{border-top-color:var(--sand)} #key.s p{opacity:1}
 #key u.n{width:11px;height:11px;margin:0 1.5px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 70%)} #key i.r{border-top:1.2px solid #a8997f}
 /* The dashboards (course exercise 2, 27.12.2026). Her decision, 20.12.2026: every scale and every layer has one, twelve in all, in one frame, so the eye learns it once:
@@ -245,7 +245,7 @@ body.db.ph #key{bottom:calc(var(--dbh) + 8px)} body.db.ph .maplibregl-ctrl-botto
    The names on the map grow by the same step in the script (BIG). A length in vw or vh inside a grown corner grows too, hence the division. */
 :root{--big:1}
 @media (hover:hover) and (pointer:fine) and (min-width:560px){ :root{--big:1.4}
-  #slips,#base,#key,#cap,#nmAdd,#nmMap,.maplibregl-popup-content{zoom:var(--big)}
+  #slips,#base,#key,#cap,#nmAdd,#nmMap,#nmRoads,.maplibregl-popup-content{zoom:var(--big)}
   #menu{width:min(430px,calc(100vw / var(--big)))}
   .maplibregl-ctrl-scale{font-size:calc(var(--t1)*var(--big))}
   dialog{--t1:15px;--t2:17px;--t3:20px;--t4:24px} }
@@ -273,6 +273,7 @@ const S={
  base:{ar:'الأرضية',he:'מפת הבסיס',en:'Base map'}, bs:{dim:{ar:'تعتيم خارج النقب',he:'עמעום מחוץ לנגב',en:'Dim outside the Naqab'},hill:{ar:'التضاريس',he:'טופוגרפיה',en:'Terrain'},wadi:{ar:'الوديان',he:'ואדיות',en:'Wadis'},
      sat:{ar:'تصوير جوي',he:'תצלום אוויר',en:'Aerial photo'},color:{ar:'بالألوان',he:'בצבע',en:'In colour'},old:{ar:'الخريطة البريطانية',he:'המפה הבריטית',en:'British map (1940s)'}}, gif:{ar:'الخرائط المتحركة',he:'המפות המונפשות',en:'the animated maps'},
  add:{ar:'أضف اسم مكان',he:'הוספת שם מקום',en:'Add a place name'},
+ roads:{ar:'الطرق',he:'הדרכים',en:'Roads'},
  fs:{ar:'ملء الشاشة',he:'מסך מלא',en:'Full screen'}, fsx:{ar:'الخروج من ملء الشاشة',he:'יציאה ממסך מלא',en:'Exit full screen'},
  // the key at the foot of the map (the line, the stitch), and the word on the strip at the end of the thread
  key:[{ar:'حدّ بلدة معترف فيها',he:'גבול יישוב מוכר',en:'limit of a recognized locality'},{ar:'مبنى خارج كل حدّ',he:'מבנים מחוץ לכל גבול',en:'buildings outside every limit'}],
@@ -533,7 +534,7 @@ function paintKey(){ const el=document.getElementById('key');
   ka.lastChild.textContent=T(lv===1?S.vk[0]:S.key[0]); kn.classList.toggle('in',vs); kr.classList.toggle('in',vs); }   // the villages: the line is a recognized village, and the light and the dirt roads join the key
 function render(){
   document.documentElement.lang=L; document.documentElement.dir=L==='en'?'ltr':'rtl';
-  renderBase(); paintKey(); { const a=document.getElementById('nmAdd'); if(a) a.lastElementChild.textContent=T(S.add); }
+  renderBase(); paintKey(); { const a=document.getElementById('nmAdd'); if(a) a.lastElementChild.textContent=T(S.add); } { const r=document.getElementById('nmRoads'); if(r) r.textContent=T(S.roads); }
   if(gm){ slips.className='gm';   // playing: a cross, the scale, and the name of what is on show
     slips.innerHTML=`<button class="gx" id="gmX" aria-label="${T(GM.x)}" title="${T(GM.x)}">×</button><div class="gt"><small><bdi>${T(S.lv[lv])}${lv===2?' · '+T(GM.head):''}</bdi></small><b><bdi>${T(lv===2?GM.t[gs]:S.ly[0])}</bdi></b></div>`;
     document.getElementById('gmX').onclick=gmStop; return; }
@@ -665,6 +666,9 @@ async function init(){
     a.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg><span></span>'; a.lastElementChild.textContent=T(S.add); return a; }, onRemove(){ this.el.remove(); }},'bottom-right');
   // the way into the roads page (mapping.html, a temporary page where she corrects the first pass of a village's dirt roads), above the names tool
   map.addControl({onAdd(){ const a=this.el=document.createElement('a'); a.id='nmMap'; a.className='maplibregl-ctrl'; a.href='mapping.html'; a.textContent='MAPPING'; return a; }, onRemove(){ this.el.remove(); }},'bottom-right');
+  // the way into the villages' roads (roads_arcgis.html: the tool's reading of the aerial photo, drawn by ArcGIS, whose terms keep
+  // what is derived from Esri's photo inside ArcGIS; her words «وين الطرق؟» and «بس لكل القرى قلنا», 26.12.2026), above MAPPING
+  map.addControl({onAdd(){ const a=this.el=document.createElement('a'); a.id='nmRoads'; a.className='maplibregl-ctrl'; a.href='roads_arcgis.html'; a.textContent=T(S.roads); return a; }, onRemove(){ this.el.remove(); }},'bottom-right');
   const get=f=>fetch('data/'+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
   const [meta,names,off,pts,nafa]=await Promise.all([get('b1945_meta.json'),get('b1945.geojson'),get('official.geojson'),get('offmap_pts.json'),get('negev_nafa.geojson')]);
   META=meta; render();

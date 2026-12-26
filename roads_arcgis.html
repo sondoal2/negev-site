@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0d">
+<meta name="robots" content="noindex,nofollow">
+<title>طرق القرى · OFF—MAP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700;800&family=Alexandria:wght@400;600;800&family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://js.arcgis.com/4.33/esri/themes/dark/main.css">
+<style>
+/* OFF—MAP, the villages' roads (25.12.2026 for Sa'wa, 26.12.2026 for all the villages: «بس لكل القرى قلنا»).
+   Her words: «بس على موقعنا نرفعهن كخطوط وسماكة خط». The roads the tool read from the aerial photograph may be shown
+   only inside ArcGIS (Esri's terms for what is derived from its imagery; the source is in the village-roads skill).
+   So this page sets a map of ArcGIS into the site's own ground: the lines stay a layer in her ArcGIS Online account,
+   drawn from there each time, public under a name that says nothing (her wish: «عادي خليها عامة بس سميها اسم غريب»).
+   Orange = no open map has the road (OpenStreetMap or Microsoft Road Detections within 15 m): the gap she asked to see.
+   The thickness of a line is the width of the tool's mark around it, not a measured width of the road. */
+:root{--ink:#0d0d0d;--concrete:#8a8a86;--bone:#e9e6df;--sand:#f76225;--dim:#c9c7c1;--known:#918f8b;
+  --sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+html{font-size:16px}
+/* a computer: one step larger, by the kind of device and not by the width (phone sizes were too small on her laptop) */
+@media (hover:hover) and (pointer:fine) and (min-width:560px){ html{font-size:19px} }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ink);color:var(--bone);
+  font-family:"Alexandria","Jost",system-ui,sans-serif;line-height:1.45;-webkit-text-size-adjust:100%}
+html[lang="he"] body{font-family:"Heebo","Jost",system-ui,sans-serif}
+html[lang="en"] body{font-family:"Jost",system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+#map{position:fixed;inset:0;background:var(--ink)}
+/* words sit on the map itself, held by a shadow in the ground's colour: no boxes */
+.sh{text-shadow:0 0 .3em var(--ink),0 0 .6em var(--ink),0 0 1em var(--ink),0 0 1.4em var(--ink)}
+#top{position:fixed;z-index:20;top:calc(12px + var(--st));inset-inline-start:14px;max-width:calc(100% - 6.5rem);pointer-events:none}
+#top b{display:block;font-size:1.05rem;font-weight:800;line-height:1.25}
+#top span{display:block;font-size:.72rem;color:var(--dim)}
+#photo{position:fixed;z-index:20;top:calc(8px + var(--st));inset-inline-end:14px;min-width:2.75rem;min-height:2.75rem;font-size:.8rem;font-weight:600;color:var(--dim)}
+#photo.on{color:var(--sand)}
+#key{position:fixed;z-index:20;inset-inline:14px;bottom:calc(24px + var(--sb));font-size:.7rem;color:var(--dim);pointer-events:none}
+#key .row{display:flex;align-items:center;gap:.55rem;margin-bottom:.32rem}
+#key .row i{display:block;flex:0 0 1.9rem;height:3px;border-radius:2px}
+#key .row strong{font-size:.95rem;font-weight:800;color:var(--bone);min-width:2.6rem}
+#key .gap i{background:var(--sand)} #key .gap strong{color:var(--sand)}
+#key .known i{background:var(--known)}
+#key .row:empty{display:none}
+#key .bars{display:flex;align-items:center;gap:.5rem;margin-top:.15rem}
+#key .bars i{display:block;width:1.9rem;background:var(--dim);border-radius:2px}
+#say{position:fixed;z-index:30;inset-inline:14px;top:46%;text-align:center;font-size:.85rem;color:var(--bone)}
+#say:empty{display:none}
+#say button{color:var(--sand);font-weight:700;margin-inline-start:.6rem;min-height:2.75rem}
+/* ArcGIS's own strip of credits stays (its terms ask for it): quiet, in the site's face */
+.esri-attribution{background:transparent!important;color:var(--concrete)!important;font-family:"Jost",sans-serif!important;font-size:.6rem!important}
+.esri-view-surface:focus::after,.esri-view .esri-view-surface--inset-outline:focus::after{outline:none!important}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="top" class="sh"><b id="ttl"></b><span id="sub"></span></div>
+<button id="photo" class="sh" type="button" aria-pressed="false"></button>
+<div id="key" class="sh">
+  <div class="row gap" id="kgap"></div>
+  <div class="row known" id="kknown"></div>
+  <div class="bars"><i style="height:1px"></i><i style="height:2px"></i><i style="height:4px"></i><span id="kthick"></span></div>
+</div>
+<div id="say" class="sh" role="status"></div>
+<script src="https://js.arcgis.com/4.33/"></script>
+<script>
+(function () {
+  "use strict";
+  // The layers' ids in her ArcGIS Online account. An id is an address, not a key: a private layer still asks for her sign-in.
+  var ITEM = "";                                    // all the villages, read 26.12.2026 (filled in once it is up)
+  var SAWA = "accdbf5e9bf543fb9ad6f1c1125e7708";    // Sa'wa alone, read 25.12.2026, public under a name that says nothing
+  // the ground of the villages (lon/lat), shown until the layer itself opens
+  var FRAME = ITEM ? [34.68, 31.0, 35.16, 31.38] : [34.94419, 31.23744, 34.99964, 31.26840];
+
+  // the language the main map was left in (the site keeps it in this browser)
+  var L = "ar";
+  try { var s = localStorage.getItem("offmap-lang"); if (["ar", "he", "en"].indexOf(s) >= 0) L = s; } catch (e) {}
+  var W = {
+    ttl:   { ar: "طرق القرى", he: "הדרכים בכפרים", en: "The villages' roads" },
+    sawa:  { ar: "سعوة", he: "סעווה", en: "Sa'wa" },
+    sub:   { ar: "كما قرأتها الأداة من الصورة الجوية", he: "כפי שהכלי קרא אותן מהתצלום האווירי", en: "as the tool read them from the aerial photo" },
+    vil:   { ar: "قرية", he: "כפרים", en: "villages" },
+    km:    { ar: "كم", he: "ק״מ", en: "km" },
+    gap:   { ar: "لا تظهر في أي خريطة مفتوحة", he: "לא מופיעות באף מפה פתוחה", en: "on no open map" },
+    known: { ar: "في OpenStreetMap أو عند مايكروسوفت", he: "ב־OpenStreetMap או אצל מיקרוסופט", en: "on OpenStreetMap or Microsoft's" },
+    thick: { ar: "السماكة = عرض علامة الأداة، لا عرض الطريق", he: "העובי = רוחב הסימון של הכלי, לא רוחב הדרך", en: "thickness = width of the tool's mark, not of the road" },
+    photo: { ar: "صورة", he: "תצלום", en: "Photo" },
+    nolib: { ar: "مكتبة خرائط ArcGIS لم تصل من هذا الخط.", he: "ספריית המפות של ArcGIS לא הגיעה בקו הזה.", en: "ArcGIS's map library did not arrive on this line." },
+    again: { ar: "مرة أخرى", he: "שוב", en: "Again" },
+    priv:  { ar: "الطبقة خاصة: تُفتح بحسابك في ArcGIS.", he: "השכבה פרטית: נפתחת בחשבון ArcGIS שלך.", en: "The layer is private: it opens with your ArcGIS account." },
+    enter: { ar: "دخول", he: "כניסה", en: "Sign in" },
+    nomap: { ar: "الخريطة لم تفتح.", he: "המפה לא נפתחה.", en: "The map did not open." }
+  };
+  function t(k) { return W[k][L]; }
+  document.documentElement.lang = L;
+  document.documentElement.dir = L === "en" ? "ltr" : "rtl";
+  document.title = (ITEM ? t("ttl") : t("sawa")) + " · OFF—MAP";
+  document.getElementById("ttl").textContent = ITEM ? t("ttl") : t("sawa");
+  document.getElementById("sub").textContent = t("sub");
+  document.getElementById("kthick").textContent = t("thick");
+  var say = document.getElementById("say"), photo = document.getElementById("photo");
+  photo.textContent = t("photo");
+  function tell(text, word, act) {
+    say.textContent = text || "";
+    if (word) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = word; b.onclick = act;
+      say.appendChild(b);
+    }
+  }
+  function num(x, d) { return Number(x).toLocaleString(L === "en" ? "en" : L === "he" ? "he" : "ar", { maximumFractionDigits: d || 0 }); }
+  if (typeof window.require !== "function") { tell(t("nolib"), t("again"), function () { location.reload(); }); return; }
+
+  window.require(["esri/Map", "esri/views/MapView", "esri/layers/FeatureLayer", "esri/geometry/Extent",
+                  "esri/geometry/support/webMercatorUtils", "esri/intl"],
+  function (Map, MapView, FeatureLayer, Extent, mercator, intl) {
+    intl.setLocale(L);
+    var map = new Map({ basemap: null });
+    var frame = mercator.geographicToWebMercator(new Extent({
+      xmin: FRAME[0], ymin: FRAME[1], xmax: FRAME[2], ymax: FRAME[3], spatialReference: { wkid: 4326 } }));
+    var view = new MapView({
+      container: "map", map: map, spatialReference: { wkid: 102100 }, extent: frame,
+      background: { color: [13, 13, 13, 1] },
+      constraints: { rotationEnabled: false, snapToZoom: false, minScale: 600000, maxScale: 1200 },
+      padding: { top: 56, bottom: 64 }, popupEnabled: false, ui: { components: ["attribution"] }
+    });
+    window.offmapRoads = { view: view, map: map };   // for checking the page, nothing else reads it
+
+    // the width of the tool's mark, in three classes of equal length (0 = not measured), thinner as the map draws back,
+    // so that the whole Naqab does not run into one mass and a street still reads at the scale of the homes
+    function byWidth(color) {
+      return { type: "simple", symbol: { type: "simple-line", color: color, width: 1, cap: "round", join: "round" },
+        visualVariables: [{ type: "size", field: "w_class", minDataValue: 1, maxDataValue: 3,
+          minSize: { type: "size", valueExpression: "$view.scale",
+                     stops: [{ value: 3000, size: 1.1 }, { value: 30000, size: 0.5 }, { value: 250000, size: 0.25 }] },
+          maxSize: { type: "size", valueExpression: "$view.scale",
+                     stops: [{ value: 3000, size: 4.5 }, { value: 30000, size: 1.8 }, { value: 250000, size: 0.8 }] } }] };
+    }
+    function open() {
+      tell("");   // ArcGIS's own sign-in window is the only thing to see while the layer opens
+      var id = ITEM || SAWA;
+      var probe = new FeatureLayer({ portalItem: { id: id }, popupEnabled: false });
+      probe.load().then(function () {
+        map.layers.removeAll();
+        var split = probe.fields.some(function (f) { return f.name === "onmap"; });
+        if (!split) {                       // Sa'wa's layer of 25.12: one colour
+          probe.renderer = byWidth([247, 98, 37, 1]);
+          map.add(probe);
+        } else {                            // the roads a map has, under the roads no map has
+          map.add(new FeatureLayer({ portalItem: { id: id }, popupEnabled: false, definitionExpression: "onmap = 1",
+                                     renderer: byWidth([145, 143, 139, 0.95]) }));
+          map.add(new FeatureLayer({ portalItem: { id: id }, popupEnabled: false, definitionExpression: "onmap = 0",
+                                     renderer: byWidth([247, 98, 37, 1]) }));
+          var hasKm = probe.fields.some(function (f) { return f.name === "km"; });
+          if (hasKm) {
+            probe.queryFeatures({ where: "1=1", groupByFieldsForStatistics: ["onmap"],
+              outStatistics: [{ statisticType: "sum", onStatisticField: "km", outStatisticFieldName: "k" }] })
+            .then(function (r) {
+              var k = { 0: 0, 1: 0 };
+              r.features.forEach(function (f) { k[f.attributes.onmap] = f.attributes.k || 0; });
+              var all = k[0] + k[1];
+              if (!all) return;
+              document.getElementById("kgap").innerHTML = "<i></i><strong></strong><span></span>";
+              document.getElementById("kgap").children[1].textContent = num(100 * k[0] / all) + "%";
+              document.getElementById("kgap").children[2].textContent = t("gap");
+              document.getElementById("kknown").innerHTML = "<i></i><strong></strong><span></span>";
+              document.getElementById("kknown").children[1].textContent = num(100 * k[1] / all) + "%";
+              document.getElementById("kknown").children[2].textContent = t("known");
+              document.getElementById("sub").textContent = "31 " + t("vil") + " · " + num(all) + " " + t("km") + " · " + t("sub");
+            }).catch(function () {});
+          }
+        }
+        if (probe.fullExtent) { view.goTo(probe.fullExtent.clone().expand(1.04), { animate: false }).catch(function () {}); }
+      }).catch(function () {
+        tell(t("priv"), t("enter"), open);
+      });
+    }
+    // the photograph under the lines, to hold a line's thickness against the ground itself
+    photo.onclick = function () {
+      var on = photo.getAttribute("aria-pressed") !== "true";
+      photo.setAttribute("aria-pressed", on ? "true" : "false");
+      photo.classList.toggle("on", on);
+      map.basemap = on ? "satellite" : null;
+    };
+    view.when(open, function () { tell(t("nomap")); });
+  });
+})();
+</script>
+</body>
+</html>

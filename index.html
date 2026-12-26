@@ -186,8 +186,10 @@ body.db #dash{display:flex}
 #dash .dr{min-height:19px;padding:1px 0;color:var(--bone)} #dash .dr.a{color:var(--sand)}
 #dash .dpp{display:flex;justify-content:flex-end} #dash .dpp i{display:block;height:5px;background:currentColor;opacity:.3}
 #dash .dun{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;font-size:var(--t1);color:#c9c7c1} #dash .dr:hover .dun{color:var(--bone)}
-#dash .dvv{display:flex;align-items:center;gap:5px;min-width:0} #dash .dvv i{flex:0 0 auto;display:block;height:8px;background:currentColor} #dash .dr.b .dvv i{opacity:.75}
-#dash .dvv small{font-family:"Jost",sans-serif;font-size:10px;color:#c9c7c1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#dash .dvv{display:flex;align-items:center;gap:6px;min-width:0} #dash .dvv .tr{flex:1 1 auto;display:block;min-width:0;height:8px;border-start-end-radius:4px;border-end-end-radius:4px}
+#dash .dr.a .tr.w{background:rgba(247,98,37,.16)} #dash .dr.b .tr.w{background:rgba(233,230,223,.08)}   /* the whole (100%, or the largest value of the scale): an empty track is a service that is not there */
+#dash .dvv i{display:block;height:100%;background:currentColor;border-start-end-radius:4px;border-end-end-radius:4px} #dash .dvv i.nz{min-width:2px} #dash .dr.b .dvv i{opacity:.6}
+#dash .dvv small{flex:0 0 auto;min-width:30px;text-align:end;font-family:"Jost",sans-serif;font-size:10px;color:#c9c7c1;font-variant-numeric:tabular-nums;white-space:nowrap}
 #dash .dr.on{background:rgba(233,230,223,.07)} #dash .dr.on .dun{color:var(--bone);font-weight:700}
 #dash .drx{margin:0 0 6px;padding:2px 6px 4px;background:rgba(233,230,223,.07);font-size:var(--t1);line-height:1.6;text-align:center}
 #dash .dsrc{margin:10px 0 0;font-size:var(--t1);line-height:1.5;color:var(--concrete)} #dash .dsrc button{color:var(--sand);font-weight:600}
@@ -202,13 +204,19 @@ body.db #dash{display:flex}
 #dash .dh .dq{flex:1 1 auto;margin:0;padding-block:8px 4px;padding-inline:12px 4px}
 #dash .dk{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 8px;padding:0 12px 4px}
 #dash .dk button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:4px 0;color:var(--concrete)}
-#dash .dk span{display:flex;align-items:center;gap:5px;max-width:100%;overflow:hidden;white-space:nowrap;font-size:var(--t1)}
-#dash .dk b{font-size:var(--t4);line-height:1.15;color:var(--sand)} #dash .dk small{display:flex;align-items:center;gap:4px;white-space:nowrap;font-family:"Jost",sans-serif;font-size:var(--t1);color:#c9c7c1;font-variant-numeric:tabular-nums}
+#dash .dk .dkl{display:flex;align-items:center;gap:5px;max-width:100%;overflow:hidden;white-space:nowrap;font-size:var(--t1)}
+#dash .dk{--chh:44px}   /* the height of 100% in every tile: one scale for the whole row */
+#dash .dkc{display:flex;align-items:flex-end;gap:6px;height:calc(var(--chh) + 15px);margin:2px 0 3px;border-bottom:1px solid var(--line)}
+#dash .dkc .cl{flex:0 0 22px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+#dash .dkc small{font-family:"Jost",sans-serif;font-size:10px;line-height:13px;color:#c9c7c1;white-space:nowrap} #dash .dkc .a small{font-size:var(--t2);font-weight:600;color:var(--bone)}
+#dash .dkc i{display:block;width:100%;margin-top:2px;border-radius:4px 4px 0 0} #dash .dkc .a i{background:var(--sand)} #dash .dkc .b i{background:var(--bone);opacity:.6} #dash .dkc i.nz{min-height:2px}
+#dash .dkc i.rl{box-sizing:border-box;border-radius:0;border-top:1.5px dashed #c9c7c1}   /* the level the column would reach with its share of the people */
+#dash .dkc.t{height:auto;gap:8px;border:0}
+#dash .dk .rk{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:10px;color:#c9c7c1} #dash .dk .rk i{flex:0 0 auto;width:12px;border-top:1.5px dashed #c9c7c1}
 #dash .dk.n3{grid-template-columns:repeat(3,minmax(0,1fr))} #dash .dk.n5{grid-template-columns:repeat(5,minmax(0,1fr));gap:0 5px}
-#dash .dk.n5{padding-inline:10px} #dash .dk.n5 span .mk{display:none} #dash .dk.n5 em{-webkit-line-clamp:3}   /* five tiles in one row: the layer's word without its mark, and room for a longer unit */
+#dash .dk.n5{padding-inline:10px} #dash .dk.n5 .dkl .mk{display:none} #dash .dk.n5 em{-webkit-line-clamp:3}   /* five tiles in one row: the layer's word without its mark, and room for a longer unit */
 #dash .dk em{font-style:normal;font-size:10px;line-height:1.25;color:var(--concrete);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#dash .dk small u{flex:0 0 auto;width:7px;height:7px;background:var(--bone);opacity:.6}
-#dash .dk button.on span{color:var(--bone);font-weight:600}
+#dash .dk button.on .dkl{color:var(--bone);font-weight:600}
 #dash .dw{flex:0 0 auto;display:flex;align-items:baseline;gap:8px;margin:0 12px 2px;padding:3px 0;font-size:var(--t2);color:#c9c7c1}
 #dash .dw b{font-size:var(--t4);color:var(--sand)} #dash .dw:hover,#dash .dw.on{color:var(--bone)} #dash .dw.on{font-weight:600}
 #dash .dc{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:0 14px;padding:0 12px 2px;font-size:var(--t1)}
@@ -1008,10 +1016,17 @@ const HB=q=>q.f==='m'||q.id==='out'||q.id==='pub0';   // the measures where more
 function dbV(el,s,I,ix,m,top,sel){ const dt=el.scrollTop, G=DB.g[lv], inv=m.t==='inv', one=!inv&&dbF?(dbF===1?'a':'b'):null, W=s.w, wk=W?(W.k==null?ly:W.k):-1,
     wi=W?(s.L[wk]||[]).findIndex(q=>q.id===W.id):-1, won=wi>0&&wk===ly&&dbI===wi, n=LVL[lv].length, pv=(q,v)=>q.f==='pct'?fg(v):fv(q,v),
     all=[...new Map(LVL[lv].flatMap(k=>s.L[k]||[]).map(q=>[q.id,q])).values()];
+  // Charts, her word 26.12.2026 («انا بالعادة اشوف الداشبورد يكون رسوم بيانية»): each tile is a small column chart on the one 0–100% scale of every
+  // tile (lecture 2, p.24: the same unit and scale), so the eye compares across the row: the group read first (orange) against the other group (grey),
+  // or, for a 'sum', against its own share of the people, drawn as a dashed level where its column would stand with that share (Few 2006, «Compared to what?»).
+  const ea=x=>String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;'), hc=v=>`height:calc(var(--chh) * ${v==null?0:Math.min(1,Math.max(0,v/100)).toFixed(3)})`,
+    col=(c,v,t,lab)=>`<span class="cl ${c}" title="${ea(t)}"><small dir="ltr">${lab}</small><i class="${c==='r'?'rl':v>0?'nz':''}" style="${hc(v)}"></i></span>`;
   const tile=k=>{ const q=(s.L[k]||[])[0], on=k===ly&&dbI===0; if(!q) return '';
-      const sum=q.t==='sum', x=sum?fg(q.g.a.x):pv(q,q.g.a), y=sum?`<bdi>${T(s.ppl)}</bdi> <span dir="ltr">${fg(q.g.a.p)}</span>`:`<u></u><span dir="ltr">${pv(q,q.g.b)}</span>`;
-      return `<button class="${on?'on':''}" data-k="${k}" aria-pressed="${on}"><span><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></span><b dir="ltr">${x}</b>`+
-        (q.tu?`<em><bdi>${T(q.tu)}</bdi></em>`:'')+`<small>${y}</small></button>`; };
+      const sum=q.t==='sum', a=sum?q.g.a.x:q.g.a, b=sum?q.g.a.p:q.g.b, la=sum?fg(a):pv(q,a), lb=sum?fg(b):pv(q,b),
+        ch=sum||q.f==='pct'?`<span class="dkc">`+col('a',a,`${T(G[0])}: ${la}`,la)+(sum?col('r',b,`${T(G[0])}, ${T(s.ppl)}: ${lb}`,lb):col('b',b,`${T(G[1])}: ${lb}`,lb))+`</span>`
+          :`<span class="dkc t"><small dir="ltr">${la}</small><small dir="ltr">${lb}</small></span>`;
+      return `<button class="${on?'on':''}" data-k="${k}" aria-pressed="${on}"><span class="dkl"><i class="mk mk${k}"></i><bdi>${T(S.ly[k])}</bdi></span>${ch}`+
+        (q.tu?`<em><bdi>${T(q.tu).replace(/(\d) (\S+)$/,'$1\u00a0$2')}</bdi></em>`:'')+(sum?`<small class="rk"><i></i><bdi>${T(s.ppl)}</bdi></small>`:'')+`</button>`; };
   const hd=`<div class="dh"><p class="dq"><bdi>${T(DB.rq[lv])}</bdi></p><button class="dx" aria-label="${T(DB.x)}" title="${T(DB.x)}">×</button></div>`+
     `<div class="dk n${n}">`+LVL[lv].map(tile).join('')+`</div>`+
     (wi>=0?`<button class="dw${won?' on':''}" aria-pressed="${won}"><b dir="ltr">${W.v}</b><bdi>${T(W.w)}</bdi></button>`:'')+
@@ -1020,8 +1035,8 @@ function dbV(el,s,I,ix,m,top,sel){ const dt=el.scrollTop, G=DB.g[lv], inv=m.t===
   if(inv) h+=dbInv(s,m);
   else { const hb=HB(m), val=u=>m.v[u.k], mv=m.f==='pct'?100:Math.max(1e-9,...s.units.map(u=>val(u)||0)),
       us=s.units.filter(u=>!one||u.g===one).sort((a,b)=>{ const x=val(a), y=val(b); return x==null||y==null?(x==null)-(y==null)||b.s-a.s:(hb?y-x:x-y)||b.s-a.s; });
-    h+=`<p class="dct"><bdi>${won&&W.t?T(W.t):T(m.n)+(m.u?' '+T(m.u):'')}</bdi></p>`+us.map(u=>{ const v=val(u), on=u.k===dbSel, w=v==null?0:Math.min(1,Math.max(v>0?.015:0,v/mv));
-      return `<button class="dr v ${u.g}${on?' on':''}" data-u="${u.k}" aria-pressed="${on}"><span class="dun"><bdi>${T(u)}</bdi></span><span class="dvv"><i style="width:calc((100% - 46px) * ${w.toFixed(3)})"></i><small dir="ltr">${pv(m,v)}</small></span></button>`+
+    h+=`<p class="dct"><bdi>${won&&W.t?T(W.t):T(m.n)+(m.u?' '+T(m.u):'')}</bdi></p>`+us.map(u=>{ const v=val(u), on=u.k===dbSel, w=v==null?0:Math.min(1,Math.max(0,v/mv));
+      return `<button class="dr v ${u.g}${on?' on':''}" data-u="${u.k}" aria-pressed="${on}" title="${ea(T(u)+': '+pv(m,v))}"><span class="dun"><bdi>${T(u)}</bdi></span><span class="dvv"><span class="tr w"><i class="${v>0?'nz':''}" style="width:${(w*100).toFixed(1)}%"></i></span><small dir="ltr">${pv(m,v)}</small></span></button>`+
         (on?`<p class="drx"><bdi>${T(s.ppl)}</bdi> <b dir="ltr">${f0(u.s)}</b> · `+I.filter(q=>q.t!=='inv').map(q=>`<bdi>${T(q.n)}</bdi> <b dir="ltr">${fv(q,q.v[u.k])}</b>`).join(' · ')+`</p>`:''); }).join(''); }
   h+=`<p class="dsrc"><bdi>${m.src.map(T).join(' · ')}</bdi> · <button id="dbWhy" aria-expanded="${dbWhy}">${T(S.why)}</button></p>`+
     (dbWhy?`<ul class="dlim">`+all.map(q=>`<li><b><bdi>${T(q.n)}</bdi>:</b> ${q.src.map(T).join(' · ')}. ${q.lim.map(T).join(' ')}</li>`).join('')+`<li>${T(DB.made)}</li></ul>`:'');

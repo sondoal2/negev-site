@@ -180,10 +180,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
             }).catch(function () {});
           }
           var hasKm = probe.fields.some(function (f) { return f.name === "km"; });
+          // how many villages the layer holds: its own number when it carries one, else the one written above
+          var nvil = has("nvil") ? probe.queryFeatures({ where: "1=1", outFields: ["nvil"], num: 1, returnGeometry: false })
+            .then(function (r) { return r.features.length ? r.features[0].attributes.nvil : NVIL; })
+            .catch(function () { return NVIL; }) : Promise.resolve(NVIL);
           if (hasKm) {
-            probe.queryFeatures({ where: "1=1", groupByFieldsForStatistics: ["onmap"],
-              outStatistics: [{ statisticType: "sum", onStatisticField: "km", outStatisticFieldName: "k" }] })
-            .then(function (r) {
+            Promise.all([probe.queryFeatures({ where: "1=1", groupByFieldsForStatistics: ["onmap"],
+              outStatistics: [{ statisticType: "sum", onStatisticField: "km", outStatisticFieldName: "k" }] }), nvil])
+            .then(function (both) {
+              var r = both[0], nv = both[1];
               var k = { 0: 0, 1: 0 };
               r.features.forEach(function (f) { k[f.attributes.onmap] = f.attributes.k || 0; });
               var all = k[0] + k[1];
@@ -194,7 +199,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
               document.getElementById("kknown").innerHTML = "<i></i><strong></strong><span></span>";
               document.getElementById("kknown").children[1].textContent = num(100 * k[1] / all) + "%";
               document.getElementById("kknown").children[2].textContent = t("known");
-              document.getElementById("sub").textContent = (NVIL ? num(NVIL) + " " + t("vil") + " · " : "") +
+              document.getElementById("sub").textContent = (nv ? num(nv) + " " + t("vil") + " · " : "") +
                 num(all) + " " + t("km") + " · " + t("sub");
             }).catch(function () {});
           }

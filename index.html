@@ -153,6 +153,7 @@ dialog.wide{max-width:1040px} dialog.wide .in{max-height:86vh}
 .gt{display:flex;flex-direction:column;gap:3px;padding-top:7px;text-shadow:0 0 3px var(--ink),0 0 6px var(--ink)}
 .gt small{font-size:var(--t1);font-weight:600;color:var(--concrete)} .gt b{font-size:var(--t4);font-weight:700;line-height:1.25}
 body.gm #base,body.gm #nmAdd,body.gm #nmMap,body.gm #nmRoads{display:none}
+body.gm .maplibregl-canvas{cursor:pointer!important}
 #key i.a{border-top-color:var(--sand)} #key.s p{opacity:1}
 #key u.n{width:11px;height:11px;margin:0 1.5px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 70%)} #key i.r{border-top:1.2px solid #a8997f}
 /* The dashboards (course exercise 2, 27.12.2026). Her decision, 20.12.2026: every scale and every layer has one, twelve in all, in one frame, so the eye learns it once:
@@ -400,7 +401,9 @@ const SPL=['sp-hood','sp-hood-l','sp-plot','sp-rp','sp-pub','sp-pub-l','sp-road'
     {d:2000,on:['sp-hood','sp-hood-t','sp-rp','sp-road'],k:n=>[['a',GM.k.road,''],['b',GM.k.rp,'']]},
     {d:2000,on:['sp-hood','sp-hood-t','sp-pub','sp-pub-l','sp-svc','sp-svc-c'],k:n=>[['b',GM.k.pub,n.plots.pub],['',GM.k.svc,'']]}]
    :lv===0?[{d:2000},{d:6000}]:null,   // her word 26.12 «الـGIF بطيئة»: a loop of 8–10 s (exercise 1: 6–12 s in all)
-  gmOff=()=>{ if(gm){ gm=false; gp=false; clearTimeout(gT); document.body.classList.remove('gm'); } },
+  GH=['dragPan','scrollZoom','boxZoom','dragRotate','keyboard','doubleClickZoom','touchZoomRotate'],
+  gmHands=on=>{ if(on){ (map._gmH||[]).forEach(h=>map[h].enable()); map._gmH=null; } else { map._gmH=GH.filter(h=>map[h]&&map[h].isEnabled()); map._gmH.forEach(h=>map[h].disable()); } },   // her word 27.12 «الماوس يحركها اريد تسوي بوز»: while it plays, the mouse does not move the map
+  gmOff=()=>{ if(gm){ gm=false; gp=false; clearTimeout(gT); document.body.classList.remove('gm'); gmHands(true); } },
   gmPause=()=>{ if(!gm) return; gp=!gp; if(gp) clearTimeout(gT); else gmTick(); },   // a click on the map: the scene on show stays, the next click plays on from it
   hoodT=()=>['step',['zoom'],['get',L+'s'],13,['get',L]],   // a neighbourhood's name: from far only its letter or number, so five names never lie on one another (the map lays a name out once per whole zoom step)
   // while it plays the corners are away, so the map takes the page, clear of the cross and the name above and of the key below
@@ -720,7 +723,8 @@ async function init(){
   map.addSource('nq',{type:'geojson',data:nafa});
   map.addLayer({id:'nq-line',type:'line',source:'nq',paint:{'line-color':'#e9e6df','line-opacity':.5,'line-width':1}});
   const hit=e=>map.queryRenderedFeatures(e.point,{layers:HIT})[0];
-  map.on('click',e=>{ if(gm){ gmPause(); return; } if(dbHit(e)) return; const f=hit(e); if(f) popup(f); });   // while it plays, a click pauses it (no popup)
+  map.on('click',e=>{ if(gm) return; if(dbHit(e)) return; const f=hit(e); if(f) popup(f); });   // while it plays, a click opens no popup
+  map.getCanvasContainer().addEventListener('click',()=>{ if(gm) gmPause(); });   // while it plays, a click on the map pauses it, and the next one plays on, even if the mouse moved a little
   map.on('mousemove',e=>{ map.getCanvas().style.cursor=hit(e)?'pointer':''; });
   enter(); labels(); apply(); if(DBQ) dbOpen();
 }
@@ -917,7 +921,7 @@ function nqCap(){ const by=k=>[...NQ.towns].sort((a,b)=>k(b)-k(a)), sep=T(S.sep)
   if(ly===0) return {n:'0',t:S.nq[0](NQ.towns.filter(t=>!tr(t)).map(T).join(sep), by(t=>t.bs).filter(t=>!tr(t)).map(t=>`${T(t)} ${t.bs}`).join(sep), by(tr).filter(tr).map(t=>`${T(t)} ${tr(t)}`).join(sep), `${d.slice(6,8)}.${d.slice(4,6)}.${d.slice(0,4)}`)};
   return {n:'',t:S.nq[1](by(t=>t.ind).map(t=>`${T(t)} ${f0(t.ind)}`).join(sep))}; }
 // The play mode: on, the next scene, off. On the Naqab it opens the direct trips, and gives back the layer that was open when it stops. Escape stops it too.
-function gmStart(){ if(gm||!SCN()) return; if(db) dbClose(true); introEnd(); gm=true; gp=false; gs=0; gly=ly; more=why=false; if(lv===0) ly=0; document.body.classList.add('gm');
+function gmStart(){ if(gm||!SCN()) return; if(db) dbClose(true); introEnd(); gm=true; gp=false; gmHands(false); gs=0; gly=ly; more=why=false; if(lv===0) ly=0; document.body.classList.add('gm');
   { const a=document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact'); if(a){ a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } }   // the sources fold to their button, as they do when the map is moved, so they do not lie on the key
   render(); apply(); view(); gmTick(); }
 function gmTick(){ clearTimeout(gT); const sc=SCN(); if(!gm||!sc||gp) return; gT=setTimeout(()=>{ gs=(gs+1)%sc.length; render(); apply(); gmTick(); },sc[gs].d); }

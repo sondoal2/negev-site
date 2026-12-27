@@ -381,11 +381,11 @@ const LVL=[[0,1,2,3,4],[0,1,2,3],[0,1,3]], SM={0:0,1:1,3:2}, LYL=[['ly-bus'],['l
 const NQL=[['nq-area','nq-way','nq-trip','nq-cityline','nq-name','nq-city'],null,null,null,['nq-sq']], TB=[[34.52,30.95],[35.23,31.52]], TT=[[34.5,30.94],[35.27,32.18]], LOOP=36, SPEED=6, BLUE='#5b8def',
   nqOn=()=>lv===0&&(ly===0||ly===4), busOn=()=>lv===0&&ly===0, frame=()=>busOn()?2:nqOn()?1:0;
 let NQ=null, nqRun=false, nqAt=0;
-// The play mode. gm: it is on · gs: the scene on show · gly: the layer that was open before · SP: Sa'wa's plan against its ground, the colleague's layers
+// The play mode. gm: it is on · gp: paused by a click on the map (her word 27.12: «لل GIF زر الماوس يخليه يوقف PAUSE»), the next click plays on · gs: the scene on show · gly: the layer that was open before · SP: Sa'wa's plan against its ground, the colleague's layers
 // (data/sawa_plan.json, which scripts/sawa_plan.py arranges from her package). The Naqab plays its direct trips: first the towns alone, in their two colours, then the ways
 // and the trips. Sa'wa plays her scenes in her order and at her pace (4.5 s each); her scene of distances along the roads is not here, its numbers are not in her package.
 // The villages have nothing to play yet, so their list has no button. A scene changes what is lit and never the frame, so the eye keeps its place.
-let gm=false, gs=0, gT=0, gly=-1, SP=null, spLoad=null;
+let gm=false, gp=false, gs=0, gT=0, gly=-1, SP=null, spLoad=null;
 // 2 the villages (her words, 19.12.2026): everything goes out except the recognized villages, the night light and the dirt roads; the homes stay, the scale is theirs.
 // VS: data/villages_scale.json (scripts/villages_scale.py) and the night image already in the site (data/night_villages.png). They are fetched the first time the scale opens.
 let VS=null, vsLoad=null;
@@ -400,7 +400,8 @@ const SPL=['sp-hood','sp-hood-l','sp-plot','sp-rp','sp-pub','sp-pub-l','sp-road'
     {d:2000,on:['sp-hood','sp-hood-t','sp-rp','sp-road'],k:n=>[['a',GM.k.road,''],['b',GM.k.rp,'']]},
     {d:2000,on:['sp-hood','sp-hood-t','sp-pub','sp-pub-l','sp-svc','sp-svc-c'],k:n=>[['b',GM.k.pub,n.plots.pub],['',GM.k.svc,'']]}]
    :lv===0?[{d:2000},{d:6000}]:null,   // her word 26.12 «الـGIF بطيئة»: a loop of 8–10 s (exercise 1: 6–12 s in all)
-  gmOff=()=>{ if(gm){ gm=false; clearTimeout(gT); document.body.classList.remove('gm'); } },
+  gmOff=()=>{ if(gm){ gm=false; gp=false; clearTimeout(gT); document.body.classList.remove('gm'); } },
+  gmPause=()=>{ if(!gm) return; gp=!gp; if(gp) clearTimeout(gT); else gmTick(); },   // a click on the map: the scene on show stays, the next click plays on from it
   hoodT=()=>['step',['zoom'],['get',L+'s'],13,['get',L]],   // a neighbourhood's name: from far only its letter or number, so five names never lie on one another (the map lays a name out once per whole zoom step)
   // while it plays the corners are away, so the map takes the page, clear of the cross and the name above and of the key below
   gpad=()=>{ const k=document.getElementById('key').getBoundingClientRect(), t=slips.getBoundingClientRect(), wide=innerWidth>=820, side=wide?40:16;
@@ -719,7 +720,7 @@ async function init(){
   map.addSource('nq',{type:'geojson',data:nafa});
   map.addLayer({id:'nq-line',type:'line',source:'nq',paint:{'line-color':'#e9e6df','line-opacity':.5,'line-width':1}});
   const hit=e=>map.queryRenderedFeatures(e.point,{layers:HIT})[0];
-  map.on('click',e=>{ if(dbHit(e)) return; const f=hit(e); if(f) popup(f); });
+  map.on('click',e=>{ if(gm){ gmPause(); return; } if(dbHit(e)) return; const f=hit(e); if(f) popup(f); });   // while it plays, a click pauses it (no popup)
   map.on('mousemove',e=>{ map.getCanvas().style.cursor=hit(e)?'pointer':''; });
   enter(); labels(); apply(); if(DBQ) dbOpen();
 }
@@ -916,10 +917,10 @@ function nqCap(){ const by=k=>[...NQ.towns].sort((a,b)=>k(b)-k(a)), sep=T(S.sep)
   if(ly===0) return {n:'0',t:S.nq[0](NQ.towns.filter(t=>!tr(t)).map(T).join(sep), by(t=>t.bs).filter(t=>!tr(t)).map(t=>`${T(t)} ${t.bs}`).join(sep), by(tr).filter(tr).map(t=>`${T(t)} ${tr(t)}`).join(sep), `${d.slice(6,8)}.${d.slice(4,6)}.${d.slice(0,4)}`)};
   return {n:'',t:S.nq[1](by(t=>t.ind).map(t=>`${T(t)} ${f0(t.ind)}`).join(sep))}; }
 // The play mode: on, the next scene, off. On the Naqab it opens the direct trips, and gives back the layer that was open when it stops. Escape stops it too.
-function gmStart(){ if(gm||!SCN()) return; if(db) dbClose(true); introEnd(); gm=true; gs=0; gly=ly; more=why=false; if(lv===0) ly=0; document.body.classList.add('gm');
+function gmStart(){ if(gm||!SCN()) return; if(db) dbClose(true); introEnd(); gm=true; gp=false; gs=0; gly=ly; more=why=false; if(lv===0) ly=0; document.body.classList.add('gm');
   { const a=document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact'); if(a){ a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } }   // the sources fold to their button, as they do when the map is moved, so they do not lie on the key
   render(); apply(); view(); gmTick(); }
-function gmTick(){ clearTimeout(gT); const sc=SCN(); if(!gm||!sc) return; gT=setTimeout(()=>{ gs=(gs+1)%sc.length; render(); apply(); gmTick(); },sc[gs].d); }
+function gmTick(){ clearTimeout(gT); const sc=SCN(); if(!gm||!sc||gp) return; gT=setTimeout(()=>{ gs=(gs+1)%sc.length; render(); apply(); gmTick(); },sc[gs].d); }
 function gmStop(){ if(!gm) return; gmOff(); if(lv===0) ly=gly; render(); apply(); view(); }
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&gm) gmStop(); else if(e.key==='Escape'&&db) dbClose(); });
 // The GIFs the team already made, one at a time. It opens on the one that shows the layer on the map.

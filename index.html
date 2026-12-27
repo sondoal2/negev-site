@@ -394,12 +394,12 @@ let VS=null, vsLoad=null;
 const STILL=3;
 const SPL=['sp-hood','sp-hood-l','sp-plot','sp-rp','sp-pub','sp-pub-l','sp-road','sp-bld','sp-fp','sp-svc','sp-svc-c','sp-hood-t'],
   SCN=()=>lv===2?[
-    {d:4500,on:['sp-hood','sp-hood-l','sp-plot','sp-hood-t'],k:n=>[['b',GM.k.hood,n.hoods]]},
-    {d:4500,on:['sp-hood','sp-hood-t','sp-bld','sp-fp'],k:n=>[['',GM.k.out,f0(n.bld[0])],['b',GM.k.ins,f0(n.bld[1])]]},
-    {d:4500,on:['sp-hood','sp-hood-t','sp-rp'],k:n=>[['b',GM.k.rp,'']]},
-    {d:4500,on:['sp-hood','sp-hood-t','sp-rp','sp-road'],k:n=>[['a',GM.k.road,''],['b',GM.k.rp,'']]},
-    {d:4500,on:['sp-hood','sp-hood-t','sp-pub','sp-pub-l','sp-svc','sp-svc-c'],k:n=>[['b',GM.k.pub,n.plots.pub],['',GM.k.svc,'']]}]
-   :lv===0?[{d:3500},{d:16000}]:null,
+    {d:2000,on:['sp-hood','sp-hood-l','sp-plot','sp-hood-t'],k:n=>[['b',GM.k.hood,n.hoods]]},
+    {d:2000,on:['sp-hood','sp-hood-t','sp-bld','sp-fp'],k:n=>[['',GM.k.out,f0(n.bld[0])],['b',GM.k.ins,f0(n.bld[1])]]},
+    {d:2000,on:['sp-hood','sp-hood-t','sp-rp'],k:n=>[['b',GM.k.rp,'']]},
+    {d:2000,on:['sp-hood','sp-hood-t','sp-rp','sp-road'],k:n=>[['a',GM.k.road,''],['b',GM.k.rp,'']]},
+    {d:2000,on:['sp-hood','sp-hood-t','sp-pub','sp-pub-l','sp-svc','sp-svc-c'],k:n=>[['b',GM.k.pub,n.plots.pub],['',GM.k.svc,'']]}]
+   :lv===0?[{d:2000},{d:6000}]:null,   // her word 26.12 «الـGIF بطيئة»: a loop of 8–10 s (exercise 1: 6–12 s in all)
   gmOff=()=>{ if(gm){ gm=false; clearTimeout(gT); document.body.classList.remove('gm'); } },
   hoodT=()=>['step',['zoom'],['get',L+'s'],13,['get',L]],   // a neighbourhood's name: from far only its letter or number, so five names never lie on one another (the map lays a name out once per whole zoom step)
   // while it plays the corners are away, so the map takes the page, clear of the cross and the name above and of the key below

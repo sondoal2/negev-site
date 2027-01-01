@@ -116,6 +116,7 @@ html[dir=ltr] #menu{direction:ltr}
 #key svg{flex:0 0 auto;width:14px;height:9px;overflow:visible} #key path{fill:none;stroke:var(--sand);stroke-width:1.5}
 #key b{font-family:"Jost",sans-serif;font-weight:800;color:var(--bone);font-variant-numeric:tabular-nums}
 #key u{flex:0 0 auto;width:8px;height:8px;margin:0 3px;background:var(--sand)} #key u.d{width:6px;height:6px;margin:0 4px;border-radius:50%;background:var(--bone)} #key u.a{background:var(--sand)} #key u.b{background:var(--bone);opacity:.4}
+#key u.x{display:none} #key u.d+u.x{display:block;width:6px;height:6px;margin:0 4px;margin-inline-start:-9px;border-radius:50%;background:var(--sand)}   /* a trip: white from a Jewish town, orange from a Bedouin one */
 #key p.g{display:none} #key p.g.in{display:flex} #key.t p:not(.g):not(:first-child){display:none}   /* the direct trips: the dot and the two colours of the towns, nothing else */
 /* the way into the names tool, above the scale bar: a plus and its words, with no edge, like the key */
 #nmAdd,#nmMap,#nmRoads{display:flex;align-items:center;gap:6px;padding:5px 0;color:var(--bone);font-family:var(--font);font-size:var(--t3);font-weight:600;line-height:1.2;text-decoration:none;text-shadow:0 0 3px var(--ink),0 0 6px var(--ink);transition:color .3s}
@@ -304,9 +305,9 @@ const S={
       {ar:'أرض الصناعة، بمقياس الخريطة',he:'שטח תעשייה, בקנה המידה של המפה',en:'industrial land, at the scale of the map'}],
  grp:[{ar:'بلدة بدوية',he:'יישוב בדואי',en:'Bedouin town'},{ar:'بلدة يهودية',he:'יישוב יהודי',en:'Jewish town'}],   // the two colours of the towns' areas, in her words
  city:{ta:{ar:'تل أبيب',he:'תל אביב',en:'Tel Aviv'},jm:{ar:'القدس',he:'ירושלים',en:'Jerusalem'}}, sep:{ar:'، ',he:', ',en:', '},
- nq:[(none,bs,has,day)=>({ar:`رحلة مباشرة باليوم إلى تل أبيب أو القدس تطلع من داخل حدّ: ${none}. ومنها إلى بئر السبع باليوم: ${bs}. من البلدات الأخرى: ${has}. كل خط هو الطريق الذي تسلكه رحلات البلدة حتى المدينة، وأعرض كلما زادت رحلاتها؛ وكل نقطة رحلة. الدورة يوم واحد، والنقط موزّعة عليه بالتساوي (الملف فيه العدد لا التوقيت). العدّ: رحلات تقف في محطة داخل حدّ البلدة وتصل المدينة بدون تبديل، والقطار محسوب؛ محطة «لهافيم–رهط» داخل حدّ لهافيم. وزارة المواصلات، GTFS، ${day}.`,
-         he:`נסיעות ישירות ביום לתל אביב או לירושלים יוצאות מתוך הגבול של: ${none}. ומהם לבאר שבע ביום: ${bs}. משאר היישובים: ${has}. כל קו הוא הדרך שבה נוסעות הנסיעות של היישוב עד העיר, והוא רחב יותר ככל שיש בו יותר נסיעות; כל נקודה היא נסיעה. סיבוב אחד הוא יום, והנקודות מפוזרות בו במרווחים שווים (בקובץ יש מספר, לא שעות). הספירה: נסיעות שעוצרות בתחנה בתוך גבול היישוב ומגיעות לעיר בלי החלפה, כולל רכבת; תחנת «להבים–רהט» נמצאת בתוך גבול להבים. משרד התחבורה, GTFS, ${day}.`,
-         en:`direct trips a day to Tel Aviv or Jerusalem leave from inside the limit of: ${none}. From them to Be’er Sheva, a day: ${bs}. From the other towns: ${has}. Each line is the way a town’s trips take to the city, wider the more trips it has; each dot is one trip. One loop is one day, with the dots spaced evenly over it (the file holds how many, not when). Counted: trips that call at a stop inside the town’s limit and reach the city without a change, trains included; the Lehavim–Rahat station stands inside Lehavim’s limit. Ministry of Transport, GTFS, ${day}.`}),
+ nq:[(none,bs,has,day)=>({ar:`رحلة مباشرة باليوم إلى تل أبيب أو القدس تطلع من داخل حدّ: ${none}. ومنها إلى بئر السبع باليوم: ${bs}. من البلدات الأخرى: ${has}. كل خط هو الطريق الذي تسلكه رحلات البلدة حتى المدينة، وأعرض كلما زادت رحلاتها؛ وكل نقطة رحلة. خطوط البلدات البدوية إلى بئر السبع مستقيمة، لأن الملف فيه عدد رحلاتها لا طريقها؛ ورحلات البلدات اليهودية إلى بئر السبع غير مرسومة. الدورة يوم واحد، والنقط موزّعة عليه بالتساوي (الملف فيه العدد لا التوقيت). العدّ: رحلات تقف في محطة داخل حدّ البلدة وتصل المدينة بدون تبديل، والقطار محسوب؛ محطة «لهافيم–رهط» داخل حدّ لهافيم. وزارة المواصلات، GTFS، ${day}.`,
+         he:`נסיעות ישירות ביום לתל אביב או לירושלים יוצאות מתוך הגבול של: ${none}. ומהם לבאר שבע ביום: ${bs}. משאר היישובים: ${has}. כל קו הוא הדרך שבה נוסעות הנסיעות של היישוב עד העיר, והוא רחב יותר ככל שיש בו יותר נסיעות; כל נקודה היא נסיעה. הקווים של היישובים הבדואיים לבאר שבע ישרים, כי בקובץ יש את מספר הנסיעות ולא את הדרך; הנסיעות מהיישובים היהודיים לבאר שבע לא מצוירות. סיבוב אחד הוא יום, והנקודות מפוזרות בו במרווחים שווים (בקובץ יש מספר, לא שעות). הספירה: נסיעות שעוצרות בתחנה בתוך גבול היישוב ומגיעות לעיר בלי החלפה, כולל רכבת; תחנת «להבים–רהט» נמצאת בתוך גבול להבים. משרד התחבורה, GTFS, ${day}.`,
+         en:`direct trips a day to Tel Aviv or Jerusalem leave from inside the limit of: ${none}. From them to Be’er Sheva, a day: ${bs}. From the other towns: ${has}. Each line is the way a town’s trips take to the city, wider the more trips it has; each dot is one trip. The Bedouin towns’ lines to Be’er Sheva are straight, because the file holds how many trips there are, not their way; the Jewish towns’ trips to Be’er Sheva are not drawn. One loop is one day, with the dots spaced evenly over it (the file holds how many, not when). Counted: trips that call at a stop inside the town’s limit and reach the city without a change, trains included; the Lehavim–Rahat station stands inside Lehavim’s limit. Ministry of Transport, GTFS, ${day}.`}),
      list=>({ar:`كل مربع هو مجموع أرض الصناعة داخل حدّ البلدة، مرسوم بمقياس الخريطة نفسه ومعلّق تحت اسمها. بالدونم: ${list}. المساحات من طبقات الفريق (ArcGIS).`,
          he:`כל ריבוע הוא סך שטח התעשייה בתוך גבול היישוב, מצויר בקנה המידה של המפה ותלוי מתחת לשמו. בדונמים: ${list}. השטחים משכבות הצוות (ArcGIS).`,
          en:`Each square is all the industrial land inside the town’s limit, drawn at the scale of the map and hung under its name. In dunams: ${list}. Areas from the team’s ArcGIS layers.`})],
@@ -535,7 +536,7 @@ function introEnd(){ const was=intro; intro=null; if(!PTS) return;   // pressed 
 function paintKey(){ const el=document.getElementById('key');
   if(lv===2&&(gm||ly<0)){ const sc=SP&&SCN()[gm?gs:STILL]; el.dataset.l=''; el.className='s';   // a scene of Sa'wa brings its own marks, and how many of each
     el.innerHTML=sc?sc.k(SP.n).map(([m,t,n])=>`<p class="in">${m==='a'?'<i class="a"></i>':`<u${m?' class="b"':''}></u>`}${n!==''?`<b>${n}</b>`:''}<span>${T(t)}</span></p>`).join(''):''; return; }
-  if(el.dataset.l!==L){ el.dataset.l=L; el.innerHTML=`<p><u></u><span></span></p><p class="g"><u class="a"></u><span>${T(S.grp[0])}</span></p><p class="g"><u class="b"></u><span>${T(S.grp[1])}</span></p><p><i></i><span>${T(S.key[0])}</span></p><p><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1l6 6M1 7l6-6"/></svg><b></b><span>${T(S.key[1])}</span></p><p><u class="n"></u><span>${T(S.vk[1])}</span></p><p><i class="r"></i><span>${T(S.vk[2])}</span></p>`; }
+  if(el.dataset.l!==L){ el.dataset.l=L; el.innerHTML=`<p><u></u><u class="x"></u><span></span></p><p class="g"><u class="a"></u><span>${T(S.grp[0])}</span></p><p class="g"><u class="b"></u><span>${T(S.grp[1])}</span></p><p><i></i><span>${T(S.key[0])}</span></p><p><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1l6 6M1 7l6-6"/></svg><b></b><span>${T(S.key[1])}</span></p><p><u class="n"></u><span>${T(S.vk[1])}</span></p><p><i class="r"></i><span>${T(S.vk[2])}</span></p>`; }
   const [nk,ga,gb,ka,kb,kn,kr]=el.children, nq=nqOn()&&!!NQ, bus=nq&&ly===0, vs=lv===1&&ly<0&&!!VS;   // the first line is the mark of the Naqab's own drawing (a dot is a trip, a square is land); it is there only while one is open
   nk.classList.toggle('in',nq); if(nq){ nk.firstChild.className=ly===0?'d':''; nk.lastChild.textContent=T(S.nqk[ly===0?0:1]); }
   el.className=lv===2?'off':bus?'t':''; ga.classList.toggle('in',bus); gb.classList.toggle('in',bus); ka.classList.toggle('in',KEY.a&&!bus); kb.classList.toggle('in',KEY.b&&KEY.n>0&&!nqOn()); el.querySelector('b').textContent=f0(KEY.n);
@@ -885,8 +886,11 @@ function loadLayers(){ if(lyLoad) return lyLoad; const g=f=>fetch('data/'+f).the
     add({id:'ly-pol',type:'symbol',source:'ly-pol',layout:{...hid,'icon-image':'tri','icon-size':['interpolate',['linear'],['zoom'],7,['case',big,.42,.26],12,['case',big,.75,.45]],'icon-allow-overlap':true}});
     // the Naqab's own drawings: the ways, the dots that leave on them (trips(), below), and the squares of land
     NQ=nq; const kd=(a,b)=>Math.hypot((b[0]-a[0])*Math.cos((a[1]+b[1])/2*Math.PI/180),b[1]-a[1])*111.19, ft=(g,q={})=>({type:'Feature',geometry:g,properties:q});
+    // the Bedouin towns' own buses (the lecturer, 22.12.2026: «البلدات العربية لها باصات بلون احمر مش ما لها»; her yes, 01.01.2027): their direct trips a day to Be'er Sheva,
+    // in the towns' own orange, as wide as the ways and with the same dots. The routes file holds how many, not the way, so each runs straight from the town's name to Be'er Sheva's.
+    { const bs=nq.towns.find(t=>t.k==='beer sheva'); if(bs) nq.ways=nq.ways.concat(nq.towns.filter(t=>t.g==='arab'&&t.bs>0).map(t=>({o:t.k,d:'bs',n:t.bs,a:1,p:[t.c,bs.c]}))); }
     nq.ways.forEach((w,i)=>{ w.s=[0]; for(let k=1;k<w.p.length;k++) w.s.push(w.s[k-1]+kd(w.p[k-1],w.p[k])); w.len=w.s[w.s.length-1]; w.f=i*.618%1; });
-    src('nq-way',F(nq.ways.map(w=>ft({type:'LineString',coordinates:w.p},{n:w.n})))); src('nq-trip',F([]));
+    src('nq-way',F(nq.ways.map(w=>ft({type:'LineString',coordinates:w.p},{n:w.n,a:w.a||0})))); src('nq-trip',F([]));
     // the towns' areas: their limits, filled. Which limits are the 16 towns', and which of those are the Bedouin towns', is read from the file
     const named=k=>{ const q=nq.towns.filter(k); return ['any',['in',['get','he'],['literal',q.map(t=>t.he)]],['in',['get','en'],['literal',q.map(t=>t.en)]]]; }, arab=named(t=>t.g==='arab');
     // a square of the land's own area in metres, its top edge through the town's point (1 dunam = 1,000 m²)
@@ -896,8 +900,8 @@ function loadLayers(){ if(lyLoad) return lyLoad; const g=f=>fetch('data/'+f).the
     add({id:'nq-sq',type:'fill',source:'nq-sq',layout:hid,paint:{'fill-color':'#f76225'}});
     // over the dark outside the Naqab: the ways to the two cities, the trips on them, Tel Aviv's limit as a blue line, and the names
     const top=l=>map.addLayer(l), pt=(c,o)=>ft({type:'Point',coordinates:c},o);
-    top({id:'nq-way',type:'line',source:'nq-way',layout:{...hid,'line-cap':'round','line-join':'round'},paint:{'line-color':'#e9e6df','line-opacity':.42,'line-width':['max',.9*BIG,['*',.07*BIG,['get','n']]]}});
-    top({id:'nq-trip',type:'circle',source:'nq-trip',layout:hid,paint:{'circle-color':'#e9e6df','circle-radius':1.7*BIG}});
+    top({id:'nq-way',type:'line',source:'nq-way',layout:{...hid,'line-cap':'round','line-join':'round'},paint:{'line-color':['case',['==',['get','a'],1],'#f76225','#e9e6df'],'line-opacity':['case',['==',['get','a'],1],.6,.42],'line-width':['max',.9*BIG,['*',.07*BIG,['get','n']]]}});
+    top({id:'nq-trip',type:'circle',source:'nq-trip',layout:hid,paint:{'circle-color':['case',['==',['get','a'],1],'#f76225','#e9e6df'],'circle-radius':1.7*BIG}});
     src('nq-cityline',F(nq.cities.filter(c=>c.ring).map(c=>ft({type:'LineString',coordinates:c.ring}))));
     top({id:'nq-cityline',type:'line',source:'nq-cityline',layout:hid,paint:{'line-color':BLUE,'line-width':1.4*BIG}});
     src('nq-name',F(nq.towns.map(t=>pt(t.c,{ar:t.ar,he:t.he,en:t.en}))));   // names do not grow and do not pile up: where there is no room one waits for a closer look
@@ -911,7 +915,7 @@ function loadLayers(){ if(lyLoad) return lyLoad; const g=f=>fetch('data/'+f).the
 // The dots of the direct trips. At a moment t (seconds) the i-th of a way's n trips has been s km on its way; it is drawn until it reaches the city.
 function drawTrips(t){ const out=[]; NQ.ways.forEach(w=>{ const gap=LOOP/w.n; for(let i=0;i<w.n;i++){ const s=((t-(i+w.f)*gap)%LOOP+LOOP)%LOOP*SPEED; if(s>w.len) continue;
       let k=1; while(k<w.s.length-1&&w.s[k]<s) k++; const a=w.p[k-1], b=w.p[k], u=(s-w.s[k-1])/((w.s[k]-w.s[k-1])||1);
-      out.push({type:'Feature',geometry:{type:'Point',coordinates:[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]},properties:{}}); } });
+      out.push({type:'Feature',geometry:{type:'Point',coordinates:[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]},properties:{a:w.a||0}}); } });
   map.getSource('nq-trip').setData({type:'FeatureCollection',features:out}); }
 // They move only while the transit is open on the Naqab. Where the reader asked for less motion, one still moment is drawn instead.
 function trips(on){ if(!NQ) return; if(on&&matchMedia('(prefers-reduced-motion: reduce)').matches){ nqRun=false; drawTrips(LOOP*.37); return; }

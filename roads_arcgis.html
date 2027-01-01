@@ -15,12 +15,14 @@
    only inside ArcGIS (Esri's terms for what is derived from its imagery; the source is in the village-roads skill).
    So this page sets a map of ArcGIS into the site's own ground: the lines stay a layer in her ArcGIS Online account,
    drawn from there each time, public under a name that says nothing (her wish: «عادي خليها عامة بس سميها اسم غريب»).
-   Orange = no open map has the road (OpenStreetMap or Microsoft Road Detections within 15 m): the gap she asked to see.
+   Until 01.01.2027 a road no open map has (OpenStreetMap or Microsoft Road Detections within 15 m) was orange and a road
+   a map has was grey under it. Her words that day: «والطرق احس لو تسويهن كلهن لون واحد بدل الرمادي هذا». So every road is
+   now the site's one orange, and the share on no open map stays in the key as a number, not as a colour.
    Her words 26.12: «الطرق تظهر في قرى غير معترف فيها كشبكة بسماكات متعارف عليها», and 25.12: «الاعرض هو اكثر استعمالا».
    So the lines are one network (the gaps completed by her rule of 24.12) and a line's thickness is its use: how many homes'
    way to the nearest paved road passes on it (the colleague's measure on the way to road 31), in four classes by
    head/tail breaks. Sa'wa's layer of 25.12 still draws by the width of the tool's mark. */
-:root{--ink:#0d0d0d;--concrete:#8a8a86;--bone:#e9e6df;--sand:#f76225;--dim:#c9c7c1;--known:#918f8b;
+:root{--ink:#0d0d0d;--concrete:#8a8a86;--bone:#e9e6df;--sand:#f76225;--dim:#c9c7c1;
   --sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 html{font-size:16px}
 /* a computer: one step larger, by the kind of device and not by the width (phone sizes were too small on her laptop) */
@@ -42,13 +44,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #photo.on{color:var(--sand)}
 #key{position:fixed;z-index:20;inset-inline:14px;bottom:calc(24px + var(--sb));font-size:.7rem;color:var(--dim);pointer-events:none}
 #key .row{display:flex;align-items:center;gap:.55rem;margin-bottom:.32rem}
-#key .row i{display:block;flex:0 0 1.9rem;height:3px;border-radius:2px}
 #key .row strong{font-size:.95rem;font-weight:800;color:var(--bone);min-width:2.6rem}
-#key .gap i{background:var(--sand)} #key .gap strong{color:var(--sand)}
-#key .known i{background:var(--known)}
+#key .known strong{color:var(--dim)}
 #key .row:empty{display:none}
 #key .bars{display:flex;align-items:center;gap:.5rem;margin-top:.15rem}
-#key .bars i{display:block;width:1.9rem;background:var(--dim);border-radius:2px}
+#key .bars i{display:block;width:1.9rem;background:var(--sand);border-radius:2px}
 #key .bars b{font-weight:700;color:var(--bone);margin-inline-end:.25rem;font-size:.72rem}
 #key .bars span{margin-inline-start:.2rem}
 #say{position:fixed;z-index:30;inset-inline:14px;top:46%;text-align:center;font-size:.85rem;color:var(--bone)}
@@ -56,6 +56,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #say button{color:var(--sand);font-weight:700;margin-inline-start:.6rem;min-height:2.75rem}
 /* ArcGIS's own strip of credits stays (its terms ask for it): quiet, in the site's face */
 .esri-attribution{background:transparent!important;color:var(--concrete)!important;font-family:"Jost",sans-serif!important;font-size:.6rem!important}
+/* the strip lies on the page's bottom edge, under the key: the map's own bottom padding had laid it across the key's second row */
+.esri-ui{bottom:var(--sb)!important}
 .esri-view-surface:focus::after,.esri-view .esri-view-surface--inset-outline:focus::after{outline:none!important}
 </style>
 </head>
@@ -162,14 +164,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
         var split = has("onmap"), use = has("w");
         var field = use ? "w" : "w_class", top = use ? 4 : 3;
         if (!use) bars([1, 2, 4], null, t("thick"));
-        if (!split) {                       // Sa'wa's layer of 25.12: one colour
-          probe.renderer = byWidth([247, 98, 37, 1], field, top);
-          map.add(probe);
-        } else {                            // the roads a map has, under the roads no map has
-          map.add(new FeatureLayer({ portalItem: { id: id }, popupEnabled: false, definitionExpression: "onmap = 1",
-                                     renderer: byWidth([145, 143, 139, 0.95], field, top) }));
-          map.add(new FeatureLayer({ portalItem: { id: id }, popupEnabled: false, definitionExpression: "onmap = 0",
-                                     renderer: byWidth([247, 98, 37, 1], field, top) }));
+        // every road in the one orange (her words, 01.01.2027: «كلهن لون واحد بدل الرمادي هذا»): the layer is drawn once,
+        // and a road that a map already has is no longer a grey line under the others
+        probe.renderer = byWidth([247, 98, 37, 1], field, top);
+        map.add(probe);
+        if (split) {                        // the layer knows which roads a map has: that share is said in the key, as a number
           if (use) {                        // each class from the fewest homes on a line of it
             probe.queryFeatures({ where: "1=1", groupByFieldsForStatistics: ["w"],
               outStatistics: [{ statisticType: "min", onStatisticField: "hmin", outStatisticFieldName: "lo" }] })
@@ -193,12 +192,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
               r.features.forEach(function (f) { k[f.attributes.onmap] = f.attributes.k || 0; });
               var all = k[0] + k[1];
               if (!all) return;
-              document.getElementById("kgap").innerHTML = "<i></i><strong></strong><span></span>";
-              document.getElementById("kgap").children[1].textContent = num(100 * k[0] / all) + "%";
-              document.getElementById("kgap").children[2].textContent = t("gap");
-              document.getElementById("kknown").innerHTML = "<i></i><strong></strong><span></span>";
-              document.getElementById("kknown").children[1].textContent = num(100 * k[1] / all) + "%";
-              document.getElementById("kknown").children[2].textContent = t("known");
+              document.getElementById("kgap").innerHTML = "<strong></strong><span></span>";
+              document.getElementById("kgap").children[0].textContent = num(100 * k[0] / all) + "%";
+              document.getElementById("kgap").children[1].textContent = t("gap");
+              document.getElementById("kknown").innerHTML = "<strong></strong><span></span>";
+              document.getElementById("kknown").children[0].textContent = num(100 * k[1] / all) + "%";
+              document.getElementById("kknown").children[1].textContent = t("known");
               document.getElementById("sub").textContent = (nv ? num(nv) + " " + t("vil") + " · " : "") +
                 num(all) + " " + t("km") + " · " + t("sub");
             }).catch(function () {});
